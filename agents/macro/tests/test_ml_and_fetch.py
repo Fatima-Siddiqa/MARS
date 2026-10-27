@@ -75,3 +75,40 @@ def test_ml_research_runs_end_to_end_on_demo_data(pipe, tmp_path):
     # no forecast is made for a month whose label would reach the lock-box
     lock = pd.Timestamp(pipe.cfg.evaluation["lockbox_start"])
     assert (res.predictions.index + pd.offsets.MonthEnd(2) < lock)[res.predictions[("skip", "actual")].notna()].all()
+
+
+# ---------------------------------------------------------------------------------------- model search
+def test_clark_west_detects_a_real_predictor_and_not_noise():
+    from macro_agent.model_search import clark_west
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=400)
+    y = 0.5 * x + rng.normal(size=400)
+    bench = np.zeros(400)
+    assert clark_west(y, bench, 0.5 * x) < 0.01
+    assert clark_west(y, bench, rng.normal(scale=0.5, size=400)) > 0.10
+
+
+def test_selection_keeps_rules_when_nothing_is_significant():
+    from macro_agent.model_search import select
+    res = {"hist_mean": {"r2_os": 0.0}, "rules": {"ic": 0.2},
+           "pca1": {"r2_os": 0.02, "cw_p": 0.30, "cer_gain_pct": 5.0},
+           "ridge": {"r2_os": -0.10, "cw_p": 0.01, "cer_gain_pct": 1.0}}
+    assert select(res)[0] == "rules"
+    res["pca1"]["cw_p"] = 0.05
+    assert select(res)[0] == "pca1"
+
+
+def test_recursive_forecasts_do_not_look_ahead():
+    """Changing future rows must not change an earlier forecast."""
+    pytest.importorskip("xgboost")
+    from macro_agent.model_search import recursive_forecasts
+    rng = np.random.default_rng(1)
+    idx = pd.date_range("2010-01-31", periods=90, freq="ME")
+    d = pd.DataFrame({"f_a": rng.normal(size=90), "f_b": rng.normal(size=90), "rule_score": rng.normal(size=90),
+                      "mom1": rng.normal(size=90), "y": rng.normal(size=90)}, index=idx)
+    p1 = recursive_forecasts(d, ["f_a", "f_b"], 10.0, 60)
+    d2 = d.copy()
+    d2.iloc[75:, :] = 99.0
+    p2 = recursive_forecasts(d2, ["f_a", "f_b"], 10.0, 60)
+    cols = [c for c in p1.columns if c not in ("y", "rules")]
+    pd.testing.assert_frame_equal(p1.iloc[:15][cols], p2.iloc[:15][cols])

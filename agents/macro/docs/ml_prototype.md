@@ -1,6 +1,6 @@
 # ML prototype: do machine-learning challengers beat the rule-based macro score?
 
-Status: **research prototype** (2026-10-20). Nothing here changes the live agent; the rules stay the production
+Status: **research prototype** (2026-10-20), superseded by `model_search.md` (daily KSE-100, literature models). Nothing here changes the live agent; the rules stay the production
 score. Reproduce with:
 
 ```bash

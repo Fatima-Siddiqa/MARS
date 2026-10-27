@@ -25,11 +25,11 @@
   },
   "kse100": {
     "status": "ok",
-    "rows": 239,
-    "first": "2006-09-30",
-    "last": "2026-08-31",
-    "frequency": "monthly",
-    "url": "https://api.worldbank.org/v2/country/PAK/indicator/DSTKMKTXN?source=15&format=json&per_page=5000&date=1980M01:2035M12"
+    "rows": 4151,
+    "first": "2010-01-04",
+    "last": "2026-10-07",
+    "frequency": "daily",
+    "url": "local file KSE_100_index.csv (daily KSE-100 points)"
   },
   "gold": {
     "status": "ok",
@@ -67,6 +67,11 @@
     "status": "no open source: export from SBP EasyData into data/drop/"
   },
   "remittances": {
-    "status": "no open source: export from SBP EasyData into data/drop/"
+    "status": "ok (manual SBP EasyData export)",
+    "rows": 651,
+    "first": "1972-07-31",
+    "last": "2026-09-30",
+    "frequency": "monthly",
+    "url": "https://easydata.sbp.org.pk/ series TS_GP_BOP_WR_M.WR0340"
   }
 }

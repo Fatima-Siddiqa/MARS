@@ -19,6 +19,9 @@ def main(argv=None) -> int:
     fo.add_argument("--only", nargs="*")
     ml = sub.add_parser("ml-eval", help="research: monthly walk-forward of ML challengers vs the rules, with ablations")
     ml.add_argument("--out", default=None)
+    ms = sub.add_parser("model-search", help="research: literature return-forecast models vs rules (monthly, Clark-West)")
+    ms.add_argument("--lockbox", action="store_true", help="also run the selected model on the lock-box period (once)")
+    ms.add_argument("--force", action="store_true")
     sub.add_parser("demo-data", help="write SYNTHETIC csvs to data/drop and load them (offline demo/tests only)")
     s = sub.add_parser("score", help="print the output JSON")
     s.add_argument("--ticker"); s.add_argument("--as-of"); s.add_argument("--llm", action="store_true")
@@ -48,6 +51,10 @@ def main(argv=None) -> int:
         res = run_ml_research(pipe, out_dir=a.out)
         print(res.path_md.read_text())
         print(f"written: {res.path_json}")
+    elif a.cmd == "model-search":
+        from .model_search import run_model_search
+        res = run_model_search(pipe, lockbox=a.lockbox, force=a.force)
+        print(res.path_md.read_text())
     elif a.cmd == "demo-data":
         import os
 
