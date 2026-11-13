@@ -73,5 +73,29 @@
     "last": "2026-09-30",
     "frequency": "monthly",
     "url": "https://easydata.sbp.org.pk/ series TS_GP_BOP_WR_M.WR0340"
+  },
+  "us10y": {
+    "status": "ok",
+    "rows": 16200,
+    "first": "1962-01-02",
+    "last": "2026-11-10",
+    "frequency": "daily",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10"
+  },
+  "dxy": {
+    "status": "ok",
+    "rows": 5227,
+    "first": "2006-01-02",
+    "last": "2026-11-06",
+    "frequency": "daily",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTWEXBGS"
+  },
+  "vix": {
+    "status": "ok",
+    "rows": 9315,
+    "first": "1990-01-02",
+    "last": "2026-11-11",
+    "frequency": "daily",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS"
   }
 }

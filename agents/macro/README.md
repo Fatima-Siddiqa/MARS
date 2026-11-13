@@ -6,7 +6,7 @@ number. It never recommends BUY / HOLD / AVOID. Implements `MARS - Macro Agent M
 
 > **Status:** runs on **real** data for 9 of 11 series (open sources via `macro-agent fetch-open`, listed in
 > `data/drop/SOURCES.md`). Current account and remittances still need an SBP EasyData export, and the open T-bill
-> series ends in 2021. Model research: `docs/ml_prototype.md` (first prototype) and `docs/model_search.md` (literature models; rules kept). Items marked `[TO CONFIRM]` in
+> series ends in 2021. Model research: `docs/ml_prototype.md`, `docs/model_search.md` and `docs/methodology_alignment.md` (methodology v4 changes and per-stock evaluation; rules kept). Items marked `[TO CONFIRM]` in
 > `config/macro_agent.yaml` (release lags, SBP series codes, yield-spread sign, gold direction, source terms of use)
 > must be checked before any real result is reported.
 
@@ -21,6 +21,7 @@ macro-agent score --ticker OGDC          # prints the output JSON
 macro-agent eval                         # walk-forward evaluation -> reports/
 macro-agent ml-eval                      # research: ML challengers vs rules + ablations -> reports/ml/
 macro-agent model-search                 # research: literature models (combinations, PCA, CT...) vs rules -> docs/model_search.md
+macro-agent stock-eval --phase validate  # research: per-stock Phase A evaluation (rules vs sector betas vs constrained GBT) -> docs/methodology_alignment.md
 macro-agent serve                        # GET /agents/macro?ticker=OGDC&as_of=2026-10-10
 ```
 Real data: put CSV exports in `data/drop/` (see the README there) and run `macro-agent refresh`; Brent (FRED) and GDP
@@ -46,7 +47,7 @@ network calls. Use PostgreSQL with `DATABASE_URL=postgresql+psycopg://user:pw@ho
 - **Raw is append-only:** a re-download adds a version only when a value changed; the original row stays.
 - **Rules first:** equal weights by default; fitted pillar weights are chosen only if they beat the rules out-of-sample with a positive signal.
 - **LLM never makes numbers:** Ollama text is rejected (template used) if any number is not in the facts JSON.
-- **Honest gaps:** stale/missing series are named in `warnings`; fewer than 3 pillars or a missing policy rate / PKR-USD / CPI forces Neutral with confidence <= 0.20.
+- **Honest gaps:** stale/missing series are named in `warnings`; fewer than 3 pillars or a missing policy rate / CPI forces Neutral with confidence <= 0.20. PKR/USD and reserves are owned by the FX agent (methodology 4.2) and are context inputs for the regime layer only.
 - **Reproducible:** all defaults live in `config/macro_agent.yaml`; `model_version` embeds its hash.
 - **Lock-box:** `macro-agent eval --lockbox` runs the final period once; a second run is refused.
 

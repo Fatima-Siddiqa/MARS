@@ -26,7 +26,6 @@ quality:
   freshness_levels: {fresh: 1.0, aging: 0.5, stale: 0.2}   # [CALIBRATE]
   critical_groups:                # a gate fires if every feature in a group is unavailable
     policy_rate: [rate_change_6m, rate_vs_12m_avg]
-    pkr_usd: [pkr_dep_30d, pkr_dep_90d, pkr_vol_30d]
     cpi: [cpi_level, cpi_trend]
 
 regime_flags:                     # raised for the Regime layer; the agent never labels regimes
@@ -34,8 +33,13 @@ regime_flags:                     # raised for the Regime layer; the agent never
   flags:
     rate_cycle: rate_change_6m
     inflation_shock: cpi_level
-    rupee_stress: pkr_dep_30d
+    rupee_stress: pkr_dep_30d     # context feature (FX-owned series): flags only, never scored by Macro
     oil_shock: brent_3m
+    oil_in_pkr: brent_pkr_3m
+    negative_real_rate: real_policy_rate
+    global_risk_off: vix_level
+    dollar_strength: dxy_chg_3m
+    us_rates: us10y_chg_3m
 
 pillars: [monetary, inflation, external, commodity, growth]
 pillar_weights: {}                # empty = equal weights (default). Learned weights only if they beat this OOS.
@@ -149,6 +153,39 @@ series:
     plausible: [-15, 20]
     source_url: "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG?locations=PK"
     file: "data/drop/gdp_growth.csv"     # offline fallback
+  us10y:
+    source: fred
+    fred_id: DGS10
+    unit: percent
+    frequency: daily
+    release_lag_days: 1
+    expected_interval_days: 1
+    tolerance_days: 7
+    plausible: [-2, 20]
+    source_url: "https://fred.stlouisfed.org/series/DGS10"
+    file: "data/drop/us10y.csv"
+  dxy:
+    source: fred
+    fred_id: DTWEXBGS              # nominal broad US dollar index (Fed), the FRED stand-in for DXY
+    unit: index
+    frequency: daily
+    release_lag_days: 7            # published weekly by the Fed
+    expected_interval_days: 1
+    tolerance_days: 14
+    plausible: [50, 250]
+    source_url: "https://fred.stlouisfed.org/series/DTWEXBGS"
+    file: "data/drop/dxy.csv"
+  vix:
+    source: fred
+    fred_id: VIXCLS
+    unit: index
+    frequency: daily
+    release_lag_days: 1
+    expected_interval_days: 1
+    tolerance_days: 7
+    plausible: [5, 100]
+    source_url: "https://fred.stlouisfed.org/series/VIXCLS"
+    file: "data/drop/vix.csv"
   kse100:
     source: psx                     # drop file from `macro-agent fetch-open`: daily KSE-100 points from
     unit: index points              # data/manual/KSE_100_index.csv (SBP EasyData export); falls back to the
@@ -165,12 +202,13 @@ features:
   rate_change_6m:   {pillar: monetary,  orient: -1, series: [policy_rate],             unit: pp,       label: "the 6-month change in the policy rate"}
   rate_vs_12m_avg:  {pillar: monetary,  orient: -1, series: [policy_rate],             unit: pp,       label: "the policy rate versus its 12-month average"}
   yield_spread:     {pillar: monetary,  orient: -1, series: [tbill_3m, policy_rate],   unit: pp,       label: "the 3-month T-bill yield minus the policy rate"}   # [TO CONFIRM] sign
-  cpi_level:        {pillar: inflation, orient: -1, series: [cpi_yoy],                 unit: percent,  label: "the inflation rate"}
+  cpi_level:        {pillar: inflation, orient: -1, series: [cpi_yoy],                 unit: percent,  label: "the inflation rate",
+                     hinge: {level: 11.0, scale: 10.0}}   # methodology 4.3: penalty above 11% (score <= -(cpi-11)/10)
   cpi_trend:        {pillar: inflation, orient: -1, series: [cpi_yoy],                 unit: pp,       label: "the recent trend in inflation"}
-  pkr_dep_30d:      {pillar: external,  orient: -1, series: [pkr_usd],                 unit: percent,  label: "the rupee's 30-day depreciation"}
-  pkr_dep_90d:      {pillar: external,  orient: -1, series: [pkr_usd],                 unit: percent,  label: "the rupee's 90-day depreciation"}
-  pkr_vol_30d:      {pillar: external,  orient: -1, series: [pkr_usd],                 unit: percent,  label: "the rupee's 30-day volatility", enabled: false}   # needs DAILY pkr_usd; on monthly data it is a 30-month volatility
-  reserves_chg_3m:  {pillar: external,  orient: +1, series: [fx_reserves],             unit: percent,  label: "the 3-month change in FX reserves"}
+  pkr_dep_30d:      {pillar: external,  orient: -1, series: [pkr_usd],                 unit: percent,  label: "the rupee's 30-day depreciation", enabled: false}   # FX agent owns PKR (methodology 4.2): context only
+  pkr_dep_90d:      {pillar: external,  orient: -1, series: [pkr_usd],                 unit: percent,  label: "the rupee's 90-day depreciation", enabled: false}   # FX agent owns PKR (methodology 4.2): context only
+  pkr_vol_30d:      {pillar: external,  orient: -1, series: [pkr_usd],                 unit: percent,  label: "the rupee's 30-day volatility", enabled: false}   # FX-owned; also needs DAILY pkr_usd
+  reserves_chg_3m:  {pillar: external,  orient: +1, series: [fx_reserves],             unit: percent,  label: "the 3-month change in FX reserves", enabled: false}   # FX agent owns reserves (methodology 4.2): context only
   ca_3m_sum:        {pillar: external,  orient: +1, series: [current_account],         unit: USD million, label: "the 3-month current-account balance"}
   remittances_yoy:  {pillar: external,  orient: +1, series: [remittances],             unit: percent,  label: "remittance growth"}
   brent_3m:         {pillar: commodity, orient: -1, series: [brent],                   unit: percent,  label: "the 3-month change in oil prices"}
@@ -179,12 +217,23 @@ features:
   gdp_growth:       {pillar: growth,    orient: +1, series: [gdp_growth],              unit: percent,  label: "economic growth", method: percentile, weight: 0.5,
                      fixed_rule: {neutral: 4.0, scale: 4.0}}   # [CALIBRATE] used only if < 5 annual observations
 
+  # context features: never scored (enabled: false); standardised for regime flags / the stress index
+  brent_pkr_3m:     {pillar: context, orient: -1, series: [brent, pkr_usd],        unit: percent,  label: "the 3-month change in oil priced in rupees", enabled: false}
+  real_policy_rate: {pillar: context, orient: +1, series: [policy_rate, cpi_yoy],  unit: pp,       label: "the policy rate minus inflation", enabled: false}
+  us10y_chg_3m:     {pillar: context, orient: -1, series: [us10y],                 unit: pp,       label: "the 3-month change in the US 10-year yield", enabled: false}
+  dxy_chg_3m:       {pillar: context, orient: -1, series: [dxy],                   unit: percent,  label: "the 3-month change in the US dollar index", enabled: false}
+  vix_level:        {pillar: context, orient: -1, series: [vix],                   unit: index,    label: "US equity volatility (VIX)", enabled: false}
+
 feature_params:
   brent_percentile_window: 252      # observations (daily series)
   monthly_obs_per_year: 12
 
 # ticker -> sector, and sector -> {feature: multiplier}. Hypotheses to TEST, not findings.
 tickers:
+  ENGROH: holding
+  PTCL: telecom
+  SEARL: pharma
+  SYS: technology
   OGDC: oil_gas_producer
   PPL: oil_gas_producer
   MARI: oil_gas_producer

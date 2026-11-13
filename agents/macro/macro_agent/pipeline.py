@@ -18,7 +18,7 @@ from .loaders import LoaderUnavailable, get_loader
 from .quality import QualityFrame, assess, series_limit
 from .schemas import MacroOutput
 from .scoring import ScoreFrame, score_features
-from .standardise import Standardised, standardise_features
+from .standardise import Standardised, standardise_context, standardise_features
 from .storage import Store
 from .validation import validate_series
 
@@ -224,8 +224,11 @@ class MacroPipeline:
         _, sf, _, comp = self.score_series(None, end=t)
         thr = float(self.cfg.regime_flags["z_threshold"])
         flags = {}
+        ctx_names = [f for f in self.cfg.regime_flags["flags"].values() if f not in comp.std.z]
+        ctx = standardise_context(comp.ff.raw, self.cfg, ctx_names) if ctx_names else pd.DataFrame()
         for name, feat in self.cfg.regime_flags["flags"].items():
-            z = comp.std.z[feat].iloc[-1] if feat in comp.std.z else np.nan
+            zs = comp.std.z if feat in comp.std.z else ctx
+            z = zs[feat].iloc[-1] if feat in zs else np.nan
             flags[name] = dict(feature=feat, z=None if pd.isna(z) else round(float(z), 3),
                                raised=bool(pd.notna(z) and abs(z) >= thr),
                                direction=None if pd.isna(z) or abs(z) < thr else ("up" if z > 0 else "down"))

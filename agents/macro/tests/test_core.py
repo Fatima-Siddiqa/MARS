@@ -136,12 +136,29 @@ def test_orientation_signs():
     cfg = load_config()
     n = 60
     cpi, cal = _monthly_step(list(np.linspace(5, 25, n)))                # inflation rising  -> bearish
-    res, _ = _monthly_step(list(np.linspace(1, 10, n)))                  # reserves rising   -> bullish
+    rem, _ = _monthly_step(list(np.linspace(1, 10, n)))                  # remittance growth rising -> bullish
     raw = pd.DataFrame(np.nan, index=cal, columns=list(cfg.features))
-    raw["cpi_level"], raw["reserves_chg_3m"] = cpi, res
+    raw["cpi_level"], raw["remittances_yoy"] = cpi, rem
     std = standardise_features(raw, cfg)
     assert std.score["cpi_level"].iloc[-1] < -0.3
-    assert std.score["reserves_chg_3m"].iloc[-1] > 0.3
+    assert std.score["remittances_yoy"].iloc[-1] > 0.3
+
+
+def test_fx_owned_series_are_not_scored_by_macro():
+    """Methodology 4.2: PKR/USD, reserves and REER belong to the FX agent only."""
+    cfg = load_config()
+    for f in ("pkr_dep_30d", "pkr_dep_90d", "pkr_vol_30d", "reserves_chg_3m"):
+        assert f not in cfg.active_features()
+    assert "pkr_usd" not in cfg.quality["critical_groups"]
+
+
+def test_inflation_hinge_penalises_only_above_eleven_percent():
+    from macro_agent.standardise import apply_hinge
+    f = load_config().features["cpi_level"]
+    x = pd.Series([8.0, 12.0, 21.0, 30.0])
+    oriented = pd.Series([0.4, 0.1, -0.2, -0.9])
+    out = apply_hinge(oriented, x, f)
+    assert out.tolist() == pytest.approx([0.4, -0.1, -1.0, -1.0])
 
 
 def test_freshness_levels():

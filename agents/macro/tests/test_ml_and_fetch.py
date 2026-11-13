@@ -112,3 +112,68 @@ def test_recursive_forecasts_do_not_look_ahead():
     p2 = recursive_forecasts(d2, ["f_a", "f_b"], 10.0, 60)
     cols = [c for c in p1.columns if c not in ("y", "rules")]
     pd.testing.assert_frame_equal(p1.iloc[:15][cols], p2.iloc[:15][cols])
+
+
+# ---------------------------------------------------------------------------------------- per-stock evaluation
+def _toy_market(n=400, seed=3):
+    rng = np.random.default_rng(seed)
+    idx = pd.bdate_range("2016-07-01", periods=n)
+    kse = pd.Series(100 * np.exp(np.cumsum(rng.normal(0, 0.01, n))), idx)
+    prices = pd.DataFrame({t: 50 * np.exp(np.cumsum(rng.normal(0, 0.015, n))) for t in ("AAA", "BBB", "CCC")}, index=idx)
+    return kse, prices
+
+
+def test_decisions_are_20_days_apart_and_outcomes_do_not_overlap():
+    from macro_agent.stock_eval import HORIZON, decision_panel
+    kse, prices = _toy_market()
+    p = decision_panel(kse, prices)
+    dates = sorted(p["date"].unique())
+    pos = kse.index.get_indexer(dates)
+    assert set(np.diff(pos)) == {HORIZON}
+    ends = p.drop_duplicates("date").sort_values("date")
+    assert (ends["label_end"].iloc[:-1].to_numpy() <= ends["date"].iloc[1:].to_numpy()).all()
+    row = p.iloc[0]
+    i = kse.index.get_loc(row["date"])
+    exp = prices[row["ticker"]].iloc[i + HORIZON] / prices[row["ticker"]].iloc[i] - kse.iloc[i + HORIZON] / kse.iloc[i]
+    assert row["y"] == pytest.approx(exp)
+
+
+def test_market_state_uses_only_past_data():
+    from macro_agent.stock_eval import market_state
+    kse, _ = _toy_market()
+    a = market_state(kse)
+    b = market_state(kse.where(kse.index <= kse.index[300], kse * 3))
+    pd.testing.assert_series_equal(a.iloc[:301], b.iloc[:301])
+
+
+def test_methods_train_only_on_outcomes_finished_before_the_block():
+    from macro_agent import stock_eval as se
+    kse, prices = _toy_market(n=1500)
+    p = se.decision_panel(kse, prices)
+    pills = ["monetary", "inflation"]
+    rng = np.random.default_rng(0)
+    for c in pills:
+        p[f"mkt_{c}"] = rng.uniform(-1, 1, len(p))
+        p[f"adj_{c}"] = p[f"mkt_{c}"]
+    p["sector"], p["rules"] = "x", 0.0
+    start = sorted(p["date"].unique())[40]
+    a = se.run_methods(p, pills, [(str(start.date()), "2030-01-01")])
+    q = p.copy()
+    q.loc[q["label_end"] >= start, "y"] = 99.0          # outcomes not yet observed at the block start
+    b = se.run_methods(q, pills, [(str(start.date()), "2030-01-01")])
+    np.testing.assert_allclose(a["sector_beta"], b["sector_beta"])
+    np.testing.assert_allclose(a["gbt_constrained"], b["gbt_constrained"], rtol=1e-6)
+
+
+def test_adoption_needs_three_better_years_and_bootstrap():
+    from macro_agent.stock_eval import adoption
+    rows = []
+    rng = np.random.default_rng(1)
+    for d in pd.date_range("2022-01-31", "2026-06-30", freq="ME"):
+        y = rng.normal(size=10)
+        for i in range(10):
+            rows.append({"date": d, "ticker": f"T{i}", "y": y[i], "rules": rng.normal(), "good": y[i] + rng.normal(scale=0.5)})
+    t = pd.DataFrame(rows)
+    assert adoption(t, "good")["adopted"]
+    t["noise"] = rng.normal(size=len(t))
+    assert not adoption(t, "noise")["adopted"]

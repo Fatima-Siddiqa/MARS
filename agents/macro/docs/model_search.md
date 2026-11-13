@@ -1,6 +1,6 @@
 # Model search: literature return-forecasting models vs the rule-based macro score
 
-Status: research result (2026-10-27). **Decision: the rules stay in production.** The best candidate (PCA1) won
+Status: research result (2026-10-27), run on the feature set before PKR/reserves moved to the FX agent (see `methodology_alignment.md`). **Decision: the rules stay in production.** The best candidate (PCA1) won
 the development period but was not confirmed on the one-time lock-box test. Reproduce with:
 
 ```bash

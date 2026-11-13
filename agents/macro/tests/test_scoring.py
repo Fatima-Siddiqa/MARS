@@ -43,7 +43,7 @@ def test_gate_fewer_than_three_pillars_forces_neutral(tmp_path, data):
     assert any("pillars have data" in w for w in out["warnings"])
 
 
-@pytest.mark.parametrize("drop,label", [("cpi_yoy", "cpi"), ("pkr_usd", "pkr usd"), ("policy_rate", "policy rate")])
+@pytest.mark.parametrize("drop,label", [("cpi_yoy", "cpi"), ("policy_rate", "policy rate")])
 def test_gate_missing_critical_input_forces_neutral(tmp_path, data, drop, label):
     p = make_pipe(tmp_path, data, skip=[drop])
     out = p.score("2025-12-31")
@@ -76,7 +76,9 @@ def test_unknown_ticker_returns_market_score_with_warning(pipe):
 
 def test_regime_inputs_have_flags_not_labels(pipe):
     r = pipe.regime_inputs("2025-12-31")
-    assert set(r["flags"]) == {"rate_cycle", "inflation_shock", "rupee_stress", "oil_shock"}
+    assert set(r["flags"]) == set(pipe.cfg.regime_flags["flags"])
+    assert {"rupee_stress", "oil_in_pkr", "negative_real_rate"} <= set(r["flags"])
+    assert r["flags"]["rupee_stress"]["z"] is not None      # FX-owned input still reaches the regime layer
     assert "regime" not in r
 
 

@@ -64,7 +64,7 @@ def baseline_scores(sf: ScoreFrame, cfg, comp) -> dict[str, pd.Series]:
         "full_macro_agent": sf.composite,
         "no_macro": pd.Series(0.0, index=s.index),
         "policy_rate_only": wmean(cfg.quality["critical_groups"]["policy_rate"]),
-        "pkr_only": wmean(cfg.quality["critical_groups"]["pkr_usd"]),
+        "inflation_only": wmean(cfg.quality["critical_groups"]["cpi"]),   # PKR is FX-owned (methodology 4.2)
         "flat_features_no_pillars": wmean(list(s.columns)),
     }
 

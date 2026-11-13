@@ -22,6 +22,9 @@ def main(argv=None) -> int:
     ms = sub.add_parser("model-search", help="research: literature return-forecast models vs rules (monthly, Clark-West)")
     ms.add_argument("--lockbox", action="store_true", help="also run the selected model on the lock-box period (once)")
     ms.add_argument("--force", action="store_true")
+    se = sub.add_parser("stock-eval", help="research: per-stock Phase A evaluation (rules vs sector betas vs constrained GBT)")
+    se.add_argument("--phase", choices=["validate", "test"], default="validate")
+    se.add_argument("--force", action="store_true")
     sub.add_parser("demo-data", help="write SYNTHETIC csvs to data/drop and load them (offline demo/tests only)")
     s = sub.add_parser("score", help="print the output JSON")
     s.add_argument("--ticker"); s.add_argument("--as-of"); s.add_argument("--llm", action="store_true")
@@ -55,6 +58,9 @@ def main(argv=None) -> int:
         from .model_search import run_model_search
         res = run_model_search(pipe, lockbox=a.lockbox, force=a.force)
         print(res.path_md.read_text())
+    elif a.cmd == "stock-eval":
+        from .stock_eval import run_stock_eval
+        print(run_stock_eval(pipe, phase=a.phase, force=a.force).path_md.read_text())
     elif a.cmd == "demo-data":
         import os
 

@@ -84,13 +84,31 @@ def _standardise_one(x: pd.Series, f: FeatureCfg, cal: pd.DatetimeIndex, sc: dic
     return pd.Series(score, idx), pd.Series(method, idx), pd.Series(zc, idx), pd.Series(np.nan, idx)
 
 
+def apply_hinge(oriented: pd.Series, x: pd.Series, f: FeatureCfg) -> pd.Series:
+    """Above f.hinge['level'] the oriented score is capped at -(x - level)/scale (methodology 4.3: inflation
+    penalty above 11%). Below the level the score is unchanged, so normal values are not diluted."""
+    if not f.hinge:
+        return oriented
+    pen = -np.clip((x - f.hinge["level"]) / f.hinge["scale"], 0.0, 1.0)
+    return oriented.where(~(x > f.hinge["level"]) | oriented.isna(), np.minimum(oriented, pen))
+
+
+def standardise_context(raw: pd.DataFrame, cfg: Config, names: list[str]) -> pd.DataFrame:
+    """Clipped robust z (unoriented) for features that are not scored, e.g. FX-owned or global stress inputs."""
+    sc, out = cfg.standardise, {}
+    for n in names:
+        if n in raw.columns and n in cfg.features:
+            out[n] = _standardise_one(raw[n], cfg.features[n], raw.index, sc)[2]
+    return pd.DataFrame(out, index=raw.index)
+
+
 def standardise_features(raw: pd.DataFrame, cfg: Config) -> Standardised:
     sc, cal = cfg.standardise, raw.index
     S, W, M, Z = {}, {}, {}, {}
     low = sc["low_weight"]
     for name, f in cfg.active_features().items():
         s, m, z, _ = _standardise_one(raw[name], f, cal, sc)
-        S[name] = s * f.orient
+        S[name] = apply_hinge(s * f.orient, raw[name], f)
         M[name] = m
         Z[name] = z
         w = np.where(m == "robust_z", f.weight, np.minimum(f.weight, low))

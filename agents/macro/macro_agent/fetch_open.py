@@ -9,6 +9,7 @@ Sources (all public, attribution required, no account or API key):
   gold         World Bank Pink Sheet (CMO historical monthly), gold USD/troy oz
   tbill_3m     IMF MFS_IR GSTBILY (T-bill yield), monthly. Ends 2021-12: history only, stale for live scoring.
   brent        FRED DCOILBRENTEU (daily)
+  us10y / dxy / vix  FRED DGS10, DTWEXBGS (broad dollar index), VIXCLS: regime stress inputs, never scored
   gdp_growth   World Bank WDI NY.GDP.MKTP.KD.ZG (annual, stored at 30 June)
 
 Not available from open sources (export from SBP EasyData into data/drop/ instead): current_account, remittances,
@@ -150,10 +151,10 @@ def fetch_all(cfg: Config, only: list[str] | None = None) -> dict[str, dict]:
         f.write_bytes(r.content)
         return parse_pink_sheet(f), m.group(0), "monthly"
 
-    def brent():
-        url = FRED.format(id="DCOILBRENTEU")
+    def fred(series_id: str):
+        url = FRED.format(id=series_id)
         r = http_get(url, timeout=60)
-        (raw_dir / "fred_DCOILBRENTEU.csv").write_text(r.text, encoding="utf-8")
+        (raw_dir / f"fred_{series_id}.csv").write_text(r.text, encoding="utf-8")
         d = pd.read_csv(io.StringIO(r.text))
         d.columns = ["obs_date", "value"]
         d = d[d["value"].astype(str) != "."]
@@ -175,7 +176,10 @@ def fetch_all(cfg: Config, only: list[str] | None = None) -> dict[str, dict]:
         "kse100": kse,
         "gold": gold,
         "tbill_3m": tbill,
-        "brent": brent,
+        "brent": lambda: fred("DCOILBRENTEU"),
+        "us10y": lambda: fred("DGS10"),
+        "dxy": lambda: fred("DTWEXBGS"),
+        "vix": lambda: fred("VIXCLS"),
         "gdp_growth": gdp,
     }
     report: dict[str, dict] = {}
