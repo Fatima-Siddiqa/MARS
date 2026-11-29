@@ -4,6 +4,7 @@ Layers 1-7 in order: acquire -> store raw -> validate -> as-of align -> features
 from __future__ import annotations
 
 import logging
+import threading
 from dataclasses import dataclass
 
 import numpy as np
@@ -44,6 +45,9 @@ class MacroPipeline:
         self.store = store or Store(self.cfg.database_url, self.cfg.root)
         self._frames_cache: tuple[str, dict[str, pd.DataFrame]] | None = None
         self._comp_cache: dict[tuple[str, str], Computation] = {}
+        # The nightly scheduler thread and FastAPI's request threads share one pipeline; the lock keeps
+        # the two caches consistent. Re-entrant because compute() calls frames().
+        self._lock = threading.RLock()
 
     # ---------------------------------------------------------------- Layer 1: acquire / store / validate
     def refresh(self, only: list[str] | None = None) -> dict[str, str]:
@@ -63,11 +67,16 @@ class MacroPipeline:
                 self.store.log_dq([dict(series_key=key, obs_date=None, check="source_unavailable", severity="error", detail=str(e))])
                 log.warning("%s: %s", key, e)
         self.store.log_run("refresh", "ok" if any(v.startswith("ok") for v in status.values()) else "failed", str(status))
-        self._frames_cache, self._comp_cache = None, {}
+        with self._lock:
+            self._frames_cache, self._comp_cache = None, {}
         return status
 
     def frames(self) -> dict[str, pd.DataFrame]:
         """Clean observations with release dates (latest version of each observation)."""
+        with self._lock:
+            return self._frames_locked()
+
+    def _frames_locked(self) -> dict[str, pd.DataFrame]:
         fp = self.store.data_fingerprint()
         if self._frames_cache and self._frames_cache[0] == fp:
             return self._frames_cache[1]
@@ -95,6 +104,10 @@ class MacroPipeline:
 
     # ---------------------------------------------------------------- Layers 1.4-3
     def compute(self, end: pd.Timestamp | None = None) -> Computation:
+        with self._lock:
+            return self._compute_locked(end)
+
+    def _compute_locked(self, end: pd.Timestamp | None = None) -> Computation:
         end = pd.Timestamp(end).normalize() if end is not None else self.last_data_date()
         fp = self.store.data_fingerprint()
         ck = (fp, end.strftime("%Y-%m-%d"))

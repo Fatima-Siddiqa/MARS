@@ -1,8 +1,8 @@
 import numpy as np
 import pandas as pd
 import pytest
-
 from conftest import D, make_pipe
+
 from macro_agent.alignment import asof_join
 from macro_agent.config import FeatureCfg, load_config
 from macro_agent.loaders.base import parse_dates
@@ -69,7 +69,8 @@ def test_raw_is_versioned_not_overwritten(tmp_path):
     df = pd.DataFrame({"obs_date": pd.to_datetime(["2024-01-31", "2024-02-29"]), "value": [10.0, 11.0], "status": "final"})
     assert st.append_raw("x", df, "u", "url") == 2
     assert st.append_raw("x", df, "u", "url") == 0                      # unchanged -> no new version
-    df2 = df.copy(); df2.loc[1, "value"] = 12.0
+    df2 = df.copy()
+    df2.loc[1, "value"] = 12.0
     assert st.append_raw("x", df2, "u", "url") == 1                     # revision -> new version
     assert st.raw_version_count("x") == 3                               # old row still there
     latest = st.read_raw_latest("x").set_index("obs_date")["value"]
@@ -165,3 +166,21 @@ def test_freshness_levels():
     lv = {"fresh": 1.0, "aging": 0.5, "stale": 0.2}
     f = freshness_factor(pd.Series([10.0, 40.0, 70.0]), 31, lv)
     assert list(f) == [1.0, 0.5, 0.2]
+
+
+def test_pipeline_is_safe_across_threads(tmp_path, data):
+    """Regression: the scheduler thread and API threads share one pipeline and its caches."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    p = make_pipe(tmp_path, data)
+    dates = [D - pd.Timedelta(days=30 * i) for i in range(12)]
+
+    def work(i):
+        if i % 4 == 0:
+            with p._lock:                     # what refresh() does after fetching
+                p._frames_cache, p._comp_cache = None, {}
+        return p.compute(dates[i % len(dates)]).cal[-1]
+
+    with ThreadPoolExecutor(8) as ex:
+        results = list(ex.map(work, range(40)))
+    assert len(results) == 40 and len(p._comp_cache) <= 9

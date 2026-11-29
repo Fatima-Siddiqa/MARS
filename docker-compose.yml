@@ -23,6 +23,7 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-mars}:${POSTGRES_PASSWORD:-mars}@db:5432/${POSTGRES_DB:-mars}
       TICKER_MAP_PATH: /data/ticker_map.csv
       OLLAMA_BASE_URL: http://ollama:11434
+      MACRO_AGENT_URL: http://macro:8010
     depends_on:
       db:
         condition: service_healthy
@@ -32,6 +33,18 @@ services:
       - ./backend:/app
       - ./data:/data
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # Macro agent service (agents/macro). Its SQLite DB and CSV drop files live in the mounted folder,
+  # so data survives restarts. First run: docker compose run macro macro-agent refresh
+  macro:
+    build: ./agents/macro
+    environment:
+      MACRO_SCHEDULER: "1"
+      DATABASE_URL: sqlite:////app/data/macro.db
+    volumes:
+      - ./agents/macro/data:/app/data
+    ports:
+      - "8010:8010"
 
   # Local LLM. Start with: docker compose --profile ollama up
   ollama:

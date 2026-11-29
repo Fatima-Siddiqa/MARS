@@ -8,10 +8,10 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ["MACRO_AGENT_OFFLINE"] = "1"
 
-from macro_agent.config import load_config          # noqa: E402
-from macro_agent.devdata import generate             # noqa: E402
-from macro_agent.pipeline import MacroPipeline       # noqa: E402
-from macro_agent.storage import Store                # noqa: E402
+from macro_agent.config import load_config  # noqa: E402
+from macro_agent.devdata import generate  # noqa: E402
+from macro_agent.pipeline import MacroPipeline  # noqa: E402
+from macro_agent.storage import Store  # noqa: E402
 
 D = pd.Timestamp("2022-03-15")
 

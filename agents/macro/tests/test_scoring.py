@@ -1,8 +1,7 @@
-import numpy as np
 import pandas as pd
 import pytest
+from conftest import make_pipe
 
-from conftest import D, make_pipe
 from macro_agent.llm import rewrite, validate_numbers
 
 SKIP_FOR_FEW = ["tbill_3m", "pkr_usd", "fx_reserves", "current_account", "remittances", "brent", "gold", "gdp_growth"]

@@ -16,7 +16,7 @@ from scipy import stats
 from scipy.optimize import nnls
 
 from .pipeline import MacroPipeline
-from .scoring import ScoreFrame, score_features, state_of
+from .scoring import ScoreFrame, state_of
 
 STATES = ["Bullish", "Neutral", "Bearish"]
 
