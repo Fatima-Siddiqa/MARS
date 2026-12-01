@@ -40,12 +40,12 @@
     "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx"
   },
   "tbill_3m": {
-    "status": "ok",
-    "rows": 281,
-    "first": "1996-07-31",
-    "last": "2021-12-31",
-    "frequency": "monthly",
-    "url": "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/MFS_IR/+/PAK.GSTBILY_RT_PT_A_PT.M"
+    "status": "ok (manual SBP EasyData export)",
+    "rows": 544,
+    "first": "2004-07-08",
+    "last": "2026-10-14",
+    "frequency": "auction",
+    "url": "https://easydata.sbp.org.pk/ series TS_GP_BAM_SIRTBIL_AH.TB0010"
   },
   "brent": {
     "status": "ok",
@@ -64,7 +64,12 @@
     "url": "https://api.worldbank.org/v2/country/PAK/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=500"
   },
   "current_account": {
-    "status": "no open source: export from SBP EasyData into data/drop/"
+    "status": "ok (manual SBP EasyData export)",
+    "rows": 160,
+    "first": "2013-07-31",
+    "last": "2026-10-31",
+    "frequency": "monthly",
+    "url": "https://easydata.sbp.org.pk/ series TS_GP_BOP_BPM6SUM_M.P00010"
   },
   "remittances": {
     "status": "ok (manual SBP EasyData export)",
@@ -97,5 +102,21 @@
     "last": "2026-11-11",
     "frequency": "daily",
     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS"
+  },
+  "policy_rate": {
+    "status": "ok (manual SBP EasyData export)",
+    "rows": 40,
+    "first": "2015-05-25",
+    "last": "2026-10-26",
+    "frequency": "decision",
+    "url": "https://easydata.sbp.org.pk/ series TS_GP_IR_SIRPR_AH.SBPOL0030"
+  },
+  "pib_5y": {
+    "status": "ok (manual SBP EasyData export)",
+    "rows": 193,
+    "first": "2000-12-14",
+    "last": "2026-10-07",
+    "frequency": "auction",
+    "url": "https://easydata.sbp.org.pk/ series TS_GP_BAM_SIRPIBS_AH.PIB0020"
   }
 }

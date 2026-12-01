@@ -141,6 +141,8 @@ def build_features(frames: dict[str, pd.DataFrame], cal: pd.DatetimeIndex, cfg: 
     dx = v("dxy")
     raw["dxy_chg_3m"], age["dxy_chg_3m"] = (dx / dx.shift(91) - 1) * 100, a("dxy")
     raw["vix_level"], age["vix_level"] = v("vix"), a("vix")
+    raw["term_spread"] = v("pib_5y") - v("tbill_3m")
+    age["term_spread"] = pd.concat([a("pib_5y"), a("tbill_3m")], axis=1).max(axis=1, skipna=False)
 
     names = list(cfg.features)
     return FeatureFrame(raw=pd.DataFrame(raw)[names], age=pd.DataFrame(age)[names], panel=P)

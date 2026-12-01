@@ -138,13 +138,21 @@ class Store:
             return len(rows)
 
     def read_raw_latest(self, series_key: str) -> pd.DataFrame:
-        """Latest version per observation date."""
+        """Latest version per observation date, from the most recently downloaded source only.
+
+        When a series switches source (e.g. the IMF T-bill series replaced by an SBP export with
+        different observation dates), rows of the old source would otherwise survive wherever the
+        new source has no observation on that date, silently mixing the two. They stay in macro_raw
+        as history but are no longer read."""
         q = select(macro_raw.c.obs_date, macro_raw.c.value, macro_raw.c.unit, macro_raw.c.status,
                    macro_raw.c.source_url, macro_raw.c.download_ts, macro_raw.c.version
                    ).where(macro_raw.c.series_key == series_key)
         df = pd.read_sql(q, self.engine)
         if df.empty:
             return df
+        if df["source_url"].nunique() > 1:
+            current = df.loc[pd.to_datetime(df["download_ts"]).idxmax(), "source_url"]
+            df = df[df["source_url"] == current]
         df = df.sort_values(["obs_date", "version"]).drop_duplicates("obs_date", keep="last")
         df["obs_date"] = pd.to_datetime(df["obs_date"])
         return df.reset_index(drop=True)

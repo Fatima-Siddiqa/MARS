@@ -40,6 +40,7 @@ regime_flags:                     # raised for the Regime layer; the agent never
     global_risk_off: vix_level
     dollar_strength: dxy_chg_3m
     us_rates: us10y_chg_3m
+    inverted_curve: term_spread   # methodology 4.5: an inverted term spread is a stress component
 
 pillars: [monetary, inflation, external, commodity, growth]
 pillar_weights: {}                # empty = equal weights (default). Learned weights only if they beat this OOS.
@@ -59,15 +60,25 @@ series:
     source_url: "https://easydata.sbp.org.pk/"
     file: "data/drop/policy_rate.csv"
   tbill_3m:
-    source: sbp_easydata            # drop file from `macro-agent fetch-open` = IMF MFS_IR monthly T-bill yield (ends 2021-12)
+    source: sbp_easydata            # manual EasyData export TS_GP_BAM_SIRTBIL_AH.TB0010 (3-month cut-off yield, per auction)
     unit: percent
-    frequency: monthly              # weekly once exported from SBP EasyData
-    release_lag_days: 7             # [TO CONFIRM]
-    expected_interval_days: 31
-    tolerance_days: 15
+    frequency: auction              # roughly every two weeks
+    release_lag_days: 1             # auction results are published the same or next day
+    expected_interval_days: 15
+    tolerance_days: 30
     plausible: [0, 40]
-    source_url: "https://data.imf.org/ (MFS_IR, PAK T-bill yield); current series: https://easydata.sbp.org.pk/"
+    source_url: "https://easydata.sbp.org.pk/"
     file: "data/drop/tbill_3m.csv"
+  pib_5y:
+    source: sbp_easydata            # manual EasyData export TS_GP_BAM_SIRPIBS_AH.PIB0020 (5-year PIB cut-off yield)
+    unit: percent
+    frequency: auction              # irregular; some months have no accepted bids
+    release_lag_days: 1
+    expected_interval_days: 30
+    tolerance_days: 90
+    plausible: [0, 40]
+    source_url: "https://easydata.sbp.org.pk/"
+    file: "data/drop/pib_5y.csv"
   cpi_yoy:
     source: pbs                     # drop file from `macro-agent fetch-open` = World Bank GEM CPTOTSAXNZGY
     unit: percent
@@ -223,6 +234,7 @@ features:
   us10y_chg_3m:     {pillar: context, orient: -1, series: [us10y],                 unit: pp,       label: "the 3-month change in the US 10-year yield", enabled: false}
   dxy_chg_3m:       {pillar: context, orient: -1, series: [dxy],                   unit: percent,  label: "the 3-month change in the US dollar index", enabled: false}
   vix_level:        {pillar: context, orient: -1, series: [vix],                   unit: index,    label: "US equity volatility (VIX)", enabled: false}
+  term_spread:      {pillar: context, orient: +1, series: [pib_5y, tbill_3m],      unit: pp,       label: "the 5-year bond yield minus the 3-month T-bill yield", enabled: false}
 
 feature_params:
   brent_percentile_window: 252      # observations (daily series)

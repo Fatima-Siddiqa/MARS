@@ -184,3 +184,18 @@ def test_pipeline_is_safe_across_threads(tmp_path, data):
     with ThreadPoolExecutor(8) as ex:
         results = list(ex.map(work, range(40)))
     assert len(results) == 40 and len(p._comp_cache) <= 9
+
+
+def test_switching_source_drops_rows_of_the_old_source(tmp_path):
+    """Regression: IMF monthly T-bill rows (month ends) survived next to SBP auction rows."""
+    import time
+
+    st = Store(f"sqlite:///{tmp_path}/s.db")
+    old = pd.DataFrame({"obs_date": pd.to_datetime(["2020-01-31", "2020-02-29"]), "value": [13.0, 12.9]})
+    st.append_raw("tbill", old, "percent", "imf")
+    time.sleep(0.01)
+    new = pd.DataFrame({"obs_date": pd.to_datetime(["2020-01-15", "2020-02-12"]), "value": [13.4, 13.1]})
+    st.append_raw("tbill", new, "percent", "sbp")
+    got = st.read_raw_latest("tbill")
+    assert list(got["value"]) == [13.4, 13.1] and set(got["source_url"]) == {"sbp"}
+    assert st.raw_version_count("tbill") == 4          # history kept, append-only

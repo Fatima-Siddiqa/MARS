@@ -70,3 +70,34 @@ same score to all ten stocks.
 - The HMM regime layer (RO2): the market state above is an evaluation-only proxy.
 - Current account, PIB yields and a current T-bill series: SBP EasyData exports still needed (see `data/drop/SOURCES.md`).
 - `docs/model_search.md` (market-level model search) used the earlier feature set that still scored PKR and reserves.
+
+## Data update, 1 Dec 2026: SBP EasyData exports
+Four manual exports were added (`data/manual/sbp_<series>_<SERIES KEY>.csv`):
+
+| Series | SBP key | Coverage used |
+|---|---|---|
+| Current account balance (monthly) | TS_GP_BOP_BPM6SUM_M.P00010 | Jul 2013 to Oct 2026 |
+| 3-month T-bill cut-off yield (per auction) | TS_GP_BAM_SIRTBIL_AH.TB0010 | Jul 2004 to Oct 2026, replacing the IMF series that ended Dec 2021 |
+| 5-year PIB cut-off yield (per auction) | TS_GP_BAM_SIRPIBS_AH.PIB0020 | Dec 2000 to Oct 2026 |
+| SBP policy (target) rate | TS_GP_IR_SIRPR_AH.SBPOL0030 | May 2015 to Oct 2026 (unchanged start: the definition changed in 2015) |
+
+Code changes: SBP exports now replace the open-source version of the same series; when a series switches
+source, only the newest source is read (older rows stay in `macro_raw` as history); a new context feature
+`term_spread` (5-year PIB minus 3-month T-bill) feeds the regime stress flags (methodology 4.5), never the score.
+
+Effect (walk-forward, same design and code, only the data differs; `reports/macro_eval_20261201_*`):
+
+| | Before | After |
+|---|---|---|
+| Full agent, out-of-sample rank correlation (non-overlapping) | +0.060 (p = 0.50) | **+0.156 (p = 0.08)** |
+| Policy-rate-only baseline | +0.255 (p = 0.01) | +0.255 (p = 0.01) |
+| Live data quality on 30 Sep 2026 | 0.49 | 0.75 |
+
+Per-stock validation (2021) was rerun: rules -0.160, sector betas +0.170, constrained GBT +0.094. The locked
+tests (per-stock test 2022-2026 and the model-search lock-box) were **not** rerun: they were used once, on the
+earlier data, and stay as reported above.
+
+Reading: the missing data was holding the agent back, but the full agent still does not beat the simple
+policy-rate baseline at market level. Switching to the policy-rate rule after seeing this would be data snooping,
+so it is reported, not adopted. It supports using Macro mainly through the policy-rate channel and as a regime
+input in synthesis.
