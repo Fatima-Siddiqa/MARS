@@ -1,4 +1,14 @@
-import type { AgentOutput, ChartPoint, Evidence, Indicator, Signal } from "./types";
+import type {
+  AgentOutput,
+  ChartPoint,
+  ConfidenceParts,
+  Evidence,
+  Indicator,
+  Signal,
+  TechnicalModel,
+  TechnicalReliability,
+  TechnicalReport,
+} from "./types";
 
 // Shape returned by GET /agents/technical/{ticker} (backend AgentOutput + metrics).
 export type BackendTechnical = {
@@ -17,6 +27,11 @@ export type BackendTechnical = {
     indicators?: Record<string, number | null>;
     families?: Record<string, number | null>;
     chart?: ChartPoint[];
+    // Added with the trained model + LLM report (absent when the backend used the rule fallback).
+    model?: TechnicalModel;
+    reliability?: TechnicalReliability | null;
+    report?: TechnicalReport;
+    confidence_parts?: ConfidenceParts;
   };
 };
 
@@ -38,6 +53,15 @@ export function adaptTechnical(b: BackendTechnical): AgentOutput {
     { label: "6-month return", value: pctv(ind.ret_6m) },
     { label: "3M vs KSE-100", value: pctv(ind.rs_3m) },
   ];
+
+  const m = b.metrics?.model;
+  if (m) {
+    const p = m.probabilities;
+    indicators.unshift({
+      label: "Model estimate (20d vs KSE-100)",
+      value: `Beat ${Math.round(p.BUY * 100)}% · In line ${Math.round(p.HOLD * 100)}% · Lag ${Math.round(p.AVOID * 100)}%`,
+    });
+  }
 
   const evidence: Evidence[] = (b.evidence ?? []).map((e) => ({
     title: e.claim.charAt(0).toUpperCase() + e.claim.slice(1),
@@ -67,5 +91,15 @@ export function adaptTechnical(b: BackendTechnical): AgentOutput {
     families: b.metrics?.families,
     risks: b.risks,
     warnings: b.warnings,
+    technical:
+      m && b.metrics?.report
+        ? {
+            model: m,
+            reliability: b.metrics.reliability ?? undefined,
+            report: b.metrics.report,
+            findings: b.key_findings ?? [],
+            confidenceParts: b.metrics.confidence_parts,
+          }
+        : undefined,
   };
 }

@@ -1,10 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, RotateCw } from "lucide-react";
 import TechnicalChart from "@/components/charts/TechnicalChart";
 import { findTicker } from "@/data/tickers";
-import { fetchAgent } from "@/lib/api";
+import ModelEstimateCard from "@/components/company/technical/ModelEstimateCard";
+import ReliabilityCard from "@/components/company/technical/ReliabilityCard";
+import ReportCard, { type ReportPhase } from "@/components/company/technical/ReportCard";
+import { fetchAgent, fetchTechnicalReport } from "@/lib/api";
 import { SIGNAL_BADGE, SIGNAL_LABEL, confidenceBar, pct } from "@/lib/format";
 import type { AgentOutput } from "@/lib/types";
 
@@ -18,29 +21,68 @@ const FAMILY_LABEL: Record<string, string> = {
 };
 const card = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm";
 
+/** Keep the chart array (same identity, no redraw) and take everything else from the fresh response. */
+function mergeReport(prev: AgentOutput, next: AgentOutput): AgentOutput {
+  return { ...next, chart: prev.chart, families: prev.families };
+}
+
 // Render with key={ticker} so a new ticker restarts in the loading state.
 export default function CompanyTechnicalView({ ticker }: { ticker: string }) {
   const [state, setState] = useState<State>({ status: "loading" });
+  const [phase, setPhase] = useState<ReportPhase>("idle");
+  const [reportNote, setReportNote] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const ctrlRef = useRef<AbortController | null>(null);
   const t = findTicker(ticker);
 
-  const load = useCallback(
-    (signal: AbortSignal) => {
-      fetchAgent("technical", ticker, signal)
-        .then((data) => setState({ status: "success", data }))
+  // Stage 1 (instant): numbers + cached/template text.  Stage 2 (slow): local LLM writes the report.
+  const writeReport = useCallback(
+    (signal: AbortSignal, refresh: boolean) => {
+      setPhase("generating");
+      return fetchTechnicalReport(ticker, signal, refresh)
+        .then((next) => {
+          setReportNote(null);
+          setState((s) => (s.status === "success" ? { status: "success", data: mergeReport(s.data, next) } : s));
+        })
         .catch((err: unknown) => {
           if (signal.aborted) return;
-          setState({ status: "error", message: err instanceof Error ? err.message : "Something went wrong" });
+          setReportNote(`The LLM report could not be fetched (${err instanceof Error ? err.message : "error"}). Showing the template text.`);
+        })
+        .finally(() => {
+          if (!signal.aborted) setPhase("idle");
         });
     },
     [ticker],
   );
 
+  const load = useCallback(
+    (signal: AbortSignal) => {
+      fetchAgent("technical", ticker, signal)
+        .then((data) => {
+          setState({ status: "success", data });
+          if (data.technical?.report.pending) return writeReport(signal, false);
+        })
+        .catch((err: unknown) => {
+          if (signal.aborted) return;
+          setState({ status: "error", message: err instanceof Error ? err.message : "Something went wrong" });
+        });
+    },
+    [ticker, writeReport],
+  );
+
   useEffect(() => {
     const ctrl = new AbortController();
+    ctrlRef.current = ctrl;
     load(ctrl.signal);
     return () => ctrl.abort();
   }, [load, attempt]);
+
+  const regenerate = () => {
+    ctrlRef.current?.abort();
+    const ctrl = new AbortController();
+    ctrlRef.current = ctrl;
+    writeReport(ctrl.signal, true);
+  };
 
   const data = state.status === "success" ? state.data : null;
 
@@ -55,7 +97,7 @@ export default function CompanyTechnicalView({ ticker }: { ticker: string }) {
           {data?.as_of && <span className="text-slate-500">• Data as of {data.as_of}</span>}
         </div>
         <h1 className="mt-2 text-3xl font-extrabold">Company Analysis</h1>
-        <p className="mt-1 max-w-2xl text-sm text-slate-600">Price chart and technical indicators from the Historical Price &amp; Technical agent.</p>
+        <p className="mt-1 max-w-2xl text-sm text-slate-600">Price chart, trained-model estimate and written report from the Historical Price &amp; Technical agent.</p>
       </div>
 
       {state.status === "loading" && (
@@ -96,10 +138,17 @@ export default function CompanyTechnicalView({ ticker }: { ticker: string }) {
                 <span className={`rounded-md border px-2.5 py-0.5 text-xs font-bold ${SIGNAL_BADGE[data.signal]}`}>{SIGNAL_LABEL[data.signal]}</span>
                 <span className="font-mono text-sm text-slate-600">score {data.score >= 0 ? "+" : ""}{data.score.toFixed(2)}</span>
               </div>
-              {data.summary && <p className="mt-2 text-sm text-slate-600">{data.summary}</p>}
+              {data.summary && !data.technical && <p className="mt-2 text-sm text-slate-600">{data.summary}</p>}
+              {data.technical && (
+                <p className="mt-2 text-xs text-slate-500">
+                  Stance = the trained model's class prediction (calibrated odds in the model panel). Back-tests show its up-vs-down signal is weak, so read it with the reliability panel below.
+                </p>
+              )}
             </div>
             <div className="w-40 text-right">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Confidence</div>
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                {data.technical ? "Reliability × data" : "Confidence"}
+              </div>
               <div className="text-xl font-bold">{pct(data.confidence)}</div>
               <div className="mt-1 h-1.5 w-full rounded bg-slate-100">
                 <div className={`h-1.5 rounded ${confidenceBar(data.confidence)}`} style={{ width: pct(data.confidence) }} />
@@ -115,10 +164,21 @@ export default function CompanyTechnicalView({ ticker }: { ticker: string }) {
             )}
           </div>
 
+          {data.technical && (
+            <>
+              <ReportCard data={data} phase={phase} onRegenerate={regenerate} note={reportNote} />
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                <ModelEstimateCard model={data.technical.model} score={data.score} />
+                {data.technical.reliability && <ReliabilityCard r={data.technical.reliability} parts={data.technical.confidenceParts} />}
+              </div>
+            </>
+          )}
+
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             {data.families && (
               <div className={card}>
-                <h2 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-800">Signal families</h2>
+                <h2 className="mb-1 text-xs font-bold uppercase tracking-wide text-slate-800">Indicator families</h2>
+                {data.technical && <p className="mb-3 text-[11px] text-slate-400">Descriptive rule-based view; not the model&apos;s input score.</p>}
                 <ul className="space-y-3">
                   {Object.entries(data.families).map(([k, v]) => (
                     <li key={k}>
@@ -154,7 +214,7 @@ export default function CompanyTechnicalView({ ticker }: { ticker: string }) {
             </div>
           </div>
 
-          {data.risks && data.risks.length > 0 && (
+          {!data.technical && data.risks && data.risks.length > 0 && (
             <div className={card}>
               <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-800">Risks</h2>
               <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">

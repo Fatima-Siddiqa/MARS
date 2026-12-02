@@ -20,8 +20,19 @@ const TECH_MOCK = process.env.NEXT_PUBLIC_USE_MOCK_TECHNICAL === "true";
 // Raw price files end in mid-2026; set e.g. 2026-07-14 to analyse as of a past date (optional).
 const TECH_AS_OF = process.env.NEXT_PUBLIC_TECH_AS_OF;
 
-async function fetchTechnical(ticker: string, signal?: AbortSignal): Promise<AgentOutput> {
-  const q = TECH_AS_OF ? `?as_of=${encodeURIComponent(TECH_AS_OF)}` : "";
+/**
+ * report: omitted/"auto" = backend answers at once (cached LLM report if it exists, else template text);
+ * "llm" = wait for the local LLM to write the report; "refresh" = regenerate it, ignoring the cache.
+ */
+async function fetchTechnical(
+  ticker: string,
+  signal?: AbortSignal,
+  report?: "auto" | "llm" | "refresh",
+): Promise<AgentOutput> {
+  const params = new URLSearchParams();
+  if (TECH_AS_OF) params.set("as_of", TECH_AS_OF);
+  if (report) params.set("report", report);
+  const q = params.size ? `?${params.toString()}` : "";
   const res = await fetch(`${API_BASE}/agents/technical/${encodeURIComponent(ticker)}${q}`, { signal });
   if (!res.ok) throw new Error(`Request failed (${res.status})`);
   const body = (await res.json()) as BackendTechnical;
@@ -29,6 +40,11 @@ async function fetchTechnical(ticker: string, signal?: AbortSignal): Promise<Age
     throw new Error(body.warnings?.[0] ?? `Technical agent ${body.status}`);
   }
   return adaptTechnical(body);
+}
+
+/** Technical company page: ask the local LLM to write (or re-write) the report. Can take a minute. */
+export function fetchTechnicalReport(ticker: string, signal?: AbortSignal, refresh = false): Promise<AgentOutput> {
+  return fetchTechnical(ticker, signal, refresh ? "refresh" : "llm");
 }
 
 type BackendEvidence = {
@@ -95,9 +111,45 @@ function adaptSentiment(raw: BackendAgentOutput): AgentOutput {
   };
 }
 
+// The FX Impact agent is wired to the real backend. Set NEXT_PUBLIC_USE_MOCK_FX=true to mock it.
+const FX_MOCK = process.env.NEXT_PUBLIC_USE_MOCK_FX === "true";
+
+function adaptFx(raw: BackendAgentOutput): AgentOutput {
+  if (raw.status !== "ok" && raw.status !== "degraded") {
+    throw new Error((raw.warnings ?? []).join("; ") || `FX agent status: ${raw.status}`);
+  }
+  const m = raw.metrics ?? {};
+  const indicators = Array.isArray(m.indicators) ? (m.indicators as Indicator[]) : [];
+  return {
+    agent: "fx",
+    ticker: raw.ticker,
+    signal: raw.stance,
+    score: raw.score,
+    // Measured out-of-sample reliability x exposure certainty x data quality (see docs/fx_agent.md).
+    confidence: raw.confidence,
+    summary: raw.summary ?? "No FX summary returned.",
+    rationale: [...(raw.key_findings ?? []), ...(raw.risks ?? []).map((r) => `Risk: ${r}`)].join(" ") || raw.summary,
+    indicators,
+    evidence: (raw.evidence ?? []).map((ev) => ({
+      title: ev.claim,
+      source: ev.source_name,
+      ...(ev.source_url ? { url: ev.source_url } : {}),
+    })),
+    generated_at: raw.as_of,
+  };
+}
+
+async function fetchFx(ticker: string, signal?: AbortSignal): Promise<AgentOutput> {
+  const q = TECH_AS_OF ? `?as_of=${encodeURIComponent(TECH_AS_OF)}` : "";
+  const res = await fetch(`${API_BASE}/agents/fx/${encodeURIComponent(ticker)}${q}`, { signal });
+  if (!res.ok) throw new Error(`FX API request failed (${res.status})`);
+  return adaptFx((await res.json()) as BackendAgentOutput);
+}
+
 export async function fetchAgent(agent: AgentId, ticker: string, signal?: AbortSignal): Promise<AgentOutput> {
   // The technical agent is wired to the real backend.
   if (agent === "technical" && !TECH_MOCK) return fetchTechnical(ticker, signal);
+  if (agent === "fx" && !FX_MOCK && !USE_MOCK) return fetchFx(ticker, signal);
   // The sentiment agent is live; other specialist agents remain on demo data until implemented.
   if (USE_MOCK || agent !== "sentiment" || !LIVE_SENTIMENT) {
     await sleep(800 + Math.random() * 1400, signal);
