@@ -74,14 +74,19 @@ export type ForensicsDetail = {
   mScore: number | null;
   z2: number | null;
   models: {
-    vintage: string;
-    n_train: number;
-    n_companies: number;
-    anomaly_percentile: number;
-    anomaly_adopted: boolean;
-    anomaly_drivers: { feature: string; z: number; effect: number }[];
+    vintage?: string;
+    n_train?: number;
+    n_companies?: number;
+    anomaly_percentile?: number;
+    anomaly_adopted?: boolean;
+    anomaly_drivers?: { feature: string; z: number; effect: number }[];
     manipulation_percentile?: number;
     manipulation_adopted?: boolean;
+    /** Model trained on real US fraud cases (Bao et al. 2020). */
+    real_percentile?: number;
+    real_adopted?: boolean;
+    real_test_auc?: number;
+    real_drivers?: { feature: string; z: number; effect: number }[];
   } | null;
   fiscalQuarter: string;
   period: string;

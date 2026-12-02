@@ -75,7 +75,10 @@ def indicators(r: pd.Series, is_bank: bool, F: float, models: dict) -> list[dict
                ("Accruals / assets", pct(r["tata"])),
                ("Cash / profit", pct(r["cash_conv"], 0) if pd.notna(r["cash_conv"]) else "loss")]
     out.append(("Red-flag severity F", f"{F:.2f}"))
-    if models:
+    if models.get("real_percentile") is not None and models["real_percentile"] == models[
+            "real_percentile"]:
+        out.append(("Fraud-model percentile", f"{int(models['real_percentile'] * 100)}"))
+    if "anomaly_percentile" in models:
         out.append(("Anomaly percentile", f"{int(models['anomaly_percentile'] * 100)}"))
         if "manipulation_percentile" in models:
             out.append(("Manipulation percentile",
@@ -134,7 +137,7 @@ def build_evidence(ticker: str, c: Company, r: pd.Series, flags: list[Flag],
                                                "altman_grey"):
             ev.append(Evidence(claim=f.detail, source_name=SOURCE, source_type="computed",
                                excerpt=base))
-    if models:
+    if "anomaly_percentile" in models:
         ev.append(Evidence(
             claim=f"Anomaly percentile {int(models['anomaly_percentile'] * 100)} against "
                   f"{models['n_train']} statements of {models['n_companies']} other companies",

@@ -122,7 +122,12 @@ function Models({ f }: { f: ForensicsDetail }) {
   const m = f.models;
   const rows = m
     ? [
-        { name: "Isolation Forest", value: m.anomaly_percentile, adopted: m.anomaly_adopted, note: "How unusual the ratios are against peers" },
+        ...(m.real_percentile != null && !Number.isNaN(m.real_percentile)
+          ? [{ name: "Fraud model (real US cases)", value: m.real_percentile, adopted: !!m.real_adopted, note: `Similarity to real fraud cases; test AUC ${m.real_test_auc?.toFixed(2) ?? "n/a"} on US data` }]
+          : []),
+        ...(m.anomaly_percentile != null
+          ? [{ name: "Isolation Forest", value: m.anomaly_percentile, adopted: !!m.anomaly_adopted, note: "How unusual the ratios are against peers" }]
+          : []),
         ...(m.manipulation_percentile != null
           ? [{ name: "Manipulation classifier", value: m.manipulation_percentile, adopted: !!m.manipulation_adopted, note: "Similarity to simulated manipulation" }]
           : []),
@@ -147,19 +152,31 @@ function Models({ f }: { f: ForensicsDetail }) {
                   <div className="absolute top-0 h-2 w-px bg-slate-900" style={{ left: "95%" }} title="Flag threshold: 95th percentile" />
                 </div>
                 <p className="mt-1 text-xs text-slate-500">
-                  {r.note}. {r.adopted ? "Counts towards the score." : "Shown for information: it did not pass the adoption test, so it adds nothing to the score."}
+                  {r.note}. {r.adopted ? "Counts towards the score." : "Shown for information only; it adds nothing to the score."}
                 </p>
               </li>
             ))}
           </ul>
-          {m.anomaly_drivers.length > 0 && (
+          {m.anomaly_drivers && m.anomaly_drivers.length > 0 && (
             <p className="mt-3 text-xs text-slate-500">
               Most unusual inputs: {m.anomaly_drivers.map((d) => `${d.feature} (${signed(d.z, 1)} robust z)`).join(", ")}
             </p>
           )}
-          <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
-            Trained on {m.n_train} statements of {m.n_companies} other companies, up to {m.vintage}. This company is excluded from its own model.
-          </p>
+          {m.vintage && (
+            <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
+              Isolation Forest and manipulation classifier: trained on {m.n_train} statements of {m.n_companies} other companies, up to {m.vintage}. This company is excluded from its own models.
+            </p>
+          )}
+          {m.real_drivers && m.real_drivers.length > 0 && (
+            <p className="mt-3 text-xs text-slate-500">
+              Fraud model pushed up most by: {m.real_drivers.map((d) => `${d.feature} (${signed(d.z, 1)} robust z)`).join(", ")}
+            </p>
+          )}
+          {m.real_percentile != null && (
+            <p className="mt-2 text-xs text-slate-500">
+              Fraud model: trained on US companies with SEC-confirmed fraud (Bao et al., 2020); its accuracy on PSX cannot be measured.
+            </p>
+          )}
         </>
       )}
     </div>

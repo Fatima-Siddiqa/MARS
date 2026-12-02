@@ -61,7 +61,7 @@ export function adaptForensics(b: BackendForensics): AgentOutput {
       beneishParts: m.beneish_parts,
       mScore: m.ratios?.m_score ?? null,
       z2: m.ratios?.z2 ?? null,
-      models: models && models.vintage ? (models as NonNullable<ForensicsDetail["models"]>) : null,
+      models: models && (models.vintage || models.real_percentile != null) ? (models as NonNullable<ForensicsDetail["models"]>) : null,
       fiscalQuarter: m.fiscal_quarter,
       period: m.period,
       publicFrom: m.public_from,

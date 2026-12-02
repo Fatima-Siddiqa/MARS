@@ -8,6 +8,7 @@ severity only if the pre-registered evaluation adopted them) + audit-text flags
 import asyncio
 from functools import lru_cache
 
+import numpy as np
 import pandas as pd
 
 from app.agents.base import BaseAgent
@@ -80,26 +81,54 @@ def quality(r: pd.Series, c: Company, as_of: pd.Timestamp, has_text: bool,
     return {**q, "quality": total}
 
 
-def model_results(row: pd.DataFrame, c: Company, as_of: pd.Timestamp) -> tuple[dict, list[Flag]]:
+def real_model_results(row: pd.DataFrame, peers: pd.DataFrame) -> tuple[dict, list[Flag]]:
+    """Model trained on real US fraud labels (amendment 4). Percentile against the statements of
+    the other PSX non-bank companies that were public by the same date."""
+    rep, model = M.load_real_report(), M.load_real()
+    if not rep or model is None:
+        return {}, []
+    prob = float(model.prob(row)[0])
+    ref = np.sort(model.prob(peers)) if len(peers) else np.array([])
+    pct = float(M.rank_in(ref, np.array([prob]))[0]) if len(ref) else float("nan")
+    adopted = bool(rep.get("adopted_for_psx"))
+    info = {"real_probability": round(prob, 4), "real_percentile": round(pct, 3),
+            "real_adopted": adopted, "real_peer_statements": int(len(ref)),
+            "real_drivers": model.drivers(row),
+            "real_test_auc": rep.get("final_test", {}).get("auc_model")}
+    flags = []
+    if adopted and pct >= IF_FLAG:
+        flags.append(Flag("real_fraud_model", "Resembles real fraud cases (trained model)",
+                          _sev(pct), f"Fraud-model score above {int(pct * 100)}% of other PSX "
+                          "statements", {"real_percentile": pct}, kind="model"))
+    return info, flags
+
+
+def model_results(row: pd.DataFrame, c: Company, as_of: pd.Timestamp,
+                  peers: pd.DataFrame | None = None) -> tuple[dict, list[Flag]]:
     """Percentiles from the trained models, and flags for the adopted ones."""
+    info, flags = {}, []
+    if not c.is_bank and peers is not None:
+        info, flags = real_model_results(row, peers)
     found = M.models_for(c.key, as_of)
     if found is None:
-        return {}, []
+        return info, flags
     vintage, m = found
     adopted = M.load_report().get("adopted", {})
-    iso_adopted = bool(adopted.get("bank_isolation_forest" if c.is_bank else "isolation_forest"))
+    # Amendment 4: on real US fraud both models scored at chance level, so they only inform.
+    downgraded = bool(M.load_real_report().get("simulation_models_downgraded"))
+    iso_adopted = (bool(adopted.get("bank_isolation_forest" if c.is_bank else "isolation_forest"))
+                   and not downgraded)
     pct = float(m["if"].percentile(row)[0])
-    info = {"vintage": vintage, "n_train": m["n_train"], "n_companies": m["n_companies"],
-            "anomaly_percentile": round(pct, 3), "anomaly_adopted": iso_adopted,
-            "anomaly_drivers": m["if"].drivers(row)}
-    flags = []
+    info |= {"vintage": vintage, "n_train": m["n_train"], "n_companies": m["n_companies"],
+             "anomaly_percentile": round(pct, 3), "anomaly_adopted": iso_adopted,
+             "anomaly_drivers": m["if"].drivers(row)}
     if iso_adopted and pct >= IF_FLAG:
         flags.append(Flag("anomaly", "Unusual ratio pattern (Isolation Forest)",
                           _sev(pct), f"More unusual than {int(pct * 100)}% of peer statements",
                           {"anomaly_percentile": pct}, kind="model"))
     if m["clf"] is not None:
         cp, cprob = float(m["clf"].percentile(row)[0]), float(m["clf"].prob(row)[0])
-        clf_adopted = bool(adopted.get("classifier"))
+        clf_adopted = bool(adopted.get("classifier")) and not downgraded
         info |= {"manipulation_percentile": round(cp, 3), "manipulation_score": round(cprob, 3),
                  "manipulation_adopted": clf_adopted}
         if clf_adopted and cp >= IF_FLAG:
@@ -148,7 +177,10 @@ class ForensicsAgent(BaseAgent):
         r = row.iloc[0]
         flags = rule_flags(r, c.is_bank)
         f_rule = severity(flags)
-        models, mflags = await asyncio.to_thread(model_results, row, c, req)
+        peers = None
+        if not c.is_bank:
+            peers = panel[(panel["key"] != c.key) & (panel["available"] <= req)]
+        models, mflags = await asyncio.to_thread(model_results, row, c, req, peers)
         tflags, tev, twarn = await text_flags(c.key, req)
         flags = sorted(flags + mflags + tflags, key=lambda f: -f.severity)
         F = severity(flags)

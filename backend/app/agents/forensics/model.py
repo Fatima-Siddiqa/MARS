@@ -163,6 +163,65 @@ def fit_vintages(corp: pd.DataFrame, bank: pd.DataFrame, kind: str) -> dict:
     return dict(zip(jobs, fitted, strict=True))
 
 
+REAL_MODEL_PATH = ARTIFACT_DIR / "real_fraud_model.joblib"
+REAL_REPORT_PATH = ARTIFACT_DIR / "real_model_report.json"
+
+
+class RealFraud:
+    """Classifier trained on real (US, SEC-confirmed) fraud labels, scale-free ratios only."""
+
+    def __init__(self, kind: str, cols: list[str]):
+        self.kind, self.cols = kind, cols
+
+    def fit(self, d: pd.DataFrame, label: str = "misstate") -> "RealFraud":
+        self.scaler = PeerScaler(self.cols).fit(d)
+        self.clf = make_classifier(self.kind)
+        if self.kind == "forest":
+            self.clf.set_params(n_jobs=-1)
+        self.clf.fit(self.scaler.transform(d), d[label].to_numpy())
+        return self
+
+    def prob(self, d: pd.DataFrame) -> np.ndarray:
+        return self.clf.predict_proba(self.scaler.transform(d))[:, 1]
+
+    def drivers(self, row: pd.DataFrame, n: int = 3) -> list[dict]:
+        """Ratios that push the score up most (coefficient x robust z); logistic models only."""
+        if not hasattr(self.clf, "coef_"):
+            return []
+        z = self.scaler.transform(row)[0]
+        parts = [{"feature": c, "z": round(float(v), 2), "effect": round(float(w * v), 3)}
+                 for c, v, w in zip(self.cols, z, self.clf.coef_[0], strict=True)]
+        return [p for p in sorted(parts, key=lambda p: -p["effect"]) if p["effect"] > 0][:n]
+
+
+def save_real(model: "RealFraud | None", report: dict) -> None:
+    ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+    if model is not None:
+        joblib.dump(model, REAL_MODEL_PATH, compress=3)
+    elif REAL_MODEL_PATH.exists():
+        REAL_MODEL_PATH.unlink()
+    REAL_REPORT_PATH.write_text(json.dumps(report, indent=2, default=float), encoding="utf-8")
+    load_real.cache_clear()
+    load_real_report.cache_clear()
+
+
+@lru_cache
+def load_real():
+    """Only loads the artifact written by our own training script (joblib files run code)."""
+    try:
+        return joblib.load(REAL_MODEL_PATH) if REAL_MODEL_PATH.exists() else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+@lru_cache
+def load_real_report() -> dict:
+    try:
+        return json.loads(REAL_REPORT_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
 def save(models: dict, report: dict) -> None:
     ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
     joblib.dump(models, MODEL_PATH, compress=3)

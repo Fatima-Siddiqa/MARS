@@ -18,6 +18,11 @@ BREAK = 0.20          # quarter-on-quarter jump in total assets treated as a str
 # Inputs of the trained corporate models (all are differences/indices, not company size)
 ML_CORP = ["dsri", "gmi", "aqi", "sgi_rel", "depi", "sgai", "lvgi", "tata", "wc_acc", "ar_gap",
            "inv_gap", "ap_gap", "d_soft", "d_roa", "d_cfo", "d_capex"]
+# Inputs of the model trained on real fraud labels: scale-free ratios that exist both in the US
+# fraud data (Bao et al. 2020) and in PSX statements (no SG&A or capex in the US file)
+ML_REAL = ["dsri", "gmi", "aqi", "sgi_rel", "depi", "lvgi", "tata", "wc_acc", "ar_gap", "inv_gap",
+           "ap_gap", "d_soft", "d_roa", "d_cfo", "soft_assets", "reoa", "ebit_ta", "roa", "dch_rec",
+           "dch_inv", "ch_cs"]
 ML_BANK = ["loan_growth", "prov_rate", "d_allow", "nim_chg", "d_roa", "equity_assets",
            "stb_assets", "invgain_share", "loan_dep", "asset_growth"]
 
@@ -91,6 +96,15 @@ def indices(c: pd.DataFrame, p: pd.DataFrame) -> pd.DataFrame:
     o["d_roa"] = _div(c.ni, c.ta) - _div(p.ni, p.ta)
     o["d_cfo"] = _div(c.cfo, c.ta) - _div(p.cfo, p.ta)
     o["d_capex"] = _div(p.capex, p.ta) - _div(c.capex, c.ta)  # capex is stored negative
+
+    # levels and changes used by Dechow et al. (2011) and Bao et al. (2020)
+    o["soft_assets"] = _div(c.ta - c.ppe - c.cash, c.ta)
+    o["reoa"] = _div(c.re, c.ta).clip(-5, 5)
+    o["ebit_ta"] = _div(c.ebit, c.ta).clip(-1, 1)
+    o["roa"] = _div(c.ni, c.ta).clip(-1, 1)
+    o["dch_rec"] = _div(c.ar - p.ar, avg_ta).clip(-1, 1)
+    o["dch_inv"] = _div(c.inv - p.inv, avg_ta).clip(-1, 1)
+    o["ch_cs"] = (_div(c.rev - (c.ar - p.ar), p.rev) - 1).clip(-3, 3)   # growth in cash sales
 
     o["cash_conv"] = _div(c.cfo, c.ni).where(c.ni > 0)
     o["cfo_neg_ni_pos"] = (c.cfo < 0) & (c.ni > 0)

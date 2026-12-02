@@ -266,12 +266,39 @@ def test_unadopted_models_add_nothing(monkeypatch):
     c = S.Company("T0", "Pakistan", "x", "energy")
     row = d.tail(1).copy()
     row[ML_CORP] = 4.0
+    monkeypatch.setattr(M, "load_real_report", lambda: {})
+    monkeypatch.setattr(M, "load_real", lambda: None)
     monkeypatch.setattr(M, "load_report", lambda: {"adopted": {}})
     info, flags = A.model_results(row, c, pd.Timestamp("2026-01-01"))
     assert info["anomaly_percentile"] > 0.95 and flags == []
     monkeypatch.setattr(M, "load_report", lambda: {"adopted": {"isolation_forest": True}})
     _, flags = A.model_results(row, c, pd.Timestamp("2026-01-01"))
     assert [f.code for f in flags] == ["anomaly"]
+    # amendment 4: chance-level on real fraud, so information only
+    monkeypatch.setattr(M, "load_real_report", lambda: {"simulation_models_downgraded": True})
+    info, flags = A.model_results(row, c, pd.Timestamp("2026-01-01"))
+    assert flags == [] and info["anomaly_adopted"] is False
+
+
+def test_real_fraud_model_flags_only_when_adopted(monkeypatch):
+    from app.agents.forensics.features import ML_REAL
+    d = panel(8).assign(misstate=0)
+    d.loc[d.index[-6:], "misstate"] = 1
+    d.loc[d.index[-6:], "tata"] = 0.6           # frauds have high accruals in this toy data
+    model = M.RealFraud("logit", ML_REAL).fit(d)
+    monkeypatch.setattr(M, "load_real", lambda: model)
+    monkeypatch.setattr(M, "models_for", lambda t, a: None)
+    c = S.Company("T0", "Pakistan", "x", "energy")
+    row = d.tail(1).copy()
+    peers = d[d["key"] != "T0"].head(40)
+    monkeypatch.setattr(M, "load_real_report", lambda: {"adopted_for_psx": False})
+    info, flags = A.model_results(row, c, pd.Timestamp("2026-01-01"), peers)
+    assert info["real_percentile"] > 0.95 and flags == []
+    monkeypatch.setattr(M, "load_real_report", lambda: {"adopted_for_psx": True})
+    _, flags = A.model_results(row, c, pd.Timestamp("2026-01-01"), peers)
+    assert [f.code for f in flags] == ["real_fraud_model"] and flags[0].kind == "model"
+    bank = S.Company("B0", "Pakistan", "x", "bank")
+    assert A.model_results(row, bank, pd.Timestamp("2026-01-01"), peers) == ({}, [])
 
 
 # --- audit text -------------------------------------------------------------------------------
@@ -328,6 +355,8 @@ def fake_agent(monkeypatch, tmp_path):
     monkeypatch.setattr(A, "_psx_panel", build)
     monkeypatch.setattr(M, "load_models", lambda: {})
     monkeypatch.setattr(M, "load_report", lambda: {})
+    monkeypatch.setattr(M, "load_real_report", lambda: {})
+    monkeypatch.setattr(M, "load_real", lambda: None)
     monkeypatch.setattr(T, "FILINGS_DIR", tmp_path)
     return A.ForensicsAgent()
 

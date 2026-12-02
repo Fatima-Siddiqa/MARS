@@ -75,6 +75,29 @@ The raw-item model uses dollar amounts, so it cannot be applied to PKR statement
 can, but has not been tested on PSX. Recommendation: the simulation-trained models should not add
 severity to the score; this needs the supervisor's decision.
 
+## Model trained on real fraud labels (amendment 4), 3 Dec 2026
+Chosen on 2003-2008 (logistic regression 0.689, gradient boosting 0.646, random forest 0.626), then
+tested **once** on 2009-2012 (16,409 US company-years, 89 frauds):
+
+| | Real-fraud model | Beneish M |
+|---|---|---|
+| AUC | **0.703** | 0.538 |
+| Better in | 4 of 4 years | |
+| Bootstrap probability, 90% interval of the difference | 0.999, +0.085 to +0.241 | |
+
+Passed the pre-registered rule, so it is **used for PSX**: it adds severity when a statement scores
+above the 95th percentile of the other PSX companies' statements (cap 0.25 for all models together).
+Its largest weights: soft assets (+0.78 per robust-z unit, as in Dechow et al., 2011), retained
+earnings / assets (+0.24), relative sales growth (+0.23). The agent shows which ratios pushed each
+score up. Neither model caught a fraud in its top 1% of 2009-2012 scores (89 frauds among 16,409),
+so it is a ranking aid, not a detector.
+
+The Isolation Forest and the simulation-trained classifier now only inform (amendment 4).
+
+**PSX caveat:** OGDC is flagged (96th percentile) mainly because of soft assets, i.e. very large
+receivables. In Pakistan's energy chain these come from circular debt, not manipulation; the agent
+already warns about this. Its PSX accuracy cannot be measured without PSX fraud labels.
+
 ## Data quality (the `confidence` field)
 The `confidence` field holds the data quality q from methodology 4.4, not the chance that the verdict
 is right. q is the product of six factors:
