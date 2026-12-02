@@ -5,6 +5,7 @@ Raw files are NOT committed. Copy them to `data/raw/stocks/` (xlsx) and the KSE-
 """
 import asyncio
 import os
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
@@ -27,14 +28,23 @@ FILE_ALIASES = {
     "SYSTEMS": "Systems Limited",
     "OGDCL": "OGDC",
 }
-UNIVERSE = ["HBL", "HUBC", "OGDC", "UBL", "PPL", "PTCL", "SEARL", "LUCK", "SYS", "ENGROH"]
+# Original 10 (xlsx, ~10y, extended to Nov 2026) + 13 added Nov 2026 (SYMBOL_history.csv, ~5y).
+UNIVERSE = [
+    "HBL", "HUBC", "OGDC", "UBL", "PPL", "PTCL", "SEARL", "LUCK", "SYS", "ENGROH",
+    "ABL", "AKBL", "BAFL", "EFERT", "FFC", "INDU", "MARI", "MCB", "MEBL", "NESTLE", "PAKT",
+    "PSO", "SAZEW",
+]
 PRICE_SOURCE = "PSX historical prices (FYP dataset, Adj. Close)"
 
 
 def price_path(symbol: str) -> Path | None:
-    stem = FILE_ALIASES.get(symbol.upper(), symbol.upper())
-    for ext in (".xlsx", ".csv"):
-        p = PRICE_DIR / f"{stem}{ext}"
+    """`<stem>.xlsx`, `<stem>.csv`, then `<SYMBOL>_history.csv`. The xlsx wins when both exist:
+    the original 10 xlsx files carry the longer history (their *_history.csv are 5y snapshots
+    already merged into them)."""
+    sym = symbol.upper()
+    stem = FILE_ALIASES.get(sym, sym)
+    for name in (f"{stem}.xlsx", f"{stem}.csv", f"{sym}_history.csv"):
+        p = PRICE_DIR / name
         if p.exists():
             return p
     return None
@@ -91,6 +101,27 @@ async def fetch_prices(symbol: str, period: str = "max") -> pd.DataFrame:
     return df
 
 
+def dataset_end_date() -> pd.Timestamp | None:
+    """Latest price date across the stock universe (the offline dataset's snapshot date).
+    Cached per set of file modification times, so replacing a file refreshes it."""
+    paths = [p for p in (price_path(t) for t in UNIVERSE) if p is not None]
+    return _dataset_end(tuple((str(p), p.stat().st_mtime) for p in paths))
+
+
+@lru_cache(maxsize=4)
+def _dataset_end(files: tuple[tuple[str, float], ...]) -> pd.Timestamp | None:
+    last = []
+    for path, _ in files:
+        p = Path(path)
+        raw = pd.read_excel(p, usecols=["Date"]) if p.suffix == ".xlsx" else pd.read_csv(
+            p, usecols=["Date"]
+        )
+        d = pd.to_datetime(raw["Date"], errors="coerce").dropna()
+        if len(d):
+            last.append(d.max().normalize())
+    return max(last) if last else None
+
+
 def sanity_warnings(df: pd.DataFrame) -> list[str]:
     """Flag suspicious data (daily move > 20% needs investigation, per methodology)."""
     r = df["Close"].pct_change().abs()
@@ -98,4 +129,11 @@ def sanity_warnings(df: pd.DataFrame) -> list[str]:
     return [f"Daily move >20% on {d.date()} ({v:.0%}); verify corporate action" for d, v in big.items()][:3] if len(big) else []  # noqa: E501
 
 
-__all__ = ["fetch_prices", "load_stock", "load_benchmark", "clean_prices", "UNIVERSE"]
+__all__ = [
+    "fetch_prices",
+    "load_stock",
+    "load_benchmark",
+    "clean_prices",
+    "dataset_end_date",
+    "UNIVERSE",
+]
