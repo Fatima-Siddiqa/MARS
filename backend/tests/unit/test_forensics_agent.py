@@ -366,3 +366,21 @@ def test_freshness_follows_ballou():
 
 def test_base_fields_cover_the_loader():
     assert set(FLOWS) == set(S.FLOWS_IS) | set(S.FLOWS_CF)
+
+
+# --- real-fraud mapping (Bao et al. 2020 data) -------------------------------------------------
+
+def test_balance_sheet_cash_flow_matches_beneish_accruals():
+    from app.agents.forensics.real_fraud import balance_sheet_cfo
+    cur = pd.DataFrame({"act": [150.0], "che": [20.0], "lct": [80.0], "dlc": [10.0], "txp": [5.0],
+                        "dp": [7.0], "ni": [30.0]})
+    prev = pd.DataFrame({"act": [120.0], "che": [15.0], "lct": [70.0], "dlc": [8.0], "txp": [4.0]})
+    # accruals = (130 - 105) - (65 - 58) - 7 = 11, so cash flow = 30 - 11 = 19
+    assert balance_sheet_cfo(cur, prev).iloc[0] == pytest.approx(19.0)
+
+
+def test_accruals_are_capped():
+    c, p = split_panel(panel(1))
+    c = c.copy()
+    c.loc[c.index[-1], "ni"] = c["ta"].iloc[-1] * 50
+    assert indices(c, p)["tata"].max() == 1.0

@@ -55,6 +55,26 @@ than 20% in a quarter). Gates for synthesis: `metrics.gates.critical_flag`, `alt
   0.626) or inventory inflation (0.634 vs 0.667).
 - The locked Phase B returns (2025 onward) were not read.
 
+## Test on real fraud (Bao et al., 2020), 3 Dec 2026
+Pre-registered (amendment 3). 27,467 US company-years in 2003-2008, 231 confirmed frauds; models
+trained only on earlier years. Full table: `docs/forensics_real_fraud.md`.
+
+| Method | AUC (pooled) | Frauds in top 1% |
+|---|---|---|
+| Beneish M | 0.561 | 1.3% |
+| Our rule severity F | 0.453 | 0.9% |
+| Isolation Forest, as shipped | 0.472 | 1.7% |
+| Classifier trained on simulated manipulation, as shipped | **0.506** | 2.2% |
+| Random forest trained on real labels, our 16 ratios | 0.585 | 4.8% |
+| Random forest trained on real labels, 28 raw items | 0.669 | 2.2% |
+
+**Reading:** the simulation-trained classifier, which scored AUC 0.80 on simulated manipulation, is
+no better than chance on real fraud. Simulated schemes did not teach it what real fraud looks like.
+Beneish M carries a weak real signal (0.56). A model trained on real labels does better (0.59-0.67).
+The raw-item model uses dollar amounts, so it cannot be applied to PKR statements; the 16-ratio model
+can, but has not been tested on PSX. Recommendation: the simulation-trained models should not add
+severity to the score; this needs the supervisor's decision.
+
 ## Data quality (the `confidence` field)
 The `confidence` field holds the data quality q from methodology 4.4, not the chance that the verdict
 is right. q is the product of six factors:

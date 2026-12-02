@@ -77,7 +77,8 @@ def indices(c: pd.DataFrame, p: pd.DataFrame) -> pd.DataFrame:
     o["depi"] = _index(_div(p.dep, p.dep + p.ppe), _div(c.dep, c.dep + c.ppe))
     o["sgai"] = _index(_div(c.sga, c.rev), _div(p.sga, p.rev))
     o["lvgi"] = _index(_div(c.ltd + c.cl, c.ta), _div(p.ltd + p.cl, p.ta))
-    o["tata"] = _div(c.ni - c.cfo, c.ta)
+    # capped like the ratio indices; Beneish (1999) also limited extreme values
+    o["tata"] = _div(c.ni - c.cfo, c.ta).clip(-1, 1)
 
     avg_ta = (c.ta + p.ta) / 2
     wc, wcp = c.ca - c.cash - c.cl, p.ca - p.cash - p.cl
