@@ -199,3 +199,16 @@ def test_switching_source_drops_rows_of_the_old_source(tmp_path):
     got = st.read_raw_latest("tbill")
     assert list(got["value"]) == [13.4, 13.1] and set(got["source_url"]) == {"sbp"}
     assert st.raw_version_count("tbill") == 4          # history kept, append-only
+
+
+def test_history_check_splices_reverse_repo_before_2015(tmp_path):
+    from macro_agent.history_check import SPLICE_GAP, policy_rate_history
+
+    rows = [("01-Aug-2007", "SBPOL0010", 10.0), ("25-May-2015", "SBPOL0010", 7.0),
+            ("25-May-2015", "SBPOL0030", 6.5)]
+    pd.DataFrame({"Observation Date": [r[0] for r in rows],
+                  "Series Key": [f"TS_GP_IR_SIRPR_AH.{r[1]}" for r in rows],
+                  "Observation Value": [r[2] for r in rows]}).to_csv(
+        tmp_path / "sbp_policy_rate_TS_GP_IR_SIRPR_AH.SBPOL0030.csv", index=False)
+    out = policy_rate_history(tmp_path)
+    assert list(out["value"]) == [10.0 - SPLICE_GAP]          # only before the 2015 target rate

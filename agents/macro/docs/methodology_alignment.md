@@ -117,3 +117,20 @@ never been used by any Macro evaluation.
   rate of the sign, and mean next-month return by the agent's state. A sensitivity run drops Sep-Dec 2008,
   when the KSE price floor froze trading.
 - **Use:** robustness evidence only (about 38 months). No weight, feature or rule is changed because of it.
+
+### Result (run once, 3 Dec 2026; `macro-agent history-check`, `reports/history_check_2006_2009.json`)
+| Oct 2006 - Nov 2009, 38 months | Rank correlation with next month | 90% CI | Hit rate when not Neutral |
+|---|---|---|---|
+| **Full agent (live rules, unchanged)** | **+0.47** | [+0.15, +0.74] | 0.89 (9 Bearish months) |
+| Policy rate only | +0.29 | [-0.12, +0.58] | 0.63 |
+| All features, no pillars | +0.44 | [+0.12, +0.70] | 0.91 |
+| Naive trend: last month's change (sanity check, added after the plan) | +0.19 | [-0.28, +0.48] | |
+
+Next-month KSE-100 change after a **Bearish** month: **-5.2%** on average (9 months); after a Neutral month:
++1.4% (29). Without the Sep-Dec 2008 price-floor months the agent still scores +0.41 [+0.10, +0.78].
+
+Reading: on a cycle it never saw, including the 2008 crash, the live agent ranked the next month well and
+its Bearish calls preceded falls. Here the full agent beats the policy-rate-only rule, unlike 2015-2025,
+so the extra pillars help in a crisis (oil, inflation and the external position moved together in 2008).
+Caveats: 38 months, a smoothed monthly-average index, and no current-account data before 2013. This is
+robustness evidence for the rules; nothing was changed because of it.

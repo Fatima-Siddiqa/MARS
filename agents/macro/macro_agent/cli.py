@@ -25,6 +25,7 @@ def main(argv=None) -> int:
     se = sub.add_parser("stock-eval", help="research: per-stock Phase A evaluation (rules vs sector betas vs constrained GBT)")
     se.add_argument("--phase", choices=["validate", "test"], default="validate")
     se.add_argument("--force", action="store_true")
+    sub.add_parser("history-check", help="research: unseen-cycle check on Oct 2006 - Nov 2009 (temporary DB copy)")
     sub.add_parser("demo-data", help="write SYNTHETIC csvs to data/drop and load them (offline demo/tests only)")
     s = sub.add_parser("score", help="print the output JSON")
     s.add_argument("--ticker")
@@ -65,6 +66,9 @@ def main(argv=None) -> int:
     elif a.cmd == "stock-eval":
         from .stock_eval import run_stock_eval
         print(run_stock_eval(pipe, phase=a.phase, force=a.force).path_md.read_text())
+    elif a.cmd == "history-check":
+        from .history_check import render, run
+        print(render(run()))
     elif a.cmd == "demo-data":
         import os
 
