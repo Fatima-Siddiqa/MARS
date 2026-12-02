@@ -1,4 +1,11 @@
-"""Stance, confidence (agreement x quality) and optional model blending."""
+"""Stance, confidence and data-quality helpers.
+
+Model path:  confidence = measured model reliability (skill index from the walk-forward model
+card) x data quality. It is NOT the entropy of the probabilities and it does not grow when the
+model merely sounds sure; the synthesis agent weights agents by this number.
+Rule fallback path: confidence = family agreement x data quality (old behaviour).
+"""
+
 import numpy as np
 import pandas as pd
 
@@ -30,3 +37,8 @@ def quality(n_days: int, no_trade_20: float, fresh: float) -> dict[str, float]:
     hist = min(1.0, n_days / 252)
     act = 1.0 - float(no_trade_20)
     return {"history": hist, "activity": act, "freshness": fresh, "quality": hist * act * fresh}
+
+
+def model_confidence(skill: float, quality: float) -> float:
+    """Out-of-sample skill index (0..1) x data quality (history x activity x freshness)."""
+    return float(np.clip(skill, 0.0, 1.0) * np.clip(quality, 0.0, 1.0))
