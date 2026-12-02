@@ -100,7 +100,10 @@ export type ConfidenceParts = {
   model_reliability: number;
   data_quality: number;
   reliability_source?: string;
+  /** Current KSE regime. Context only: it does not change the confidence. */
   regime?: string;
+  /** Skill measured in the current regime (context; regime weighting is the synthesis agent's job). */
+  regime_skill?: { value: number; n?: number; used_in_confidence: boolean } | null;
   conviction?: "strong" | "weak" | null;
   overall_skill_index?: number;
 };
