@@ -1,0 +1,113 @@
+# Technical agent: rules vs trained model, stance rule, confidence, reference date
+
+Owner: Fatima. Evidence script: `python -m scripts.rule_vs_model_walkforward` (run from `backend/`).
+Model card: `python -m scripts.train_technical_model`. All numbers below are pooled out-of-sample over
+4 yearly walk-forward test blocks (2022-10-31..2026-10-29, 18,853 stock-days, 23 PSX stocks), with
+95% moving-block bootstrap CIs (500 draws, 20-date blocks). Nothing is tuned on a test block.
+Previous figures (10 stocks, 9,804 stock-days, test 2022-06..2026-06) are shown for comparison.
+
+## 1. Question: rule-based or trained model?
+
+Target: 20-trading-day excess return vs KSE-100 / trailing volatility, AVOID < -0.5 < HOLD < +0.5 < BUY.
+Chance balanced accuracy = 0.333. Base rates: AVOID 24%, HOLD 51%, BUY 25%.
+
+| Contender | Balanced acc. of calls (CI) | Directional edge (CI) | 10 stocks: bal. acc. |
+|---|---|---|---|
+| **RF argmax (shipped)** | **0.361 (0.339-0.381)** | 0.015 (-0.019-0.044) | 0.385 |
+| Rule argmax (class-balanced logistic on rule score) | 0.352 (0.330-0.372) | 0.011 (-0.024-0.040) | 0.330 |
+| Rule fixed +-0.20 (old fallback) | 0.348 (0.327-0.368) | -0.005 (-0.073-0.070) | 0.340 |
+| Rule + calibrated thresholds | 0.337 (0.314-0.357) | 0.034 (-0.022-0.080) | 0.321 |
+| Random score | 0.331 (0.325-0.338) | 0.001 (-0.017-0.017) | 0.338 |
+| RF old threshold rule (calibrated score, 30% coverage) | 0.323 (0.311-0.337) | **-0.054 (-0.102 to -0.006)** | 0.323 |
+
+Directional edge = P(called class) - P(opposite class), averaged over BUY and AVOID calls. It is
+zero for a signal that only spots big moves in either direction.
+
+Paired differences (same resamples):
+* RF argmax - Rule argmax: balanced acc. +0.008 (-0.017 to +0.038), directional edge +0.004
+  (-0.035 to +0.050). **No difference.** On 10 stocks the RF was better (+0.055, CI above 0);
+  that advantage did not survive the larger universe.
+* RF threshold rule - Rule thresholds: the rule is better on direction (direction AUC -0.066,
+  CI -0.107 to -0.019); the RF is better on big-move AUC (+0.046, CI 0.019 to 0.075). Neither
+  matters for the shipped agent, which uses the argmax.
+
+Probabilities (calibrated):
+
+| | Brier (prior-only 0.631) | Diff vs prior (CI) | Big-move AUC (CI) | 10 stocks: big-move AUC |
+|---|---|---|---|---|
+| RF calibrated | 0.636 | -0.005 to +0.017 (no diff) | 0.517 (0.475-0.554) | 0.564 |
+| Rule calibrated | 0.640 | -0.002 to +0.019 (no diff) | 0.469 (0.440-0.500) | 0.485 |
+| Logistic on 2 volatility features | 0.629 | -0.008 to +0.002 (no diff) | 0.535 (0.495-0.571) | 0.569 |
+| ATR% alone | - | - | 0.576 | 0.610 |
+
+RF vs the 2-feature volatility logistic: no difference on Brier, log-loss or big-move AUC.
+
+**Decision.** Keep the trained model (Random Forest) and its class prediction as the stance, but
+state plainly that on 23 stocks it is **not distinguishable from the rule-based argmax**: both beat
+chance by a small margin and neither has a directional edge. The RF is kept because its calibrated
+probabilities are no worse than the prior and the confidence is measured on exactly this decision.
+Keep the four rule families as the explanation layer (what drives the reading), not as the
+decision. A 2-feature volatility logistic regression matches the RF's probabilities and is the
+simplest candidate for `p_big_move` in a later iteration.
+
+## 2. Why the stance rule changed (unchanged conclusion)
+
+The skill index in the model card is measured on the RF's argmax class prediction. The agent used
+to issue its stance from a different rule (threshold on the calibrated score at 30% coverage). That
+rule has **no** out-of-sample skill: balanced acc. 0.323 (below chance) on both datasets, and on 23
+stocks a significantly *negative* directional edge. The stance and the confidence would describe
+two different decisions. The stance *is* the argmax, so confidence measures the decision the user
+sees. The old rule is still evaluated and written to the card as `calls_threshold_rule`.
+
+Note for readers: the RF is trained with balanced class weights, so its argmax names BUY / AVOID
+more often (65% of days) than the calibrated odds suggest. The calibrated probabilities remain the
+better guide to how likely each outcome is; the stance is the model's class call.
+
+## 3. Confidence
+
+```
+confidence = reliability(current regime [, conviction]) x data quality
+data quality = history (n/252, max 1) x activity (1 - no-trade share, 20d) x freshness
+freshness = 1.0 (<=3 business days old) | 0.5 (<=10) | 0.2 (older)
+```
+
+* `reliability` = skill index of the shipped stance, (balanced acc. - 1/3) / (2/3), measured
+  walk-forward **per market regime** and shrunk towards the overall value by n / (n + 1000):
+
+  | Regime (KSE-100 vs 200d SMA) | n | Skill | Shrunk (used) | 10 stocks: shrunk |
+  |---|---|---|---|---|
+  | Downtrend | 2,675 | 0.055 | 0.051 | 0.089 |
+  | Uptrend | 16,178 | 0.040 | 0.040 | 0.073 |
+  | Overall | 18,853 | 0.042 | - | 0.077 |
+
+* Conviction (top minus second raw probability, split at the calibration-block median) is
+  computed: strong calls 0.053, weak 0.034, difference CI -0.028 to +0.059, so **not
+  established** (as on 10 stocks). It is reported (`confidence_parts.conviction`) but does not
+  change the number. The training script re-tests it on every retrain and the agent uses it
+  automatically once the CI is above zero.
+* The regime definition lives in `app/agents/technical/regime.py`.
+
+**Why it is low, and why that is correct.** 1.0 would mean perfect prediction; 0 means guessing.
+Technical-only forecasts of 20-day relative returns sit near the bottom of that scale. Adding 13
+stocks narrowed the confidence intervals but lowered the measured skill (0.077 -> 0.042): more data
+gave a more precise, and smaller, estimate. The synthesis agent should normalise agent weights
+(w_i / sum w), so what matters is that all agents report reliability on the same out-of-sample
+scale. Legitimate ways to raise it are more skill (other horizons, volume / sector-relative
+features, regime as an input), each validated with this same walk-forward protocol.
+
+## 4. Reference ("as of") date
+
+`TECHNICAL_REFERENCE_DATE` (env / `.env`) is used when a request gives no `as_of`:
+
+| Value | Meaning |
+|---|---|
+| `data_end` (default) | latest price date across the stock files = dataset snapshot |
+| `today` | real current date (live data) |
+| `per_stock` | each stock at its own last date (never stale; demos) |
+| `YYYY-MM-DD` | fixed date |
+
+An explicit `?as_of=` always wins. `TECHNICAL_DEMO_MODE=true` still works and means `per_stock`.
+
+Dataset check (30 Nov 2026): all 23 stock files end 2026-11-27 and the KSE-100 file ends
+2026-11-25. With `data_end` (2026-11-27) every stock is fresh (freshness 1.0). The last ~20 trading
+days have no label yet (the target needs 20 days ahead), so the newest test block ends 2026-10-29.
