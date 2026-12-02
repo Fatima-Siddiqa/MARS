@@ -6,6 +6,7 @@ import math
 
 from .config import Config
 
+
 # value formatting by unit ---------------------------------------------------------------------------------------------
 def display_value(value: float, unit: str) -> float:
     """The number a reader sees (percentile is shown 0-100)."""

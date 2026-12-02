@@ -1,8 +1,8 @@
 import numpy as np
 import pandas as pd
 import pytest
-
 from conftest import D, make_pipe
+
 from macro_agent.alignment import asof_join
 from macro_agent.config import FeatureCfg, load_config
 from macro_agent.loaders.base import parse_dates
@@ -69,7 +69,8 @@ def test_raw_is_versioned_not_overwritten(tmp_path):
     df = pd.DataFrame({"obs_date": pd.to_datetime(["2024-01-31", "2024-02-29"]), "value": [10.0, 11.0], "status": "final"})
     assert st.append_raw("x", df, "u", "url") == 2
     assert st.append_raw("x", df, "u", "url") == 0                      # unchanged -> no new version
-    df2 = df.copy(); df2.loc[1, "value"] = 12.0
+    df2 = df.copy()
+    df2.loc[1, "value"] = 12.0
     assert st.append_raw("x", df2, "u", "url") == 1                     # revision -> new version
     assert st.raw_version_count("x") == 3                               # old row still there
     latest = st.read_raw_latest("x").set_index("obs_date")["value"]
@@ -136,15 +137,65 @@ def test_orientation_signs():
     cfg = load_config()
     n = 60
     cpi, cal = _monthly_step(list(np.linspace(5, 25, n)))                # inflation rising  -> bearish
-    res, _ = _monthly_step(list(np.linspace(1, 10, n)))                  # reserves rising   -> bullish
+    rem, _ = _monthly_step(list(np.linspace(1, 10, n)))                  # remittance growth rising -> bullish
     raw = pd.DataFrame(np.nan, index=cal, columns=list(cfg.features))
-    raw["cpi_level"], raw["reserves_chg_3m"] = cpi, res
+    raw["cpi_level"], raw["remittances_yoy"] = cpi, rem
     std = standardise_features(raw, cfg)
     assert std.score["cpi_level"].iloc[-1] < -0.3
-    assert std.score["reserves_chg_3m"].iloc[-1] > 0.3
+    assert std.score["remittances_yoy"].iloc[-1] > 0.3
+
+
+def test_fx_owned_series_are_not_scored_by_macro():
+    """Methodology 4.2: PKR/USD, reserves and REER belong to the FX agent only."""
+    cfg = load_config()
+    for f in ("pkr_dep_30d", "pkr_dep_90d", "pkr_vol_30d", "reserves_chg_3m"):
+        assert f not in cfg.active_features()
+    assert "pkr_usd" not in cfg.quality["critical_groups"]
+
+
+def test_inflation_hinge_penalises_only_above_eleven_percent():
+    from macro_agent.standardise import apply_hinge
+    f = load_config().features["cpi_level"]
+    x = pd.Series([8.0, 12.0, 21.0, 30.0])
+    oriented = pd.Series([0.4, 0.1, -0.2, -0.9])
+    out = apply_hinge(oriented, x, f)
+    assert out.tolist() == pytest.approx([0.4, -0.1, -1.0, -1.0])
 
 
 def test_freshness_levels():
     lv = {"fresh": 1.0, "aging": 0.5, "stale": 0.2}
     f = freshness_factor(pd.Series([10.0, 40.0, 70.0]), 31, lv)
     assert list(f) == [1.0, 0.5, 0.2]
+
+
+def test_pipeline_is_safe_across_threads(tmp_path, data):
+    """Regression: the scheduler thread and API threads share one pipeline and its caches."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    p = make_pipe(tmp_path, data)
+    dates = [D - pd.Timedelta(days=30 * i) for i in range(12)]
+
+    def work(i):
+        if i % 4 == 0:
+            with p._lock:                     # what refresh() does after fetching
+                p._frames_cache, p._comp_cache = None, {}
+        return p.compute(dates[i % len(dates)]).cal[-1]
+
+    with ThreadPoolExecutor(8) as ex:
+        results = list(ex.map(work, range(40)))
+    assert len(results) == 40 and len(p._comp_cache) <= 9
+
+
+def test_switching_source_drops_rows_of_the_old_source(tmp_path):
+    """Regression: IMF monthly T-bill rows (month ends) survived next to SBP auction rows."""
+    import time
+
+    st = Store(f"sqlite:///{tmp_path}/s.db")
+    old = pd.DataFrame({"obs_date": pd.to_datetime(["2020-01-31", "2020-02-29"]), "value": [13.0, 12.9]})
+    st.append_raw("tbill", old, "percent", "imf")
+    time.sleep(0.01)
+    new = pd.DataFrame({"obs_date": pd.to_datetime(["2020-01-15", "2020-02-12"]), "value": [13.4, 13.1]})
+    st.append_raw("tbill", new, "percent", "sbp")
+    got = st.read_raw_latest("tbill")
+    assert list(got["value"]) == [13.4, 13.1] and set(got["source_url"]) == {"sbp"}
+    assert st.raw_version_count("tbill") == 4          # history kept, append-only

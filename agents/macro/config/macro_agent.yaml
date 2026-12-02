@@ -26,7 +26,6 @@ quality:
   freshness_levels: {fresh: 1.0, aging: 0.5, stale: 0.2}   # [CALIBRATE]
   critical_groups:                # a gate fires if every feature in a group is unavailable
     policy_rate: [rate_change_6m, rate_vs_12m_avg]
-    pkr_usd: [pkr_dep_30d, pkr_dep_90d, pkr_vol_30d]
     cpi: [cpi_level, cpi_trend]
 
 regime_flags:                     # raised for the Regime layer; the agent never labels regimes
@@ -34,8 +33,14 @@ regime_flags:                     # raised for the Regime layer; the agent never
   flags:
     rate_cycle: rate_change_6m
     inflation_shock: cpi_level
-    rupee_stress: pkr_dep_30d
+    rupee_stress: pkr_dep_30d     # context feature (FX-owned series): flags only, never scored by Macro
     oil_shock: brent_3m
+    oil_in_pkr: brent_pkr_3m
+    negative_real_rate: real_policy_rate
+    global_risk_off: vix_level
+    dollar_strength: dxy_chg_3m
+    us_rates: us10y_chg_3m
+    inverted_curve: term_spread   # methodology 4.5: an inverted term spread is a stress component
 
 pillars: [monetary, inflation, external, commodity, growth]
 pillar_weights: {}                # empty = equal weights (default). Learned weights only if they beat this OOS.
@@ -55,17 +60,27 @@ series:
     source_url: "https://easydata.sbp.org.pk/"
     file: "data/drop/policy_rate.csv"
   tbill_3m:
-    source: sbp_easydata
+    source: sbp_easydata            # manual EasyData export TS_GP_BAM_SIRTBIL_AH.TB0010 (3-month cut-off yield, per auction)
     unit: percent
-    frequency: weekly
-    release_lag_days: 1
-    expected_interval_days: 7
-    tolerance_days: 7
+    frequency: auction              # roughly every two weeks
+    release_lag_days: 1             # auction results are published the same or next day
+    expected_interval_days: 15
+    tolerance_days: 30
     plausible: [0, 40]
     source_url: "https://easydata.sbp.org.pk/"
     file: "data/drop/tbill_3m.csv"
+  pib_5y:
+    source: sbp_easydata            # manual EasyData export TS_GP_BAM_SIRPIBS_AH.PIB0020 (5-year PIB cut-off yield)
+    unit: percent
+    frequency: auction              # irregular; some months have no accepted bids
+    release_lag_days: 1
+    expected_interval_days: 30
+    tolerance_days: 90
+    plausible: [0, 40]
+    source_url: "https://easydata.sbp.org.pk/"
+    file: "data/drop/pib_5y.csv"
   cpi_yoy:
-    source: pbs
+    source: pbs                     # drop file from `macro-agent fetch-open` = World Bank GEM CPTOTSAXNZGY
     unit: percent
     frequency: monthly
     release_lag_days: 3             # [TO CONFIRM] PBS releases in the first days of the next month
@@ -73,27 +88,27 @@ series:
     tolerance_days: 10
     plausible: [-5, 50]
     breaks: ["2016-07-01"]          # CPI base year 2007-08 -> 2015-16 (flag only)
-    source_url: "https://www.pbs.gov.pk/"
+    source_url: "https://data.worldbank.org/ (Global Economic Monitor, CPI % y-o-y); primary: https://www.pbs.gov.pk/"
     file: "data/drop/cpi_yoy.csv"
   pkr_usd:
-    source: sbp_easydata
+    source: sbp_easydata            # drop file from `macro-agent fetch-open` = BIS WS_XRU monthly average
     unit: PKR per USD
-    frequency: daily
-    release_lag_days: 1
-    expected_interval_days: 1
-    tolerance_days: 4               # weekends and holidays
-    plausible: [50, 600]
-    source_url: "https://easydata.sbp.org.pk/"
+    frequency: monthly              # daily once exported from SBP EasyData (BIS daily ends 2019-03)
+    release_lag_days: 3
+    expected_interval_days: 31
+    tolerance_days: 15
+    plausible: [3, 600]             # BIS history starts 1957 (PKR 4.76)
+    source_url: "https://stats.bis.org/ (WS_XRU, PKR per USD); primary: https://easydata.sbp.org.pk/"
     file: "data/drop/pkr_usd.csv"
   fx_reserves:
-    source: sbp_easydata
+    source: sbp_easydata            # drop file from `macro-agent fetch-open` = World Bank GEM TOTRESV (monthly)
     unit: USD million
-    frequency: weekly
-    release_lag_days: 7             # [TO CONFIRM]
-    expected_interval_days: 7
-    tolerance_days: 10
+    frequency: monthly              # weekly once exported from SBP EasyData
+    release_lag_days: 10            # [TO CONFIRM]
+    expected_interval_days: 31
+    tolerance_days: 15
     plausible: [0, 100000]
-    source_url: "https://easydata.sbp.org.pk/"
+    source_url: "https://data.worldbank.org/ (Global Economic Monitor, total reserves); primary: https://easydata.sbp.org.pk/"
     file: "data/drop/fx_reserves.csv"
   current_account:
     source: sbp_easydata
@@ -106,10 +121,11 @@ series:
     source_url: "https://easydata.sbp.org.pk/"
     file: "data/drop/current_account.csv"
   remittances:
-    source: sbp_easydata
+    source: sbp_easydata            # manual EasyData export TS_GP_BOP_WR_M.WR0340 (Workers' Remittances, total), via fetch-open
     unit: USD million
     frequency: monthly
-    release_lag_days: 10            # [TO CONFIRM]
+    sbp_series_code: TS_GP_BOP_WR_M.WR0340
+    release_lag_days: 9             # observed: Sep-2026 data released 09-Oct-2026 (EasyData "Last Release Date")
     expected_interval_days: 31
     tolerance_days: 15
     plausible: [0, 10000]
@@ -127,13 +143,13 @@ series:
     source_url: "https://fred.stlouisfed.org/series/DCOILBRENTEU"
     file: "data/drop/brent.csv"          # offline fallback
   gold:
-    source: csv_file                # World Bank Pink Sheet (monthly) or Yahoo GC=F (daily backup)
+    source: csv_file                # World Bank Pink Sheet (monthly), via `macro-agent fetch-open`
     unit: USD per troy oz
-    frequency: daily
-    release_lag_days: 1
-    expected_interval_days: 1
-    tolerance_days: 7
-    plausible: [100, 10000]
+    frequency: monthly
+    release_lag_days: 5             # Pink Sheet is published early in the following month
+    expected_interval_days: 31
+    tolerance_days: 40
+    plausible: [20, 10000]          # Pink Sheet starts 1960 at USD 35
     source_url: "https://www.worldbank.org/en/research/commodity-markets"
     file: "data/drop/gold.csv"
   gdp_growth:
@@ -148,15 +164,48 @@ series:
     plausible: [-15, 20]
     source_url: "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG?locations=PK"
     file: "data/drop/gdp_growth.csv"     # offline fallback
-  kse100:
-    source: psx
-    unit: index points
+  us10y:
+    source: fred
+    fred_id: DGS10
+    unit: percent
     frequency: daily
+    release_lag_days: 1
+    expected_interval_days: 1
+    tolerance_days: 7
+    plausible: [-2, 20]
+    source_url: "https://fred.stlouisfed.org/series/DGS10"
+    file: "data/drop/us10y.csv"
+  dxy:
+    source: fred
+    fred_id: DTWEXBGS              # nominal broad US dollar index (Fed), the FRED stand-in for DXY
+    unit: index
+    frequency: daily
+    release_lag_days: 7            # published weekly by the Fed
+    expected_interval_days: 1
+    tolerance_days: 14
+    plausible: [50, 250]
+    source_url: "https://fred.stlouisfed.org/series/DTWEXBGS"
+    file: "data/drop/dxy.csv"
+  vix:
+    source: fred
+    fred_id: VIXCLS
+    unit: index
+    frequency: daily
+    release_lag_days: 1
+    expected_interval_days: 1
+    tolerance_days: 7
+    plausible: [5, 100]
+    source_url: "https://fred.stlouisfed.org/series/VIXCLS"
+    file: "data/drop/vix.csv"
+  kse100:
+    source: psx                     # drop file from `macro-agent fetch-open`: daily KSE-100 points from
+    unit: index points              # data/manual/KSE_100_index.csv (SBP EasyData export); falls back to the
+    frequency: daily                # World Bank GEM monthly-average index (DSTKMKTXN) when that file is absent.
     release_lag_days: 0
     expected_interval_days: 1
-    tolerance_days: 4
-    plausible: [100, 500000]
-    source_url: "https://dps.psx.com.pk/"
+    tolerance_days: 15              # Eid closures; one 14-day gap in June 2025
+    plausible: [1, 500000]
+    source_url: "https://data.worldbank.org/ (Global Economic Monitor, stock market index in PKR); primary: https://dps.psx.com.pk/"
     file: "data/drop/kse100.csv"
 
 # orient: +1 = higher is bullish, -1 = higher is bearish. enabled=false => computed but not scored.
@@ -164,12 +213,13 @@ features:
   rate_change_6m:   {pillar: monetary,  orient: -1, series: [policy_rate],             unit: pp,       label: "the 6-month change in the policy rate"}
   rate_vs_12m_avg:  {pillar: monetary,  orient: -1, series: [policy_rate],             unit: pp,       label: "the policy rate versus its 12-month average"}
   yield_spread:     {pillar: monetary,  orient: -1, series: [tbill_3m, policy_rate],   unit: pp,       label: "the 3-month T-bill yield minus the policy rate"}   # [TO CONFIRM] sign
-  cpi_level:        {pillar: inflation, orient: -1, series: [cpi_yoy],                 unit: percent,  label: "the inflation rate"}
+  cpi_level:        {pillar: inflation, orient: -1, series: [cpi_yoy],                 unit: percent,  label: "the inflation rate",
+                     hinge: {level: 11.0, scale: 10.0}}   # methodology 4.3: penalty above 11% (score <= -(cpi-11)/10)
   cpi_trend:        {pillar: inflation, orient: -1, series: [cpi_yoy],                 unit: pp,       label: "the recent trend in inflation"}
-  pkr_dep_30d:      {pillar: external,  orient: -1, series: [pkr_usd],                 unit: percent,  label: "the rupee's 30-day depreciation"}
-  pkr_dep_90d:      {pillar: external,  orient: -1, series: [pkr_usd],                 unit: percent,  label: "the rupee's 90-day depreciation"}
-  pkr_vol_30d:      {pillar: external,  orient: -1, series: [pkr_usd],                 unit: percent,  label: "the rupee's 30-day volatility"}
-  reserves_chg_3m:  {pillar: external,  orient: +1, series: [fx_reserves],             unit: percent,  label: "the 3-month change in FX reserves"}
+  pkr_dep_30d:      {pillar: external,  orient: -1, series: [pkr_usd],                 unit: percent,  label: "the rupee's 30-day depreciation", enabled: false}   # FX agent owns PKR (methodology 4.2): context only
+  pkr_dep_90d:      {pillar: external,  orient: -1, series: [pkr_usd],                 unit: percent,  label: "the rupee's 90-day depreciation", enabled: false}   # FX agent owns PKR (methodology 4.2): context only
+  pkr_vol_30d:      {pillar: external,  orient: -1, series: [pkr_usd],                 unit: percent,  label: "the rupee's 30-day volatility", enabled: false}   # FX-owned; also needs DAILY pkr_usd
+  reserves_chg_3m:  {pillar: external,  orient: +1, series: [fx_reserves],             unit: percent,  label: "the 3-month change in FX reserves", enabled: false}   # FX agent owns reserves (methodology 4.2): context only
   ca_3m_sum:        {pillar: external,  orient: +1, series: [current_account],         unit: USD million, label: "the 3-month current-account balance"}
   remittances_yoy:  {pillar: external,  orient: +1, series: [remittances],             unit: percent,  label: "remittance growth"}
   brent_3m:         {pillar: commodity, orient: -1, series: [brent],                   unit: percent,  label: "the 3-month change in oil prices"}
@@ -178,12 +228,24 @@ features:
   gdp_growth:       {pillar: growth,    orient: +1, series: [gdp_growth],              unit: percent,  label: "economic growth", method: percentile, weight: 0.5,
                      fixed_rule: {neutral: 4.0, scale: 4.0}}   # [CALIBRATE] used only if < 5 annual observations
 
+  # context features: never scored (enabled: false); standardised for regime flags / the stress index
+  brent_pkr_3m:     {pillar: context, orient: -1, series: [brent, pkr_usd],        unit: percent,  label: "the 3-month change in oil priced in rupees", enabled: false}
+  real_policy_rate: {pillar: context, orient: +1, series: [policy_rate, cpi_yoy],  unit: pp,       label: "the policy rate minus inflation", enabled: false}
+  us10y_chg_3m:     {pillar: context, orient: -1, series: [us10y],                 unit: pp,       label: "the 3-month change in the US 10-year yield", enabled: false}
+  dxy_chg_3m:       {pillar: context, orient: -1, series: [dxy],                   unit: percent,  label: "the 3-month change in the US dollar index", enabled: false}
+  vix_level:        {pillar: context, orient: -1, series: [vix],                   unit: index,    label: "US equity volatility (VIX)", enabled: false}
+  term_spread:      {pillar: context, orient: +1, series: [pib_5y, tbill_3m],      unit: pp,       label: "the 5-year bond yield minus the 3-month T-bill yield", enabled: false}
+
 feature_params:
   brent_percentile_window: 252      # observations (daily series)
   monthly_obs_per_year: 12
 
 # ticker -> sector, and sector -> {feature: multiplier}. Hypotheses to TEST, not findings.
 tickers:
+  ENGROH: holding
+  PTCL: telecom
+  SEARL: pharma
+  SYS: technology
   OGDC: oil_gas_producer
   PPL: oil_gas_producer
   MARI: oil_gas_producer
