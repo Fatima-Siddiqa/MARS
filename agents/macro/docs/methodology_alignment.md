@@ -131,6 +131,6 @@ Next-month KSE-100 change after a **Bearish** month: **-5.2%** on average (9 mon
 
 Reading: on a cycle it never saw, including the 2008 crash, the live agent ranked the next month well and
 its Bearish calls preceded falls. Here the full agent beats the policy-rate-only rule, unlike 2015-2025,
-so the extra pillars help in a crisis (oil, inflation and the external position moved together in 2008).
+which suggests the extra pillars help in a crisis (in 2008 oil, inflation and the external position all worsened together); this is a reading, not a tested claim.
 Caveats: 38 months, a smoothed monthly-average index, and no current-account data before 2013. This is
 robustness evidence for the rules; nothing was changed because of it.
