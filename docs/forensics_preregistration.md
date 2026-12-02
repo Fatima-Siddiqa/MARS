@@ -69,3 +69,27 @@ negative depreciation and positive quarterly capex are blanked. The sweep covere
 and the rule is applied to all of them. Everything is retrained; the adoption rule is unchanged.
 Second-run numbers, superseded: classifier AUC 0.801, Isolation Forest AUC 0.672, validation rank IC
 rules +0.102, with models +0.107.
+
+## Amendment 3 (3 Dec 2026, before any run): test on real fraud labels
+Data: Bao, Ke, Li, Yu & Zhang (2020), *Journal of Accounting Research* 58(1), public file
+`data_FraudDetection_JAR2020.csv`: 146,045 US company-years (fiscal 1990-2014), 964 labelled fraud
+(SEC enforcement releases). Kept in `data/raw/fraud_bao2020/`, not committed.
+
+Mapping to our fields: sale, cogs, rect, invt, act, che, ppegt, ivao, at, ap, lct, lt, dltt, re, ceq,
+dp, ni, xint; EBIT = ratio x assets. The file has no operating cash flow and no SG&A, so accruals use
+the original balance-sheet form of Beneish (1999): change in (current assets - cash) minus change in
+(current liabilities - current debt - taxes payable) minus depreciation; cash flow = net income -
+accruals; the SG&A index is set to neutral.
+
+Design (following Bao et al. 2020): test years 2003-2008; for test year t, train on years up to t-2
+(the two-year gap allows for frauds revealed later); training fraud labels that belong to a fraud
+case also present in the test year (same `p_aaer`) are set to 0 (serial-fraud rule).
+
+Scores compared on identical test rows: Beneish M; rule severity F_rule (rules that need cash flow
+from operations use the balance-sheet version); the simulation-trained classifier exactly as shipped
+(trained on the 4-country panel, never on US fraud labels); the Isolation Forest as shipped; and a
+random forest trained on the real labels with our 16 features. Metric: AUC per test year and pooled,
+and recall in the top 1% of scores; plain accuracy is reported only to show why it misleads.
+
+Decision: this run is a report, not an adoption test. The PSX agent changes only if the supervisor
+decides so after seeing it, because US fraud labels may not transfer to PSX.
