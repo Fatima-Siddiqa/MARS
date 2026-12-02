@@ -101,3 +101,19 @@ Reading: the missing data was holding the agent back, but the full agent still d
 policy-rate baseline at market level. Switching to the policy-rate rule after seeing this would be data snooping,
 so it is reported, not adopted. It supports using Macro mainly through the policy-rate channel and as a regime
 input in synthesis.
+
+## Unseen-cycle check, 2006-2009 (planned 3 Dec 2026, before running)
+Every Macro test so far used 2011 or later. The World Bank monthly KSE-100 index (GEM, already downloaded
+on 20 Oct 2026) starts in Sep 2006, so Oct 2006 - Nov 2009 (boom, the 2008 crash and recovery) has
+never been used by any Macro evaluation.
+
+- **Data:** policy rate before 25 May 2015 = SBP reverse-repo rate (SBPOL0010) minus 0.5, because the
+  target rate was set 0.5 below the reverse repo when it started; all other series as in the live agent.
+  Built in a temporary copy of the database; the live database is not changed.
+- **Scores:** the live agent as committed (no change), the policy-rate-only baseline and the flat-feature
+  baseline, each at every month end.
+- **Target:** next month's change in the monthly KSE-100 index (a monthly average, so it is smoothed).
+- **Metrics:** Spearman rank correlation with a block bootstrap 90% interval (blocks of 6 months), hit
+  rate of the sign, and mean next-month return by the agent's state. A sensitivity run drops Sep-Dec 2008,
+  when the KSE price floor froze trading.
+- **Use:** robustness evidence only (about 38 months). No weight, feature or rule is changed because of it.
