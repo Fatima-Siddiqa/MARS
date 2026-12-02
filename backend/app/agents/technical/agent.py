@@ -4,7 +4,9 @@ Pipeline (model path)
     load+clean prices -> indicators -> robust expanding z-scores (16 oriented features)
     -> trained, calibrated Random Forest -> P(AVOID/HOLD/BUY) vs KSE-100 over ~20 trading days
     -> stance = the model's own class prediction (argmax), score / probabilities
-    -> confidence = measured out-of-sample reliability in the CURRENT market regime x data quality
+    -> confidence = measured out-of-sample reliability (overall walk-forward skill, regime-neutral)
+       x data quality. The current KSE regime is reported for context only: regime weighting of
+       agents is the synthesis agent's job, so it is not applied here as well.
     -> occlusion drivers -> fact sheet -> LLM report (Ollama) verified against the facts
        (template fallback) -> AgentOutput.
 
@@ -322,7 +324,8 @@ class TechnicalAgent(BaseAgent):
                 "confidence_parts": {
                     "model_reliability": round(rel["value"], 4),
                     "reliability_source": rel["source"],
-                    "regime": regime,
+                    "regime": regime,  # context only: it does not change the confidence
+                    "regime_skill": rel["regime_skill"],
                     "conviction": rel["conviction"],
                     "overall_skill_index": round(model.skill_index(card), 4),
                     "data_quality": round(q["quality"], 3),

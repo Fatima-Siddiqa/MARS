@@ -106,23 +106,27 @@ def skill_index(card: dict | None) -> float:
     return float(card["skill_index"]) if card and card.get("skill_index") is not None else 0.0
 
 
-def reliability_for(card: dict | None, regime: str, margin: float | None = None) -> dict:
-    """Measured out-of-sample reliability (0..1) for a prediction made in `regime`.
+def reliability_for(card: dict | None, regime: str | None = None,
+                    margin: float | None = None) -> dict:
+    """Measured out-of-sample reliability (0..1) of the shipped stance. REGIME-NEUTRAL.
 
-    Uses the card's `reliability` block (written by scripts.train_technical_model):
-      - per-regime skill, shrunk towards the overall skill by n / (n + k) so a small regime
-        sample cannot swing the number;
-      - per-call conviction (strong / weak margin) ONLY if the card says the difference was
-        established out-of-sample (bootstrap CI above zero); otherwise conviction is reported but
-        does not change the number.
-    Falls back to the overall skill index (old cards) and finally to 0."""
+    value = overall walk-forward skill index of the argmax stance (all regimes pooled), scaled by
+            the per-call conviction factor ONLY if the card says the strong-vs-weak difference was
+            established out-of-sample (bootstrap CI above zero); otherwise conviction is reported
+            but does not change the number. Old cards / no card -> overall skill index -> 0.
+
+    The market regime deliberately does NOT change the value: weighting agents by regime is the
+    synthesis agent's job, and putting it here as well would count the regime twice. The skill
+    measured in `regime` is returned as `regime_skill` for context (and as evidence the synthesis
+    agent may use when it sets its own regime weights)."""
     overall = skill_index(card)
     rel = (card or {}).get("reliability") or {}
-    out = {"value": overall, "source": "overall skill index", "regime": regime,
-           "conviction": None}
-    reg = (rel.get("by_regime") or {}).get(regime)
+    out = {"value": overall, "source": "overall out-of-sample skill index", "regime": regime,
+           "regime_skill": None, "conviction": None}
+    reg = (rel.get("by_regime") or {}).get(regime) if regime else None
     if reg and reg.get("skill_shrunk") is not None:
-        out.update(value=float(reg["skill_shrunk"]), source=f"skill in regime '{regime}' (shrunk)")
+        out["regime_skill"] = {"value": float(reg["skill_shrunk"]), "n": reg.get("n"),
+                               "used_in_confidence": False}
     conv = rel.get("conviction") or {}
     thr = conv.get("margin_threshold")
     if margin is not None and thr is not None:

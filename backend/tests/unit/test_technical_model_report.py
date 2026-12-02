@@ -292,11 +292,15 @@ REL_CARD = {
 }
 
 
-def test_reliability_uses_regime_and_ignores_unproven_conviction():
-    r = model.reliability_for(REL_CARD, "KSE downtrend (<200d SMA)", margin=0.2)
-    assert r["value"] == pytest.approx(0.089) and r["conviction"] == "strong"
+def test_reliability_is_regime_neutral_and_ignores_unproven_conviction():
+    down = model.reliability_for(REL_CARD, "KSE downtrend (<200d SMA)", margin=0.2)
+    up = model.reliability_for(REL_CARD, "KSE uptrend (>200d SMA)", margin=0.2)
     unknown = model.reliability_for(REL_CARD, "unknown")
-    assert unknown["value"] == pytest.approx(0.0774)
+    # same overall skill whatever the regime; the regime's own skill is reported, not used
+    assert down["value"] == up["value"] == unknown["value"] == pytest.approx(0.0774)
+    assert down["conviction"] == "strong"
+    assert down["regime_skill"] == {"value": 0.089, "n": 2380, "used_in_confidence": False}
+    assert unknown["regime_skill"] is None
     assert model.reliability_for(None, "x")["value"] == 0.0
 
 
@@ -305,15 +309,17 @@ def test_reliability_applies_conviction_only_when_established():
     card["reliability"]["conviction"]["established"] = True
     strong = model.reliability_for(card, "KSE uptrend (>200d SMA)", margin=0.2)["value"]
     weak = model.reliability_for(card, "KSE uptrend (>200d SMA)", margin=0.01)["value"]
-    assert strong > 0.073 > weak
+    assert strong == pytest.approx(0.10) and weak == pytest.approx(0.06)  # overall x conviction
+    assert strong > 0.0774 > weak
 
 
-def test_confidence_uses_regime_reliability(data_dir, fake_model, monkeypatch):
+def test_confidence_is_regime_neutral(data_dir, fake_model, monkeypatch):
     import asyncio
 
     monkeypatch.setattr(model, "load_card", lambda: REL_CARD)
     out = asyncio.run(TechnicalAgent().run("TEST", "2022-05-01", report="template"))
     parts = out.metrics["confidence_parts"]
     assert parts["regime"] == out.metrics["regime"]
+    assert parts["model_reliability"] == pytest.approx(model.skill_index(REL_CARD), abs=1e-4)
     expected = parts["model_reliability"] * parts["data_quality"]
     assert out.confidence == pytest.approx(expected, abs=1e-3)
