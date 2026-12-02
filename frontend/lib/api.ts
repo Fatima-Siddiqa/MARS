@@ -1,8 +1,13 @@
 import { mockOutput } from "@/data/mock";
-import type { AgentId, AgentOutput } from "./types";
+import { adaptForensics, type BackendForensics } from "./forensics-adapter";
+import { adaptTechnical, type BackendTechnical } from "./technical-adapter";
+import type { AgentId, AgentOutput, Indicator, Signal } from "./types";
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "true";
 const LIVE_SENTIMENT = process.env.NEXT_PUBLIC_LIVE_SENTIMENT !== "false";
+const LIVE_MACRO = process.env.NEXT_PUBLIC_LIVE_MACRO !== "false";
+// The forensics agent is wired to the real backend. Set NEXT_PUBLIC_USE_MOCK_FORENSICS=true to mock it.
+const FORENSICS_MOCK = process.env.NEXT_PUBLIC_USE_MOCK_FORENSICS === "true";
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 const sleep = (ms: number, signal?: AbortSignal) =>
@@ -28,6 +33,16 @@ async function fetchTechnical(ticker: string, signal?: AbortSignal): Promise<Age
     throw new Error(body.warnings?.[0] ?? `Technical agent ${body.status}`);
   }
   return adaptTechnical(body);
+}
+
+async function fetchForensics(ticker: string, signal?: AbortSignal): Promise<AgentOutput> {
+  const res = await fetch(`${API_BASE}/agents/forensics/${encodeURIComponent(ticker)}`, { signal });
+  if (!res.ok) throw new Error(`Request failed (${res.status})`);
+  const body = (await res.json()) as BackendForensics;
+  if (body.status === "unavailable" || body.status === "error") {
+    throw new Error(body.warnings?.[0] ?? `Forensics agent ${body.status}`);
+  }
+  return adaptForensics(body);
 }
 
 type BackendEvidence = {
@@ -99,7 +114,7 @@ type BackendOutput = {
   agent: AgentId;
   ticker: string;
   as_of?: string;
-  status?: "ok" | "degraded" | "unavailable";
+  status?: "ok" | "degraded" | "unavailable" | "error";
   stance: Signal;
   score: number;
   confidence: number;
@@ -143,16 +158,22 @@ function toAgentOutput(raw: BackendOutput): AgentOutput {
 export async function fetchAgent(agent: AgentId, ticker: string, signal?: AbortSignal): Promise<AgentOutput> {
   // The technical agent is wired to the real backend.
   if (agent === "technical" && !TECH_MOCK) return fetchTechnical(ticker, signal);
-  // The sentiment agent is live; other specialist agents remain on demo data until implemented.
-  if (USE_MOCK || agent !== "sentiment" || !LIVE_SENTIMENT) {
+  if (agent === "forensics" && !FORENSICS_MOCK) return fetchForensics(ticker, signal);
+
+  // Sentiment and macro are live; FX and fundamentals stay on demo data until implemented.
+  const live = !USE_MOCK && ((agent === "sentiment" && LIVE_SENTIMENT) || (agent === "macro" && LIVE_MACRO));
+  if (!live) {
     await sleep(800 + Math.random() * 1400, signal);
-    // Demo of the error state. Delete this line when real wiring starts.
-    if (agent === "macro" && ticker === "SEARL") throw new Error("Macro agent timed out (mock error)");
     return mockOutput(agent, ticker);
   }
 
-  // Confirm the exact URL/params with Fatima's FastAPI skeleton.
-  const res = await fetch(`${API_BASE}/agents/${agent}?ticker=${encodeURIComponent(ticker)}`, { signal });
+  const res = await fetch(`${API_BASE}/agents/${agent}/${encodeURIComponent(ticker)}`, { signal });
   if (!res.ok) throw new Error(`Request failed (${res.status})`);
-  return (await res.json()) as AgentOutput;
+  const body: unknown = await res.json();
+  if (agent === "sentiment") return adaptSentiment(body as BackendAgentOutput);
+  const raw = body as BackendOutput;
+  if (raw.status === "unavailable" || raw.status === "error") {
+    throw new Error(raw.warnings?.[0] ?? `Agent ${raw.status}`);
+  }
+  return toAgentOutput(raw);
 }

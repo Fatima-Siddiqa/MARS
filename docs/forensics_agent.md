@@ -1,0 +1,87 @@
+# Financial Forensics agent
+
+Owner: Mariam. Code: `backend/app/agents/forensics/`, loader `backend/app/ingestion/statements.py`.
+Tests and the adoption rule were fixed before training: see `forensics_preregistration.md`
+(with two amendments for a calibration bug and bad source data).
+
+## Pipeline
+1. Read quarterly balance sheet, income statement and cash flow (xlsx).
+2. Join by publication date: period end + 60 days, or + 120 days at fiscal year end.
+3. Trailing-12-month flows, compared with the same quarter a year earlier.
+4. Rule flags -> trained-model flags -> audit-text flags.
+5. F = sum of severities (models together at most 0.25; total at most 1). Score s = 0.3 - 1.3F.
+
+## Rules and severities (design priors, not tuned)
+| Flag | Trigger | Severity |
+|---|---|---|
+| Beneish M | > -1.78 (half if it disappears once country-wide sales growth is removed) | 0.30 |
+| Beneish watch | -2.22 to -1.78 | 0.10 |
+| Accruals / assets | >= 5% / >= 10% | 0.10 / 0.20 |
+| Cash conversion | CFO below 50% of profit / CFO negative with a profit | 0.15 / 0.25 |
+| Receivables, inventory | grow > 20 points faster than sales | 0.10 each |
+| Altman Z'' (with 3.25 constant) | 4.15 to 5.85 grey / below 4.15 distress | 0.10 / 0.30 |
+| Bank: allowance thinning | allowance/loans down > 15% while loans grow | 0.20 |
+| Bank: provision release; loan spike; thin equity | > 2% of profit; > 15%; < 4% of assets | 0.15 each |
+| Bank: loan growth; short-term funding; securities gains | > 25%; > 40%; > 25% | 0.10 each |
+| Audit text | adverse 0.50, going concern 0.40, qualified 0.35, restatement 0.20, auditor resigned 0.15, emphasis 0.10 | |
+
+Beneish, receivables and inventory severities are halved after a structural break (assets move more
+than 20% in a quarter). Gates for synthesis: `metrics.gates.critical_flag`, `altman_distress`.
+
+## Trained models
+- **Isolation Forest** (200 trees) on 16 peer-relative ratios (10 for banks).
+- **Manipulation classifier**: random forest chosen by company-grouped CV on non-PSX companies
+  (logit 0.888, forest 0.924, gradient boosting 0.920). Trained on real statements plus six simulated
+  manipulation schemes with balanced entries.
+- A company is never in the training set of its own models. Vintages: end 2024, end 2025,
+  30 Sep 2026. Percentiles use out-of-fold peer scores.
+
+## Results (final run; labels are simulated)
+| PSX non-banks, company held out | Classifier | Isolation Forest | Beneish M | Rules F |
+|---|---|---|---|---|
+| AUC | 0.796 | 0.661 | 0.601 | 0.614 |
+| AUC, trained on foreign companies only | 0.778 | 0.628 | | |
+| AUC, scheme never seen in training (mean) | 0.697 | | | |
+| Detection at 10% false alarms | 44% | 20% | 21% | 19% |
+| Real PSX rows flagged (nominal 5%) | 5.8% | 11.7% | | |
+| PSX companies beating both comparators | 8 of 8 | 5 of 8 | | |
+
+- Validation rank IC (Jun 2023 to Dec 2024, 19 dates): rules +0.099 [0.004, 0.190], with models
+  +0.099 [0.004, 0.189]. **The models add no return information.** Under the RQ5 return criterion
+  they would not be adopted on this evidence; they are adopted only under the detection criterion.
+- Real deterioration (9 events in 3 companies; 4 events in 1 PSX company): too few to conclude. The
+  classifier's AUC is 0.61 overall with a 90% interval of 0.28 to 0.92.
+- For unseen schemes the classifier does not beat the best rule on channel stuffing (0.617 vs
+  0.626) or inventory inflation (0.634 vs 0.667).
+- The locked Phase B returns (2025 onward) were not read.
+
+## Data quality (the `confidence` field)
+The `confidence` field holds the data quality q from methodology 4.4, not the chance that the verdict
+is right. q is the product of six factors:
+
+| Factor | Value |
+|---|---|
+| Coverage | share of the needed ratios available |
+| Freshness | max(0, 1 - age / 540 days) ** 0.5, the timeliness form of Ballou, Wang, Pazer & Tayi (1998) |
+| Structural break (non-banks) | 0.7 |
+| One blank quarter filled in | 0.85 |
+| No audit report on file | 0.9 |
+| Bank | 0.8 |
+
+The dimensions follow Wang & Strong (1996) and Pipino, Lee & Wang (2002). The values are design
+priors. `docs/forensics_quality_sensitivity.md` moves each one down and up: no change moves any
+company-month across the synthesis thresholds (0.2 and 0.3), and the order of companies by q stays
+similar (rank correlation 0.87 to 1.00).
+
+## Run
+```
+cd backend
+python -m scripts.forensics_train        # about 30 min; writes data/processed/forensics/
+uvicorn app.main:app --reload            # GET /agents/forensics/{ticker}?as_of=YYYY-MM-DD
+```
+Restart the backend after training. Without trained files the agent runs on rules only.
+
+## Known limits
+- No labelled fraud cases; 10 PSX companies, 2 of them banks; statements end 31 Mar 2026.
+- History is as restated by the provider, not as first reported.
+- No annual reports are on file, so audit-text checks have not run on real documents.

@@ -58,6 +58,35 @@ export type AgentOutput = {
   families?: Record<string, number | null>;
   risks?: string[];
   warnings?: string[];
+  /** Forensics agent: flags, literature models and trained-model results. */
+  forensics?: ForensicsDetail;
+};
+
+export type ForensicsDetail = {
+  companyType: "bank" | "non-bank";
+  /** Severity-weighted flag sum F, 0 to 1. */
+  severity: number;
+  ruleSeverity: number;
+  flags: { code: string; label: string; severity: number; detail: string; critical: boolean; kind: "rule" | "model" | "text" }[];
+  gates: { critical_flag: boolean; altman_distress: boolean };
+  /** null for banks. */
+  beneishParts: { key: string; label: string; value: number | null; effect: number | null }[] | null;
+  mScore: number | null;
+  z2: number | null;
+  models: {
+    vintage: string;
+    n_train: number;
+    n_companies: number;
+    anomaly_percentile: number;
+    anomaly_adopted: boolean;
+    anomaly_drivers: { feature: string; z: number; effect: number }[];
+    manipulation_percentile?: number;
+    manipulation_adopted?: boolean;
+  } | null;
+  fiscalQuarter: string;
+  period: string;
+  publicFrom: string;
+  history: { period: string; F_rule: number; m_score: number | null; z2: number | null }[];
 };
 
 export type AgentState =
