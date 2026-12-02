@@ -33,7 +33,7 @@ from app.schemas.agent_output import Evidence, Stance
 
 log = logging.getLogger(__name__)
 
-PROMPT_VERSION = "tech-report-v2"  # v2: argmax stance + regime reliability facts (new cache)
+PROMPT_VERSION = "tech-report-v3"  # v3: regime-neutral confidence (new cache)
 CACHE_DIR = ARTIFACT_DIR / "reports"
 CARD_SOURCE = "MARS technical model card (walk-forward evaluation on PSX data)"
 MODEL_SOURCE = "MARS technical model (calibrated Random Forest)"
@@ -296,7 +296,7 @@ def build_facts(c: FactContext) -> list[dict]:
                     f"{v['bal_acc']:.0%} ({v['n']} stock-days)"
                 )
             add("Q5", "reliability", "Balanced accuracy by market trend: " + "; ".join(parts) + ".")
-        if c.reliability is not None and c.regime:
+        if c.reliability is not None and c.regime and c.reliability.get("regime_skill"):
             words = (
                 "KSE-100 below its 200-day average (downtrend)"
                 if "down" in c.regime
@@ -307,8 +307,10 @@ def build_facts(c: FactContext) -> list[dict]:
             add(
                 "Q6",
                 "reliability",
-                f"Current market regime: {words}. Measured out-of-sample reliability on days of "
-                f"this kind: {c.reliability['value']:.0%} of the way from guessing to perfect.",
+                f"Current market regime: {words}. On past days of this kind the model was "
+                f"{c.reliability['regime_skill']['value']:.0%} of the way from guessing to "
+                f"perfect; this is shown for context only, and the confidence uses the overall "
+                f"figure of {c.reliability['value']:.0%}.",
             )
     else:
         add(
