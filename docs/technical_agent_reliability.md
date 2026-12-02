@@ -66,15 +66,26 @@ better guide to how likely each outcome is; the stance is the model's class call
 ## 3. Confidence
 
 ```
-confidence = reliability(current regime [, conviction]) x data quality
+confidence = reliability [x conviction factor, once established] x data quality
+reliability  = overall skill index of the shipped stance, (balanced acc. - 1/3) / (2/3),
+               measured walk-forward over ALL regimes pooled (currently 0.042)
 data quality = history (n/252, max 1) x activity (1 - no-trade share, 20d) x freshness
-freshness = 1.0 (<=3 business days old) | 0.5 (<=10) | 0.2 (older)
+freshness    = 1.0 (<=3 business days old) | 0.5 (<=10) | 0.2 (older)
 ```
 
-* `reliability` = skill index of the shipped stance, (balanced acc. - 1/3) / (2/3), measured
-  walk-forward **per market regime** and shrunk towards the overall value by n / (n + 1000):
+**The confidence is regime-neutral (changed Dec 2026).** MARS weights agents by market regime in
+the synthesis agent. If the technical agent also scaled its confidence by its skill in the current
+regime, the regime would count twice, and with two different regime definitions (this agent's
+KSE-100 trend vs the team's PKR / inflation / SBP regimes). So the confidence answers only "how
+reliable is this agent, measured out of sample, and how good is today's input data?"; the regime
+question is answered once, by the synthesis agent.
 
-  | Regime (KSE-100 vs 200d SMA) | n | Skill | Shrunk (used) | 10 stocks: shrunk |
+* The skill per regime is still measured and returned for context, never used in the number:
+  `confidence_parts.regime_skill` = {value, n, used_in_confidence: false}, and the full table in
+  `metrics.reliability.reliability.by_regime`. The synthesis agent may use it as evidence when it
+  sets its own regime weights. It is shrunk towards the overall value by n / (n + 1000):
+
+  | Regime (KSE-100 vs 200d SMA) | n | Skill | Shrunk (reported) | 10 stocks: shrunk |
   |---|---|---|---|---|
   | Downtrend | 2,675 | 0.055 | 0.051 | 0.089 |
   | Uptrend | 16,178 | 0.040 | 0.040 | 0.073 |
@@ -85,7 +96,12 @@ freshness = 1.0 (<=3 business days old) | 0.5 (<=10) | 0.2 (older)
   established** (as on 10 stocks). It is reported (`confidence_parts.conviction`) but does not
   change the number. The training script re-tests it on every retrain and the agent uses it
   automatically once the CI is above zero.
-* The regime definition lives in `app/agents/technical/regime.py`.
+* The regime definition lives in `app/agents/technical/regime.py`. It now only labels the
+  context shown to the user and the per-regime evaluation tables.
+* Literature basis for each part: track-record reliability (Bates & Granger 1969; AdaBoost-style
+  accuracy weights), small-sample shrinkage n / (n + k) (Buhlmann credibility, 1967), and
+  multiplicative discounting for unreliable inputs (Shafer 1976). Regime-dependent weighting of
+  sources (Elliott & Timmermann 2005) belongs to the synthesis agent.
 
 **Why it is low, and why that is correct.** 1.0 would mean perfect prediction; 0 means guessing.
 Technical-only forecasts of 20-day relative returns sit near the bottom of that scale. Adding 13

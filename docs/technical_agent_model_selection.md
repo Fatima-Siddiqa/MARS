@@ -93,8 +93,9 @@ stance     = argmax of the raw (class-weighted) probabilities: BUY / HOLD / AVOI
 score      = (p_buy - p_avoid) of the raw probabilities / scale, clipped to [-1, 1]
 p_big_move = 1 - calibrated p_hold
 confidence = model reliability x data quality
-             model reliability = skill index of the argmax stance in the current KSE regime,
-                                 (balanced accuracy - 1/3) / (2/3), shrunk to the overall value
+             model reliability = overall walk-forward skill index of the argmax stance,
+                                 (balanced accuracy - 1/3) / (2/3), all regimes pooled
+                                 (regime-neutral: regime weighting is the synthesis agent's job)
              data quality      = history x activity x freshness
 ```
 

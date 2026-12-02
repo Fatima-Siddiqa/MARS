@@ -12,7 +12,7 @@ clean (dashes, Adj.Close, O/H/L scaling) -> indicators -> 16 oriented scores (ro
 clip +-3, /3; RSI zone and vol percentile mapped directly) -> **calibrated Random Forest** ->
 P(AVOID/HOLD/BUY) for the next ~20 trading days vs KSE-100 -> stance = the model's own class
 prediction (argmax of the raw class-weighted probabilities) -> confidence = measured
-out-of-sample reliability in the current market regime x data quality ->
+out-of-sample reliability (overall skill, regime-neutral) x data quality ->
 occlusion drivers -> fact sheet -> **local-LLM report, verified against the facts** (template
 fallback) -> AgentOutput.
 
