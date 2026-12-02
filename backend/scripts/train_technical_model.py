@@ -27,7 +27,8 @@ docs/technical_agent_model_selection.md and scripts/rule_vs_model_walkforward.py
        -> calibrated probabilities shown to the user and P(big move) = 1 - P(HOLD)
 
 Reliability for the agent's confidence (card["reliability"])
-    overall skill index, per-regime skill shrunk towards it by n / (n + SHRINK_K), and a
+    overall skill index (this is what the confidence uses: regime-neutral), per-regime skill shrunk
+    towards it by n / (n + SHRINK_K) (reported for context and for the synthesis agent only), and a
     conviction test (top-minus-second raw probability above/below the calibration-block median).
     Conviction only enters the confidence if its bootstrap CI shows strong calls really are
     more accurate ("established").
@@ -349,6 +350,7 @@ def run_walk_forward(panel: pd.DataFrame, args) -> dict:
             "overall": r4(skill),
             "shrinkage_k": SHRINK_K,
             "regime_definition": "KSE-100 vs its 200-day SMA (app/agents/technical/regime.py)",
+            "used_in_confidence": "overall (+ conviction if established); by_regime = context",
             "by_regime": rel_regime,
             "conviction": conv,
         },
@@ -497,7 +499,8 @@ def print_card(c: dict) -> None:
         ],
     )
     print("by regime:", c["by_regime"])
-    print("reliability used for confidence:", json.dumps(c["reliability"], indent=1))
+    print("reliability (confidence uses 'overall'; by_regime is context only):",
+          json.dumps(c["reliability"], indent=1))
     t = c["calls_threshold_rule"]
     print(f"old threshold rule (not shipped): bal acc {t['bal_acc']} CI {t['bal_acc_ci']}")
     print("verdict:", c["verdict"])
