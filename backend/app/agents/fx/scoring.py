@@ -4,12 +4,15 @@
     impact (%)   = blended exposure x 3-month change in the company's FX basket
     score        = tanh(impact / 3%)                                  in [-1, +1]
     stance       = bullish / bearish only if |score| >= 0.20 AND exposure certainty >= 0.30
-    confidence   = reliability(FX regime)  x  exposure certainty  x  data quality
+    confidence   = reliability  x  exposure certainty  x  data quality      (regime-neutral)
 
 `reliability` is measured, not assumed: the walk-forward evaluation (scripts/fx_walkforward.py)
-writes the out-of-sample skill of this agent's stance per FX regime to data/processed/fx/fx_card.json,
+writes the out-of-sample skill of this agent's stance (overall and per FX regime) to data/processed/fx/fx_card.json,
 on the SAME target as the technical agent (20-trading-day excess return vs KSE-100 / volatility),
 so the synthesis agent can compare agents on one scale. Without that file reliability is 0.
+The confidence uses the OVERALL skill only. The skill in the current FX regime is reported for
+context: weighting agents by regime is the synthesis agent's job, so applying it here as well
+would count the regime twice.
 """
 
 from __future__ import annotations
@@ -124,15 +127,18 @@ def load_card() -> dict | None:
         return None
 
 
-def reliability_for(card: dict | None, regime: str) -> dict:
+def reliability_for(card: dict | None, regime: str | None = None) -> dict:
+    """Overall walk-forward skill (regime-neutral). The current regime's shrunk skill is returned
+    as `regime_skill` for context only (used_in_confidence = False)."""
     if not card:
-        return {"value": 0.0, "source": "no evaluation file (run scripts.fx_walkforward)", "n": 0}
+        return {"value": 0.0, "source": "no evaluation file (run scripts.fx_walkforward)", "n": 0,
+                "regime": regime, "regime_skill": None}
     overall = max(0.0, float(card.get("skill_index", 0.0)))
-    r = (card.get("by_regime") or {}).get(regime)
-    if r and r.get("n"):
-        return {"value": max(0.0, float(r["skill_shrunk"])), "source": f"walk-forward, {regime}",
-                "n": int(r["n"])}
-    return {"value": overall, "source": "walk-forward, all regimes", "n": int(card.get("n", 0))}
+    r = (card.get("by_regime") or {}).get(regime) if regime else None
+    regime_skill = ({"value": max(0.0, float(r["skill_shrunk"])), "n": int(r["n"]),
+                     "used_in_confidence": False} if r and r.get("n") else None)
+    return {"value": overall, "source": "walk-forward, all regimes", "n": int(card.get("n", 0)),
+            "regime": regime, "regime_skill": regime_skill}
 
 
 def shrink(skill: float, n: int, overall: float, k: int = SHRINK_K) -> float:

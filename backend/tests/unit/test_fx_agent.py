@@ -167,8 +167,11 @@ def test_stance_needs_certainty_and_size():
     assert scoring.stance_of(-0.5, 0.5) == Stance.BEARISH
     assert scoring.reliability_for(None, STRESS)["value"] == 0.0
     card = {"skill_index": 0.02, "n": 100, "by_regime": {STRESS: {"n": 50, "skill_shrunk": 0.05}}}
-    assert scoring.reliability_for(card, STRESS)["value"] == 0.05
+    # regime-neutral: the overall skill whatever the regime; the regime's skill is context only
+    assert scoring.reliability_for(card, STRESS)["value"] == 0.02
     assert scoring.reliability_for(card, CALM)["value"] == 0.02
+    assert scoring.reliability_for(card, STRESS)["regime_skill"] == {"value": 0.05, "n": 50, "used_in_confidence": False}
+    assert scoring.reliability_for(card, CALM)["regime_skill"] is None
 
 
 # ------------------------------------------------------------------ report verifier
@@ -223,8 +226,9 @@ async def test_agent_uses_card_for_confidence(env, monkeypatch):
     out = await FxAgent().run("TEST", kse.index[1425].strftime("%Y-%m-%d"), "template")
     assert out.status == AgentStatus.OK
     parts = out.metrics["confidence_parts"]
-    assert parts["reliability"] == 0.2
-    assert out.confidence == pytest.approx(0.2 * parts["exposure_certainty"] * parts["data_quality"], abs=1e-3)
+    assert parts["reliability"] == 0.1  # overall skill index, not the regime's 0.2
+    assert parts["regime"] == out.metrics["regime"]
+    assert out.confidence == pytest.approx(0.1 * parts["exposure_certainty"] * parts["data_quality"], abs=1e-3)
 
 
 async def test_agent_unavailable_without_fx(env, monkeypatch):

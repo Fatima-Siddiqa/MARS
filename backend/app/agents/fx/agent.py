@@ -12,7 +12,8 @@ Pipeline
     -> blended with the profile prior by precision weighting
     -> impact = exposure x 3-month basket move -> score tanh(impact / 3%) -> stance (needs certainty)
     -> scenarios (+-5%, +10% rupee moves) and rupee-driven volatility
-    -> confidence = walk-forward reliability in the current FX regime x exposure certainty x data quality
+    -> confidence = overall walk-forward reliability (regime-neutral) x exposure certainty x data quality
+       (the FX regime is reported for context only; regime weighting is the synthesis agent's job)
     -> fact sheet -> local LLM report verified against the facts (template fallback) -> AgentOutput
 
 No model is trained to forecast returns: on this data such a signal had no out-of-sample skill
@@ -162,6 +163,7 @@ class FxAgent(BaseAgent):
             },
             "quality": q,
             "confidence_parts": {"reliability": round(rel["value"], 4), "reliability_source": rel["source"],
+                                 "regime": st.regime, "regime_skill": rel["regime_skill"],
                                  "exposure_certainty": rd.certainty["value"], "data_quality": q["quality"]},
             "reliability": card,
             "indicators": indicators,
