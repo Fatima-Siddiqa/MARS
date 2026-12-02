@@ -93,3 +93,25 @@ and recall in the top 1% of scores; plain accuracy is reported only to show why 
 
 Decision: this run is a report, not an adoption test. The PSX agent changes only if the supervisor
 decides so after seeing it, because US fraud labels may not transfer to PSX.
+
+## Amendment 4 (3 Dec 2026, after the real-fraud test, before any of the runs below)
+Finding that triggers it: on real US fraud (amendment 3) the simulation-trained classifier scored AUC
+0.506 and the Isolation Forest 0.472, i.e. chance level, while a random forest trained on real labels
+scored 0.585 to 0.669.
+
+1. **Both simulation/unsupervised models stop adding severity** to the PSX score (shown as information
+   only). This is a conservative change: it can only remove flags. To be confirmed by the supervisor.
+2. **New candidate: a model trained on real fraud labels**, using only scale-free ratios that can be
+   computed from both the US data and PSX statements: dsri, gmi, aqi, sgi_rel, depi, lvgi, tata, wc_acc,
+   ar_gap, inv_gap, ap_gap, d_soft, d_roa, d_cfo, plus soft_assets, reoa, ebit_ta, roa, dch_rec,
+   dch_inv, ch_cs (definitions in `real_fraud.py`). Raw dollar amounts are excluded because they cannot
+   be applied to PKR statements.
+3. **Model choice on 2003-2008 only** (already seen): logistic regression, random forest, gradient-
+   boosted trees; pick the highest mean AUC over those years (train on years up to t-2).
+4. **Final test once on 2009-2012**, never used before (2013-2014 have too few detected frauds). Same
+   gap and serial-fraud rules. Compared with Beneish M on identical rows.
+5. **Adoption for PSX** if, on 2009-2012, its pooled AUC beats Beneish M with a firm-cluster bootstrap
+   probability of at least 0.90 **and** it beats Beneish in at least 3 of the 4 years. If adopted, it is
+   refit on all years up to 2012 and its PSX flags use the same 95th-percentile rule and the 0.25 cap,
+   with percentiles taken against the other PSX companies' statements. Its PSX accuracy cannot be
+   measured (no PSX fraud labels); this is reported as a limitation.
