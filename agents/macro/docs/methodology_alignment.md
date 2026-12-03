@@ -134,3 +134,21 @@ its Bearish calls preceded falls. Here the full agent beats the policy-rate-only
 which suggests the extra pillars help in a crisis (in 2008 oil, inflation and the external position all worsened together); this is a reading, not a tested claim.
 Caveats: 38 months, a smoothed monthly-average index, and no current-account data before 2013. This is
 robustness evidence for the rules; nothing was changed because of it.
+
+## Fresh test for sector betas, 2013-2015 (planned 3 Dec 2026, before the price data exists here)
+Sector betas beat the rules in 4 of 5 per-stock test years (2022-2026) but missed the bootstrap bar
+(P = 0.85 < 0.90). Re-running that test would be unfair, so a period never used by any per-stock test
+is added: daily prices for the ten stocks, Jan 2010 - Jun 2016 (to be supplied).
+
+- **Unchanged models and settings:** `rules` and `sector_beta` exactly as in `stock_eval.py`
+  (20-day horizon, one decision every 20 KSE-100 trading days, ridge alpha, shrinkage K = 60, beta cap
+  0.02, excess return over the KSE-100). Nothing is tuned on the new period.
+- **Design:** train from Jan 2010; test years 2013, 2014 and 2015, each predicted by a model refit on all
+  earlier years whose outcomes ended before the test year (same purge rule). A stock enters only once it
+  has a year of prices. Policy rate before May 2015 = reverse repo minus 0.5 (as in the 2006-2009 check).
+- **Adoption rule (fixed now):** sector betas replace the rules for per-stock Macro scores if, over the
+  8 test years pooled (2013-2015 new plus 2022-2026 already reported), they beat the rules in **at least
+  6 of 8 years** and the bootstrap probability that their mean yearly IC is higher is **at least 0.90**
+  (same bootstrap method as `stock_eval.py`, applied to the pooled decision dates). Otherwise the rules
+  stay and both tests are reported.
+- **Run once.** The result is reported whatever it is.
