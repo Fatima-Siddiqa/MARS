@@ -164,8 +164,8 @@ Yahoo; SYS starts in 2015).
 | Sector betas | -0.050 | [-0.152, +0.071] |
 | Constrained GBT | +0.048 | [-0.077, +0.126] |
 
-Pooled over 8 test years, sector betas were better in 4 (2022, 2024, 2026 and none of 2013-2015 by a
-clear margin: 2013 +0.006 vs +0.158, 2014 +0.014 vs +0.195, 2015 -0.176 vs +0.092); bootstrap P = 0.29.
+Pooled over 8 test years, sector betas were better in 4 (2022, 2023, 2024, 2026) and worse in all three
+new years (2013 +0.006 vs +0.158, 2014 +0.014 vs +0.195, 2015 -0.176 vs +0.092); bootstrap P = 0.29.
 **Not adopted; the rules stay.**
 
 Reading: in 2013-2015 the rules ranked stocks well, unlike 2022-2026. That period includes the 2014-15
