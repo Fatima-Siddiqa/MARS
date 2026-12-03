@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, RotateCw } from "lucide-react";
 import { confidenceBar, pct } from "@/lib/format";
-import { type FundAnalysis, fetchFundamentalsAnalysis, fmtRatio, fmtRs } from "@/lib/fundamentals";
+import { type FundAnalysis, type TrackRecord, fetchFundamentalsAnalysis, fmtRatio, fmtRs } from "@/lib/fundamentals";
 
 type State = { status: "loading" } | { status: "error"; message: string } | { status: "success"; data: FundAnalysis };
 
@@ -73,6 +73,7 @@ export default function FundamentalsPanel({ ticker }: { ticker: string }) {
   const v = a.valuation;
   const fair = v.implied_value_per_share ?? a.peer_baseline.implied_value_per_share;
   const families = FAMILY_ORDER.filter((f) => a.ratios.some((r) => r.family === f));
+  const tr = a.track_record ?? null;
 
   return (
     <section className={`${card} space-y-6`}>
@@ -103,6 +104,8 @@ export default function FundamentalsPanel({ ticker }: { ticker: string }) {
         <Tile label="Valuation gap" value={a.gap === null ? "—" : `${a.gap >= 0 ? "+" : ""}${(a.gap * 100).toFixed(0)}%`} sub={`BUY ≥ +${(a.threshold * 100).toFixed(0)}% • valued by ${a.gap_source}`} />
         <Tile label="Peers" value={`${a.peers.peers.length}`} sub={`${a.peers.strength} peer group`} />
       </div>
+
+      {tr && <TrackRecordBox tr={tr} />}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div>
@@ -181,6 +184,51 @@ export default function FundamentalsPanel({ ticker }: { ticker: string }) {
         </div>
       </div>
     </section>
+  );
+}
+
+// Where the confidence number comes from: the measured track record of similar past
+// out-of-sample cases, whether the valuation models agree, and any withheld signal.
+function TrackRecordBox({ tr }: { tr: TrackRecord }) {
+  const outcome = {
+    BUY: "outperformed the market",
+    AVOID: "underperformed the market",
+    HOLD: `stayed within ±${Math.round(tr.hold_band * 100)}% of the market`,
+  }[tr.call];
+  const sign = (x: number) => `${x >= 0 ? "+" : ""}${Math.round(x * 100)}%`;
+  return (
+    <div className="rounded-xl border border-slate-200 p-4 text-sm">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="font-bold">Why this confidence</h3>
+        <span className="text-[11px] text-slate-500">
+          tested on {tr.sample.cases} past company-years ({tr.sample.years.join(", ")}), 6-month horizon
+        </span>
+      </div>
+      <p className="mt-2">
+        <span className="font-semibold">
+          {tr.right} of {tr.n}
+        </span>{" "}
+        similar past cases {outcome} ({pct(tr.confidence)}, 95% range {pct(tr.interval_95[0])}–{pct(tr.interval_95[1])}; chance {pct(tr.chance_rate)}).
+      </p>
+      <p className="mt-1 text-slate-600">
+        Valuation models{" "}
+        <span className={`font-semibold ${tr.models_agree ? "text-emerald-700" : "text-amber-700"}`}>
+          {tr.models_agree ? "agree" : "disagree"}
+        </span>{" "}
+        on direction:{" "}
+        {Object.entries(tr.model_gaps)
+          .map(([m, g]) => `${m} ${sign(g)}`)
+          .join(" • ")}
+      </p>
+      {tr.abstained && tr.abstain_reason && (
+        <p className="mt-2 flex gap-1.5 text-amber-800">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>
+            {tr.raw_call} signal withheld: {tr.abstain_reason}.
+          </span>
+        </p>
+      )}
+    </div>
   );
 }
 

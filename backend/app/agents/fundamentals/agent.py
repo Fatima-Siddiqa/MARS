@@ -24,8 +24,10 @@ from app.agents.base import BaseAgent
 from app.agents.fundamentals.data.loader import Snapshot, build_snapshot, companies
 from app.agents.fundamentals.features import Ratio, compute_ratios, coverage
 from app.agents.fundamentals.peers import PeerResult, baseline, compare, peer_universe
+from app.agents.fundamentals.valuation import confidence as calibrated
 from app.agents.fundamentals.valuation.calibrate import load_calibration
-from app.agents.fundamentals.valuation.predict import Valuation, value
+from app.agents.fundamentals.valuation.market_level import level_cached
+from app.agents.fundamentals.valuation.predict import Valuation, inference_features, value
 from app.ingestion.psx_eod import BASE_URL as PSX_DAILY_URL
 from app.schemas.agent_output import AgentName, AgentOutput, AgentStatus, Evidence, Stance
 
@@ -66,6 +68,24 @@ def confidence(
     return round(max(0.0, min(0.95, c)), 3)
 
 
+def _track_record(s: Snapshot, val: Valuation, gap: float, threshold: float) -> dict | None:
+    """Calibrated call + confidence (valuation/confidence.py), or None if not built yet."""
+    table = calibrated.load_table()
+    feats = inference_features(s)
+    level = level_cached(s.as_of)
+    if table is None or feats is None or level is None or not s.market_cap:
+        return None
+    gaps = calibrated.model_gaps(feats, level, s.market_cap)
+    if gaps is None:
+        return None
+    t = calibrated.assess(table, math.log1p(gap), calibrated.agree_of(gaps), threshold)
+    t["model_gaps"] = {
+        calibrated.MODEL_LABELS[m]: round(math.expm1(g), 4) for m, g in gaps.items()
+    }
+    t["sentence"] = calibrated.sentence(t)
+    return t
+
+
 def _plain(x):
     if is_dataclass(x):
         return _plain(asdict(x))
@@ -102,6 +122,13 @@ def run_analysis(ticker: str, as_of: date | None = None) -> dict:
     conf = confidence(
         call, gap, t, coverage(ratios), fit, bool(cal.get("supported")), peers.strength
     )
+    track = _track_record(s, val, gap, t) if val.gap is not None else None
+    if track is not None:
+        # Calibrated path: confidence = measured hit rate of similar out-of-sample cases;
+        # BUY / AVOID only when the models agree and the record beats chance.
+        call, conf = track["call"], track["confidence"]
+        if track["abstained"]:
+            score = 0.0  # signal withheld: no usable direction
     meta = companies().loc[s.ticker]
     return _plain(
         {
@@ -110,6 +137,8 @@ def run_analysis(ticker: str, as_of: date | None = None) -> dict:
             "call": call,
             "score": score,
             "confidence": conf,
+            "confidence_method": "track_record" if track else "heuristic",
+            "track_record": track,
             "gap": gap,
             "gap_source": source,
             "threshold": t,
@@ -238,6 +267,8 @@ def to_agent_output(a: dict) -> AgentOutput:
             f"Rs {a['market']['price']:,.2f} ({a['gap']:+.0%}, {a['gap_source']}); "
             f"threshold ±{a['threshold']:.0%}."
         )
+        if a.get("track_record"):
+            summary += " " + a["track_record"]["sentence"]
     findings = []
     for name in (
         "pe",
@@ -264,6 +295,9 @@ def to_agent_output(a: dict) -> AgentOutput:
     for c in v["contributions"][:3]:
         findings.append(f"Model driver: {c['label']} {c['effect_pct']:+.0%} on fair value")
     risks = list(a["warnings"])
+    tr = a.get("track_record")
+    if tr and tr["abstained"]:
+        risks.append(f"{tr['raw_call']} signal withheld: {tr['abstain_reason']}.")
     if not a["calibration"].get("supported"):
         risks.append(
             "BUY/HOLD/AVOID threshold not confirmed by historical returns (confidence reduced)."
@@ -287,6 +321,8 @@ def to_agent_output(a: dict) -> AgentOutput:
             "market",
             "statements",
             "ratio_coverage",
+            "confidence_method",
+            "track_record",
         )
     }
     metrics.update(

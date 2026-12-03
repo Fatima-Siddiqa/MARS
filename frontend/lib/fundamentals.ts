@@ -16,12 +16,33 @@ export type PeerStat = { ratio: string; target: number | null; peer_median: numb
 
 export type Contribution = { feature: string; label: string; contribution_log: number; effect_pct: number };
 
+// Calibrated confidence: measured hit rate of similar out-of-sample cases (backend
+// valuation/confidence.py). Null when the track record has not been built.
+export type TrackRecord = {
+  call: "BUY" | "HOLD" | "AVOID";
+  raw_call: "BUY" | "HOLD" | "AVOID";
+  abstained: boolean;
+  abstain_reason: string | null;
+  confidence: number;
+  interval_95: [number, number];
+  right: number;
+  n: number;
+  chance_rate: number;
+  models_agree: boolean;
+  model_gaps: Record<string, number>;
+  hold_band: number;
+  sentence: string;
+  sample: { cases: number; years: number[] };
+};
+
 export type FundAnalysis = {
   ticker: string;
   as_of: string;
   call: "BUY" | "HOLD" | "AVOID";
   score: number;
   confidence: number;
+  confidence_method?: "track_record" | "heuristic";
+  track_record?: TrackRecord | null;
   gap: number | null;
   gap_source: string;
   threshold: number;

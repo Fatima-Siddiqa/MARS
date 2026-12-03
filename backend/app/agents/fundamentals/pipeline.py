@@ -7,7 +7,8 @@ Steps (each is logged; a failing step does not stop the others):
 4. new filings read automatically (auto_extract); anything unverified -> review_queue.csv;
 5. validation of all keyed figures (validate_official);
 6. retrain + recalibrate the valuation model when new annual figures arrived since the last
-   training, or the model is older than RETRAIN_DAYS.
+   training, or the model is older than RETRAIN_DAYS;
+7. rebuild the calibrated confidence track record (valuation/confidence.py).
 A summary line is appended to data/processed/fundamentals/refresh_log.jsonl.
 
     python -m app.agents.fundamentals.pipeline          # daily
@@ -27,7 +28,7 @@ from datetime import UTC, date, datetime
 import pandas as pd
 
 from app.agents.fundamentals.data import auto_extract, psx_official, validate_official
-from app.agents.fundamentals.valuation import calibrate, train
+from app.agents.fundamentals.valuation import calibrate, confidence, train
 from app.agents.fundamentals.valuation.dataset import PROCESSED
 from app.ingestion import psx_eod
 
@@ -99,6 +100,13 @@ def run(full: bool = False) -> dict:
             "ok": True,
             "result": f"skipped: model {model_age:.0f} days old, no new annual figures",
         }
+    # Daily: more 6-month forward windows complete every day, so the track record grows.
+    step(
+        "confidence",
+        lambda: {
+            k: v for k, v in confidence.build().items() if k in ("cases", "ic_models_agree")
+        },
+    )
     out["finished"] = datetime.now(UTC).isoformat(timespec="seconds")
     out["ok"] = all(s.get("ok") for s in out["steps"].values())
     PROCESSED.mkdir(parents=True, exist_ok=True)

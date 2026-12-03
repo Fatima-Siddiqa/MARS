@@ -29,6 +29,7 @@ python -m app.agents.fundamentals.data.validate_official   # must report "ok": t
 python -m app.agents.fundamentals.pipeline                 # full daily refresh (scheduled 19:00)
 python -m app.agents.fundamentals.valuation.train          # retrain valuation model + test report
 python -m app.agents.fundamentals.valuation.calibrate      # recalibrate BUY/HOLD/AVOID threshold
+python -m app.agents.fundamentals.valuation.confidence     # track-record confidence + validation (docs/fundamentals_confidence.md)
 python -m app.agents.fundamentals.data.auto_extract --check  # auto-reader accuracy vs keyed values
 ```
 
