@@ -26,6 +26,8 @@ def main(argv=None) -> int:
     se.add_argument("--phase", choices=["validate", "test"], default="validate")
     se.add_argument("--force", action="store_true")
     sub.add_parser("history-check", help="research: unseen-cycle check on Oct 2006 - Nov 2009 (temporary DB copy)")
+    sf = sub.add_parser("stock-eval-fresh", help="research: one-time fresh test of sector betas on 2013-2015")
+    sf.add_argument("--force", action="store_true")
     sub.add_parser("demo-data", help="write SYNTHETIC csvs to data/drop and load them (offline demo/tests only)")
     s = sub.add_parser("score", help="print the output JSON")
     s.add_argument("--ticker")
@@ -69,6 +71,9 @@ def main(argv=None) -> int:
     elif a.cmd == "history-check":
         from .history_check import render, run
         print(render(run()))
+    elif a.cmd == "stock-eval-fresh":
+        from .stock_eval_fresh import render, run
+        print(render(run(force=a.force)))
     elif a.cmd == "demo-data":
         import os
 

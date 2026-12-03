@@ -152,3 +152,23 @@ is added: daily prices for the ten stocks, Jan 2010 - Jun 2016 (to be supplied).
   (same bootstrap method as `stock_eval.py`, applied to the pooled decision dates). Otherwise the rules
   stay and both tests are reported.
 - **Run once.** The result is reported whatever it is.
+
+### Result (run once, 4 Dec 2026; `macro-agent stock-eval-fresh`, `reports/stock_eval/stock_eval_fresh_2013_2015.*`)
+Prices: Yahoo Finance adjusted close (agrees with the supplied files on daily moves where they overlap,
+correlation 0.93-0.99). Seven stocks: HBL, LUCK, OGDC, PPL, PTCL, SEARL, UBL (HUBC and ENGRO are not on
+Yahoo; SYS starts in 2015).
+
+| 2013-2015 | Cross-sectional IC | 90% CI |
+|---|---|---|
+| **Rules (live agent)** | **+0.150** | **[+0.043, +0.248]** |
+| Sector betas | -0.050 | [-0.152, +0.071] |
+| Constrained GBT | +0.048 | [-0.077, +0.126] |
+
+Pooled over 8 test years, sector betas were better in 4 (2022, 2024, 2026 and none of 2013-2015 by a
+clear margin: 2013 +0.006 vs +0.158, 2014 +0.014 vs +0.195, 2015 -0.176 vs +0.092); bootstrap P = 0.29.
+**Not adopted; the rules stay.**
+
+Reading: in 2013-2015 the rules ranked stocks well, unlike 2022-2026. That period includes the 2014-15
+oil crash, and the rules reverse the oil signal for OGDC and PPL, so they could tell oil producers from
+the rest; in 2022-2026 the rules gave almost the same score to every stock. Sector betas, which looked
+promising on 2022-2026, did not hold up on a fresh period. Both results are reported.

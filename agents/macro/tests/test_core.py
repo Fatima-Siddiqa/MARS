@@ -212,3 +212,17 @@ def test_history_check_splices_reverse_repo_before_2015(tmp_path):
         tmp_path / "sbp_policy_rate_TS_GP_IR_SIRPR_AH.SBPOL0030.csv", index=False)
     out = policy_rate_history(tmp_path)
     assert list(out["value"]) == [10.0 - SPLICE_GAP]          # only before the 2015 target rate
+
+
+def test_fresh_test_drops_yahoo_holiday_rows(tmp_path):
+    import json as _json
+
+    from macro_agent.stock_eval_fresh import load_yahoo
+
+    ts = [1262304000, 1262390400, 1262476800]          # 1-3 Jan 2010
+    doc = {"chart": {"result": [{"timestamp": ts, "indicators": {
+        "quote": [{"volume": [100, 0, 50], "close": [10, 10, 11]}],
+        "adjclose": [{"adjclose": [9.5, 9.5, 10.4]}]}}]}}
+    (tmp_path / "PTC.KA.json").write_text(_json.dumps(doc), encoding="utf-8")
+    p = load_yahoo(tmp_path)
+    assert list(p.columns) == ["PTCL"] and len(p) == 2      # zero-volume holiday dropped, PTC -> PTCL
