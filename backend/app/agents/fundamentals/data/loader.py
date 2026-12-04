@@ -12,6 +12,10 @@ Rules:
 - For the same fact, a filed report (keyed) beats the PSX company page.
 - All money is converted to PKR millions; the original unit stays in the source data.
 - Anything that cannot be computed is None with a reason in `warnings`; nothing defaults to 0.
+- Companies report the same top line under different names (PSX page "total income", filed
+  "revenue"). For each candidate pair in EQUIVALENT_FLOWS, the data decides: if the two agree
+  (within EQUIVALENCE_TOL) on every period where both can be formed, and on at least one, the
+  periods missing for one item are taken from the other. Otherwise they are kept apart.
 """
 
 from __future__ import annotations
@@ -229,6 +233,44 @@ def _period(f: pd.DataFrame, item: str, start: date, end: date) -> list[Fact] | 
     return parts or None
 
 
+EQUIVALENT_FLOWS = (("revenue", "total_income"), ("total_income", "revenue"))
+EQUIVALENCE_TOL = 0.01  # relative difference allowed for the same amount from two sources
+
+
+def _equal_on_overlap(f: pd.DataFrame, item: str, other: str) -> int | None:
+    """Number of overlapping periods if `item` and `other` agree on all of them, else None."""
+    checked = 0
+    for a, b in ((item, other), (other, item)):
+        for r in f[(f["line_item"] == a) & f["period_start"].notna()].itertuples():
+            parts = _period(f, b, r.period_start, r.period_end)
+            if not parts:
+                continue
+            v = sum(p.value for p in parts)
+            if abs(v - r.value) > EQUIVALENCE_TOL * max(abs(v), abs(r.value), 1e-9):
+                return None
+            checked += 1
+    return checked or None
+
+
+def fill_equivalent(f: pd.DataFrame, item: str, other: str) -> tuple[pd.DataFrame, str | None]:
+    """`f` with the periods missing for `item` taken from `other`, if the data shows they are
+    the same amount (see module docstring); also returns a note for the method."""
+    if f[f["line_item"] == item].empty or f[f["line_item"] == other].empty:
+        return f, None
+    n = _equal_on_overlap(f, item, other)
+    if n is None:
+        return f, None
+    have = set(zip(f.loc[f["line_item"] == item, "period_start"],
+                   f.loc[f["line_item"] == item, "period_end"]))
+    b = f[f["line_item"] == other]
+    add = b[[(ps, pe) not in have for ps, pe in zip(b["period_start"], b["period_end"])]].copy()
+    if add.empty:
+        return f, None
+    add["line_item"] = item
+    note = f"{other} used where {item} is not reported (equal on {n} overlapping periods)"
+    return pd.concat([f, add], ignore_index=True), note
+
+
 def _fy_start(end: date, fy_end_month: int) -> date:
     """Start of the fiscal year containing `end`."""
     y = end.year if end.month > fy_end_month else end.year - 1
@@ -365,12 +407,20 @@ def build_snapshot(ticker: str, as_of: date | None = None) -> Snapshot:
     # Trailing twelve months for every flow item, ending at the latest reported period end.
     flows = f[f["line_item"].isin(FLOW_ITEMS)]
     fy_month = int(m["fiscal_year_end_month"])
-    for item in sorted(flows["line_item"].unique()):
+    base_flows = flows
+    for item in sorted(base_flows["line_item"].unique()):
+        flows, note = base_flows, None
+        for a, b in EQUIVALENT_FLOWS:
+            if a == item:
+                flows, note = fill_equivalent(base_flows, a, b)
+                break
         ends = sorted(flows[flows["line_item"] == item]["period_end"].unique(), reverse=True)
         for end in ends[:3]:  # latest first; fall back if the latest cannot form a TTM
             res = ttm(flows, item, end, fy_month)
             if res:
                 snap.ttm[item], snap.ttm_method[item] = res
+                if note:
+                    snap.ttm_method[item] += f"; {note}"
                 break
         else:
             if item in ("net_income", "revenue", "total_income"):  # others use year-to-date

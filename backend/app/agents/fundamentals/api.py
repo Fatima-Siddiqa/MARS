@@ -8,7 +8,7 @@ from datetime import date
 
 from fastapi import APIRouter, HTTPException
 
-from app.agents.fundamentals.agent import FundamentalsAgent, run_analysis
+from app.agents.fundamentals.agent import FundamentalsAgent, resolve_ticker, run_analysis
 from app.agents.fundamentals.data.loader import companies
 from app.agents.fundamentals.valuation.calibrate import load_calibration
 from app.agents.fundamentals.valuation.train import REPORT_JSON
@@ -32,7 +32,7 @@ async def run_fundamentals(ticker: str, as_of: date | None = None) -> AgentOutpu
 
 @router.get("/{ticker}/analysis")
 async def full_analysis(ticker: str, as_of: date | None = None) -> dict:
-    t = ticker.upper()
+    t = resolve_ticker(ticker)
     if t not in companies().index:
         raise HTTPException(404, f"{t} has no official PSX fundamentals collected")
     a = await asyncio.to_thread(run_analysis, t, as_of)

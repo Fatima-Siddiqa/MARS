@@ -86,6 +86,17 @@ export default function FundamentalsPanel({ ticker }: { ticker: string }) {
         </div>
         <div className="text-right">
           <span className={`rounded-md border px-3 py-1 text-sm font-extrabold ${CALL_STYLE[a.call]}`}>{a.call}</span>
+          {tr && (
+            <div className="mt-1.5 text-[11px] text-slate-500">
+              {tr.abstained ? (
+                <span className="font-semibold text-amber-700">{tr.raw_call} signal withheld</span>
+              ) : a.call === "HOLD" ? (
+                "price close to fair value"
+              ) : (
+                "signal confirmed by track record"
+              )}
+            </div>
+          )}
           <div className="mt-2 w-40">
             <div className="flex justify-between text-xs">
               <span className="text-slate-500">Confidence</span>

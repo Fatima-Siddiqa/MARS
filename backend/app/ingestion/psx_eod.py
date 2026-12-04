@@ -122,6 +122,38 @@ def _status() -> dict:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
+def _atomic_write(p: Path, text: str) -> None:
+    """Write via a temporary file and swap it in, so an interrupted run never leaves a
+    truncated file (a refresh killed mid-write once emptied PTCL's price history)."""
+    tmp = p.with_name(p.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, p)
+
+
+def _readable(p: Path) -> bool:
+    try:
+        return not pd.read_csv(p, nrows=1).empty
+    except (pd.errors.EmptyDataError, pd.errors.ParserError, UnicodeDecodeError):
+        return False
+
+
+def repair() -> list[str]:
+    """Rebuild any per-symbol file that is empty or unreadable, from the cached daily files."""
+    bad = [f.stem for f in (EOD_DIR / "symbols").glob("*.csv") if not _readable(f)]
+    if not bad:
+        return []
+    days = sorted(EOD_DIR.glob("????-??-??.Z"))
+    frames = [parse_day(d).assign(retrieved_at="cached") for d in days]
+    rows = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=["symbol"])
+    for sym in bad:
+        part = rows[rows["symbol"] == sym].drop_duplicates("date", keep="last").sort_values("date")
+        if part.empty:
+            symbol_path(sym).unlink(missing_ok=True)
+        else:
+            _atomic_write(symbol_path(sym), part.to_csv(index=False))
+    return bad
+
+
 def _write(frames: list[pd.DataFrame]) -> None:
     """Merge newly parsed days into the per-symbol files (one small CSV per symbol)."""
     if not frames:
@@ -133,12 +165,12 @@ def _write(frames: list[pd.DataFrame]) -> None:
         if p.exists():
             rows = pd.concat([pd.read_csv(p, parse_dates=["date"]), rows], ignore_index=True)
         rows = rows.drop_duplicates("date", keep="last").sort_values("date")
-        rows.to_csv(p, index=False)
+        _atomic_write(p, rows.to_csv(index=False))
     last = new["date"].max().date().isoformat()
     st = _status()
     if last > st.get("last_date", ""):
         st["last_date"] = last
-    (EOD_DIR / "status.json").write_text(json.dumps(st), encoding="utf-8")
+    _atomic_write(EOD_DIR / "status.json", json.dumps(st))
 
 
 def refresh(since: date | None = None, until: date | None = None, flush_every: int = 40) -> dict:
@@ -146,6 +178,7 @@ def refresh(since: date | None = None, until: date | None = None, flush_every: i
 
     Without `since`, continues from the last stored day (or DEFAULT_SINCE for an empty store).
     """
+    repaired = repair()
     if since is None:
         last = _status().get("last_date")
         since = date.fromisoformat(last) + timedelta(days=1) if last else DEFAULT_SINCE
@@ -174,6 +207,7 @@ def refresh(since: date | None = None, until: date | None = None, flush_every: i
         "trading_days_added": added,
         "non_trading_days": closed,
         "last_date": _status().get("last_date"),
+        **({"repaired": repaired} if repaired else {}),
     }
 
 

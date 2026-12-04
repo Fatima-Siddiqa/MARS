@@ -34,6 +34,13 @@ from app.schemas.agent_output import AgentName, AgentOutput, AgentStatus, Eviden
 CALLS = {"BUY": Stance.BULLISH, "HOLD": Stance.NEUTRAL, "AVOID": Stance.BEARISH}
 PEER_FACTOR = {"adequate": 1.0, "weak": 0.8, "none": 0.6}
 BASELINE_FIT = 0.3  # confidence factor when only the peer baseline is available
+# Symbols used elsewhere in MARS (frontend list, news, price files) -> official PSX symbol.
+SYMBOL_ALIASES = {"LUCKY": "LUCK", "OGDCL": "OGDC", "SYSTEMS": "SYS", "PTC": "PTCL"}
+
+
+def resolve_ticker(ticker: str) -> str:
+    t = ticker.strip().upper()
+    return SYMBOL_ALIASES.get(t, t)
 
 
 def decide(gap: float | None, threshold: float) -> tuple[str, float]:
@@ -78,7 +85,10 @@ def _track_record(s: Snapshot, val: Valuation, gap: float, threshold: float) -> 
     gaps = calibrated.model_gaps(feats, level, s.market_cap)
     if gaps is None:
         return None
-    t = calibrated.assess(table, math.log1p(gap), calibrated.agree_of(gaps), threshold)
+    t = calibrated.assess(
+        table, math.log1p(gap), calibrated.agree_of(gaps), threshold,
+        calibrated.load_k(), calibrated.load_k_signal(),
+    )
     t["model_gaps"] = {
         calibrated.MODEL_LABELS[m]: round(math.expm1(g), 4) for m, g in gaps.items()
     }
@@ -368,7 +378,7 @@ class FundamentalsAgent(BaseAgent):
             )
 
     async def analyze(self, ticker: str, as_of: date | None = None) -> AgentOutput:
-        ticker = ticker.upper()
+        ticker = resolve_ticker(ticker)
         if ticker not in companies().index:
             return AgentOutput(
                 agent=self.name,

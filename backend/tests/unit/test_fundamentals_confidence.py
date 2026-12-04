@@ -82,3 +82,66 @@ def test_walk_forward_validation_uses_only_earlier_years():
     assert v["rows"] == int((t["obs_year"] > 2024).sum())
     assert 0 <= v["actual_right"] <= 1
     assert math.isfinite(v["brier_p_outperform"])
+
+
+def test_app_symbols_resolve_to_official_psx_symbols():
+    from app.agents.fundamentals.agent import resolve_ticker
+    from app.agents.fundamentals.data.loader import companies
+
+    for app_symbol in ("LUCKY", "OGDCL", "SYSTEMS", "ptc", "HBL"):
+        assert resolve_ticker(app_symbol) in companies().index
+
+
+def test_neighbourhood_size_is_chosen_on_earlier_years_only():
+    t = _table(n=900, edge=0.5)
+    sel = C.choose_k(t, threshold=0.5)
+    assert sel["k"] in C.K_GRID and sel["chosen_by"].startswith("walk-forward")
+    assert all(2 * k <= int((t["obs_year"] == 2024).sum()) for k in sel["brier"])
+    one_year = t[t["obs_year"] == 2024]
+    assert C.choose_k(one_year, threshold=0.5)["k"] == C.K_NEIGHBOURS  # nothing to score yet
+    v = C.validate(t, threshold=0.5)
+    assert v["k_by_test_year"][2025]["hold"] == C.K_NEIGHBOURS  # only 2024 before 2025
+
+
+def _flows(rows):
+    from datetime import date
+
+    return pd.DataFrame(
+        [{"line_item": i, "value": v, "period_start": date.fromisoformat(s),
+          "period_end": date.fromisoformat(e), "published_at": date(2026, 11, 1),
+          "source": "test", "source_ref": f"{i}-{s}"} for i, v, s, e in rows]
+    )
+
+
+def test_missing_revenue_periods_filled_only_when_data_shows_same_amount():
+    from app.agents.fundamentals.data.loader import fill_equivalent
+
+    rows = [("revenue", 30.0, "2026-01-01", "2026-09-30"),
+            ("total_income", 10.0, "2026-01-01", "2026-03-31"),
+            ("total_income", 10.0, "2026-04-01", "2026-06-30"),
+            ("total_income", 10.0, "2026-07-01", "2026-09-30"),
+            ("total_income", 40.0, "2025-01-01", "2025-12-31")]
+    filled, note = fill_equivalent(_flows(rows), "revenue", "total_income")
+    annual = filled[(filled["line_item"] == "revenue") & (filled["value"] == 40.0)]
+    assert len(annual) == 1 and "equal on 1 overlapping" in note
+
+    rows[0] = ("revenue", 45.0, "2026-01-01", "2026-09-30")  # different amounts: keep apart
+    same, note = fill_equivalent(_flows(rows), "revenue", "total_income")
+    assert note is None and (same["line_item"] == "revenue").sum() == 1
+
+
+def test_signal_neighbourhood_judges_tail_signals_on_their_own_cases():
+    # Edge only in the far tail: gap < -0.8 underperforms, elsewhere pure noise.
+    rng = np.random.default_rng(3)
+    gap = rng.uniform(-1, 1, 900)
+    excess = np.where(gap < -0.8, -0.15, 0.0) + rng.normal(0, 0.2, 900)
+    t = pd.DataFrame({"obs_year": 2024 + (np.arange(900) % 3), "gap_log": gap,
+                      "agree": True, "excess": excess})
+    wide = C.assess(t, gap_log=-0.9, agree=True, threshold=0.5, k=600)
+    narrow = C.assess(t, gap_log=-0.9, agree=True, threshold=0.5, k=600, k_signal=60)
+    assert wide["abstained"] and not narrow["abstained"] and narrow["call"] == "AVOID"
+    assert narrow["n"] == 60 and narrow["signal_rate"] == narrow["confidence"]
+    hold = C.assess(t, gap_log=0.0, agree=True, threshold=0.5, k=600, k_signal=60)
+    assert hold["n"] == 600 and hold["signal_rate"] is None  # HOLD uses the HOLD neighbourhood
+    sel = C.choose_k_signal(t, threshold=0.5, k=180)
+    assert sel["k"] in C.K_SIGNAL_GRID

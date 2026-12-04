@@ -1,135 +1,209 @@
 # Agent 5: Sector & Fundamental Comparison
 
-## As built (November 2026)
+## As built (December 2026)
 
-The agent turns a PSX ticker into a **BUY / HOLD / AVOID** call with a confidence score, a model
-fair value per share, financial ratios compared with PSX sector peers, and a cited source for every
-figure. All data is **official PSX data**; no LLM and no third-party data are used. It is decision
-support only. The original design specification is kept unchanged at the end of this document.
+The agent turns a PSX ticker into a **BUY / HOLD / AVOID** call with a confidence, a model fair
+value per share with a range, financial ratios compared with PSX sector peers, and a cited
+official source for every figure. Data is **official PSX data only**; no LLM and no third-party
+data are used. Deterministic Python. Decision support only. The original design specification
+is kept unchanged at the end of this document.
 
-### Pipeline
+### 1. Pipeline
 
 ```
 official PSX data -> point-in-time snapshot -> ratios -> PSX sector peers
-                  -> valuation model (trained on all PSX companies) -> calibrated call -> AgentOutput
+   -> valuation model (trained on all PSX companies) -> valuation gap -> BUY/HOLD/AVOID
+   -> calibrated confidence (track record + model agreement + abstention) -> AgentOutput
 ```
 
 | Step | Code (`backend/app/agents/fundamentals/`) | What it does |
 |---|---|---|
-| Data | `data/psx_official.py`, `data/auto_extract.py`, `data/validate_official.py` | PSX company pages, filing PDFs and dates; automatic reading of new filings; checks. Details: `docs/fundamentals_data.md` |
-| Prices | `app/ingestion/psx_eod.py` | PSX daily market summaries, one file per listed company |
-| Snapshot | `data/loader.py` | Only facts published by the valuation date; filed report beats company page; PKR millions; trailing twelve months |
-| Ratios | `features.py` | Bank and non-bank ratio sets; each ratio has its formula and sources, or a reason when missing |
-| Peers | `peers.py` | Same PSX sector code + company type, priced on the date (all of PSX, ~445 companies) |
-| Model | `valuation/` | Training set, walk-forward training, calibration, prediction with SHAP |
-| Agent / API | `agent.py`, `api.py` | Call, confidence, evidence; `/agents/fundamentals/{ticker}`, `/{ticker}/analysis`, `/model` |
-| Refresh | `pipeline.py`, `backend/scripts/refresh_fundamentals.cmd` | Daily automatic refresh |
+| Data | `data/psx_official.py`, `data/auto_extract.py`, `data/validate_official.py` | PSX company pages, filing PDFs and their dates; automatic reading of new filings; arithmetic checks. Details: `docs/fundamentals_data.md` |
+| Prices | `app/ingestion/psx_eod.py` | Official PSX daily market summaries (unadjusted closes) |
+| Snapshot | `data/loader.py` | What was public on the valuation date (section 2) |
+| Ratios | `features.py` | Bank and non-bank ratio sets, each with formula and sources or a reason when missing |
+| Peers | `peers.py` | Same PSX sector code and company type, priced on the date (all of PSX, ~460 companies) |
+| Model | `valuation/dataset.py`, `train.py`, `predict.py` | Training set, walk-forward training, prediction with range and SHAP |
+| Call | `valuation/calibrate.py`, `agent.py` | Gap -> BUY/HOLD/AVOID; threshold calibrated on later returns |
+| Confidence | `valuation/confidence.py` | Measured track record, model agreement, abstention (section 6) |
+| Agent / API | `agent.py`, `api.py` | `AgentOutput`; `/agents/fundamentals/{ticker}`, `/{ticker}/analysis`, `/model` |
+| Refresh | `pipeline.py`, `backend/scripts/refresh_fundamentals.cmd` | Daily automatic refresh at 19:00 (section 8) |
 
-### The trained model
+The app's symbols LUCKY, OGDCL, SYSTEMS and PTC are mapped to the official PSX symbols LUCK,
+OGDC, SYS and PTCL (`agent.resolve_ticker`).
 
-- **Training data:** 1,426 company-years from 401 PSX companies (fiscal years 2022-2026), built
-  only from the PSX company pages (annual revenue / total income, profit after tax, EPS) and PSX
-  daily prices. One sample per company per published fiscal year, observed on the first trading day
-  after PSX published the figures.
-- **Target:** log(market cap) minus the market's median log P/E on that day
-  (`valuation/market_level.py`). The model therefore learns how a company's fundamentals translate
-  into value *relative to the market's typical multiple*, so the PSX re-rating of 2024-2026 (median
-  P/E 5.9 in mid-2023, 11.3 in mid-2025) does not appear as a year bias.
-- **Features:** revenue and profit levels, losses, net margin, revenue and profit growth, bank flag,
-  PSX sector. No price-based feature, so the model cannot copy the answer.
-- **Candidates:** sector median P/E baseline (no fitting), Ridge regression, gradient-boosted trees.
-- **Evaluation:** walk-forward by year (each test year is predicted by a model trained only on
-  earlier years). The simplest candidate within 5% of the best test error is chosen, and a fitted
+### 2. Data and point-in-time rules
+
+- **Sources:** PSX company pages (annual and quarterly income lines, EPS, listed shares, filing
+  dates) for all listed companies; balance sheets and year-to-date income keyed from the filed
+  PDF reports for the 14 reference companies; official PSX daily closes.
+- **Point in time:** only facts with `published_at` on or before the valuation date exist;
+  restatements are new versions and never leak backwards; a filed report beats the company page
+  for the same fact.
+- **Units:** all money in PKR millions (original units kept). Trailing twelve months (TTM) from
+  discrete quarters or year-to-date + last annual - prior year-to-date.
+- **Missing is not zero:** anything that cannot be computed is `None` with a reason, shown as
+  "n/a" in the app.
+- **Same amount, different names:** PSX pages report "total income" where filings report
+  "revenue". The loader checks the data: if both agree (within 1%) on every period where both
+  exist, periods missing for one are taken from the other, and the TTM method says so; if they
+  ever differ, they stay separate. (ENGROH, listed 2025: its PSX quarters for 2026 sum exactly to
+  the filed nine-month revenue, so its FY2025 total income completes the TTM.)
+- **Stale data:** a price older than 7 days is not used (the call then falls back to HOLD with a
+  warning); a balance sheet older than 200 days is flagged.
+- **Validation:** `validate_official` checks assets = liabilities + equity, equity = its
+  components, share capital vs PSX share count, year-to-date profit = sum of PSX quarters, and
+  that dates are consistent. Values that fail go to a review queue instead of being used.
+
+### 3. Ratios and peers
+
+Common (all companies): P/E (TTM), P/B, earnings yield, ROE, ROA, liabilities / assets,
+earnings growth. Banks add: advances / deposits, investments / deposits, equity / assets,
+cost / income, net interest income / assets, markup growth. Non-banks add: P/S, net margin,
+debt / equity, net debt / equity, cash / assets, revenue growth. (13 ratios each.)
+
+Peers are all PSX companies with the same PSX sector code and company type (bank / non-bank),
+with a price on the valuation date, excluding the company itself. Each ratio is shown against
+the peer median; fewer than 3 peers is reported as a weak peer group.
+
+### 4. Valuation model
+
+- **Training data:** one sample per PSX company per published fiscal year (fiscal years
+  2022-2026; 1,422 company-years from 399 companies at the 3 Dec 2026 retrain), observed on the first trading
+  day after PSX published the figures.
+- **Target:** log(market cap) minus the market's median log P/E on that day. The model learns
+  value *relative to the market's typical multiple*, so the PSX re-rating of 2024-2026 (median
+  P/E 5.9 in mid-2023, 11.3 in mid-2025) is not learned as a year effect.
+- **Features:** revenue and profit levels, loss flag, net margin, revenue and profit growth, bank
+  flag, PSX sector. No price-based feature, so the model cannot copy the answer.
+- **Candidates:** sector median P/E baseline (no fitting), Ridge regression, gradient-boosted
+  trees (scikit-learn HistGradientBoosting).
+- **Evaluation:** walk-forward by year: each test year is predicted by a model trained only on
+  earlier years. The simplest candidate within 5% of the best test error is chosen, and a fitted
   model must also beat the baseline.
 
 | candidate | test company-years | MAE (log) | median abs. error | R² |
 |---|---|---|---|---|
-| sector P/E baseline | 1,133 | 0.934 | 81% | 0.53 |
-| Ridge | 1,133 | 0.665 | 69% | 0.81 |
-| **gradient-boosted trees (chosen)** | 1,133 | **0.590** | **60%** | **0.85** |
+| sector P/E baseline | 1,131 | 0.934 | 81% | 0.53 |
+| Ridge | 1,131 | 0.665 | 69% | 0.81 |
+| **gradient-boosted trees (chosen)** | 1,131 | **0.588** | **61%** | **0.85** |
 
-The trees beat the baseline in all three test years (2024, 2025, 2026). Explanations use SHAP
-(effect of each input versus a typical PSX company). The 80% range shown with each fair value comes
-from the model's real test errors and is wide (roughly 0.4x to 2.6x the point estimate): the model
-gets the cross-section right but single-company valuations remain uncertain.
+Fair value per share = exp(prediction + market level) / shares. The 80% range comes from the
+model's own test errors. Explanations use SHAP (effect of each input against a typical PSX
+company). If no model value can be formed, a transparent peer baseline (peer median P/E, or
+P/B for banks and loss-makers, times the company's own figure) is used and labelled as such.
 
-### BUY / HOLD / AVOID
+### 5. BUY / HOLD / AVOID
 
-`gap = model fair value / price - 1`. With threshold `T`:
-**BUY** if gap ≥ T, **AVOID** if gap ≤ 1/(1+T) - 1 (same distance in log terms), otherwise **HOLD**.
+`gap = fair value / price - 1`. With threshold T: **BUY** if gap ≥ T, **AVOID** if
+gap ≤ 1/(1+T) - 1 (the same distance in log terms), otherwise **HOLD**.
+`score = log(1+gap) / (2·log(1+T))`, clipped to [-1, 1], and 0 when a signal is withheld.
 
-`T` is calibrated (`valuation/calibrate.py`) on the out-of-sample predictions: for 850 test
-company-years, the return over the next 126 trading days (about six months) minus the median return
-of all listed PSX companies over the same days.
+T is calibrated (`valuation/calibrate.py`) on 845 out-of-sample company-years: the stock's
+return over the next 126 trading days (about six months) minus the median return of all listed
+PSX companies over the same days.
 
 | valuation-gap tercile | n | mean 6-month excess return | hit rate |
 |---|---|---|---|
-| low gap (expensive) | 284 | -2.5% | 44% |
-| middle | 283 | +0.7% | 43% |
-| high gap (cheap) | 283 | +6.3% | 52% |
+| low gap (expensive) | 282 | -2.2% | 44% |
+| middle | 281 | +0.4% | 43% |
+| high gap (cheap) | 282 | +6.3% | 51% |
 
-Rank correlation between the gap and later excess return: **+0.11 (p = 0.001)**. The threshold with
-the widest BUY-AVOID spread is **T = 50%** (BUY +6.7%, AVOID -2.9%, spread +9.6% over six months).
-Limitations: PSX closes are not dividend-adjusted; windows with a one-day fall over 40% (probable
-bonus issue or split) are excluded; 50% is the top of the tested threshold grid.
+Rank correlation (Spearman IC) between gap and later excess return: **+0.10 (p = 0.004)**.
+Chosen **T = 50%** (the widest BUY-AVOID spread of the tested thresholds).
 
-### Confidence
+### 6. Confidence: calibrated track record with abstention
 
-`confidence = ratio coverage × model fit × evidence × peer strength × margin`, capped at 0.95:
+Full method and validation: `docs/fundamentals_confidence.md`. In short:
 
-- ratio coverage: share of the company's ratios that could be computed;
-- model fit: exp(-test MAE) of the chosen model (0.3 when only the peer baseline is available);
-- evidence: 1.0 if the calibration found a significant link to later returns, otherwise 0.5;
-- peer strength: 1.0 (3 or more peers), 0.8 (1-2), 0.6 (none);
-- margin: BUY/AVOID 0.5 at the threshold rising to 1.0 at twice the threshold; HOLD 1.0 at a zero
-  gap falling to 0.5 at the threshold.
+1. **Track record.** For a live call, take the *k* out-of-sample company-years with the same
+   model-agreement status and the closest valuation gap. The neighbourhood sizes are chosen
+   from the data by walk-forward Brier score at every rebuild, separately for the HOLD record
+   (180 on 3 Dec 2026) and for BUY / AVOID signals (90), because the directional evidence sits
+   in the tails and wide neighbourhoods blur it. Confidence = the share of them where
+   the stated call was right over the next six months, with a 95% Wilson interval.
+   BUY is right if the excess return > 0, AVOID if < 0, HOLD if |excess| < 18.4% (the median, so
+   chance = 50%).
+2. **Model agreement (valuation uncertainty).** The sector P/E baseline, Ridge and the trees
+   each value the company. If they disagree on whether the price is above or below fair value,
+   the valuation is uncertain. Out of sample, the gap predicts returns when the models agree
+   (IC +0.18, n = 458) and not when they disagree (IC -0.02, n = 387).
+3. **Abstention.** BUY / AVOID is issued only if the models agree and the one-sided 95% lower
+   bound of the track record is above the chance rate. Otherwise the call is HOLD, and the
+   withheld signal and the reason are shown ("Why this confidence" box in the app).
+4. **Validation (walk-forward, 2025-2026, 483 calls):** stated 52.6% vs actually right 59.8%
+   (cautious, not overstated); issued AVOID 65% right (chance 56%); issued BUY 47% right
+   (chance 44%); withheld signals would have been right 50%, so abstaining lost nothing.
+   Across the whole PSX universe on 3 Dec 2026: 14 BUY, 9 AVOID (stocks 82-91% above fair
+   value), the rest HOLD.
 
-### Output
+Why all calls are currently HOLD: nine companies are priced close to fair value; five (HUBC, UBL,
+MEBL, MCB, ENGROH) have AVOID signals whose track record (53-54% right) is not clearly above
+chance (54%). Every quantity in this decision except the 95% risk tolerance is re-estimated
+from the data daily, so BUY / AVOID calls appear on their own when the evidence supports them.
+The app shows the reason under the call ("price close to fair value" / "AVOID signal
+withheld").
 
-The shared `AgentOutput`: `stance` bullish / neutral / bearish = BUY / HOLD / AVOID, `score` in
-[-1, 1], `confidence`, summary, key findings (ratios vs peer medians, top model drivers), risks,
-evidence (price, equity, trailing profit, model, peers, each with its PSX source), and `metrics`
-(`call`, `gap`, valuation with range and SHAP, ratios, peers, calibration, data dates). The shared
-contract is unchanged: the call is in `metrics["call"]`.
+The confidence is therefore a measured frequency ("x of n similar past cases were right"), not
+a hand-made score.
 
-### Running it
+| Element | Peer-reviewed backing |
+|---|---|
+| Valuation uncertainty as disagreement between alternative intrinsic-value estimates | Golubov & Konstantinidi (2026), *The Accounting Review* 101(4) |
+| Checking confidence for calibration, including conditionally | Allen, Burnello & Ziegel (2026), *International Journal of Forecasting* |
+| Acting on the distribution of outcomes rather than a point forecast | Baruník, Hronec & Tobek (2026), *International Journal of Forecasting* 42(4) |
+| Reject option (abstain when evidence is weak) | Chow (1970), *IEEE Transactions on Information Theory* 16(1) |
+
+### 7. Output
+
+The shared `AgentOutput` (contract unchanged): `stance` bullish / neutral / bearish = BUY /
+HOLD / AVOID, `score`, `confidence`, summary (ends with the track-record sentence), key
+findings, risks (including a withheld signal), evidence with PSX sources, and `metrics`
+(`call`, `gap`, `valuation`, ratios, peers, calibration, `confidence_method`, `track_record`,
+data dates).
+
+### 8. Running and automation
 
 ```bash
 cd backend
-python -m app.agents.fundamentals.pipeline              # daily refresh (prices, filings, checks, model)
-python -m app.agents.fundamentals.valuation.train       # retrain + write the test report
-python -m app.agents.fundamentals.valuation.calibrate   # recalibrate BUY / HOLD / AVOID
-uvicorn app.main:app --reload                           # GET /agents/fundamentals/HBL
+python -m app.agents.fundamentals.pipeline               # daily refresh (add --full for whole market)
+python -m app.agents.fundamentals.valuation.train        # retrain + test report
+python -m app.agents.fundamentals.valuation.calibrate    # recalibrate the threshold
+python -m app.agents.fundamentals.valuation.confidence   # rebuild track record + validation
+uvicorn app.main:app --reload                            # GET /agents/fundamentals/HBL
 ```
 
-Reports: `data/processed/fundamentals/models/valuation_report.md` and `call_calibration.md`.
-Frontend: the Specialist Agents card shows the call; the Company page has the full fundamentals
-panel.
+The pipeline runs daily at 19:00 (Windows Task Scheduler task "MARS fundamentals refresh"):
+prices, company pages of the reference companies, the whole market weekly, automatic reading of
+new filings (text PDFs directly, scanned PDFs with Tesseract OCR; only values that pass the
+arithmetic checks are used, the rest go to `review_queue.csv`), validation, retraining and
+recalibration when new annual figures arrive or the model is older than 30 days, and the
+confidence track record. A failing step does not stop the others. Log:
+`data/processed/fundamentals/refresh_log.jsonl`. Task settings (set 3 Dec 2026 after runs were being
+skipped): a missed 19:00 run starts as soon as the computer is available, runs on battery,
+waits for a network connection, retries up to 3 times every 30 minutes, and stops after 3 hours.
+It runs while the user is logged in (running logged-off needs the Windows password stored in the
+task: Task Scheduler > Properties > "Run whether user is logged on or not"). The task runs the script through
+`conhost.exe --headless`, so no console window appears (closing that window used to kill the
+refresh). Price files are written atomically (temporary file, then swap), and each refresh first
+rebuilds any empty or unreadable price file from the cached PSX daily downloads
+(`psx_eod.repair`). The API server caches prices and models, so
+restart it after a refresh.
 
-### Automation
+### 9. Limitations
 
-- Windows Task Scheduler task **"MARS fundamentals refresh"** runs
-  `backend/scripts/refresh_fundamentals.cmd` daily at 19:00 (after PSX publishes the day's file):
-  prices, company pages, the whole market weekly, automatic reading of new filings, validation, and
-  retraining + recalibration when new annual figures arrive or the model is older than 30 days.
-  Log: `data/processed/fundamentals/refresh_log.jsonl`. Remove with
-  `schtasks /Delete /TN "MARS fundamentals refresh" /F`.
-- New filings are read automatically (text PDFs directly, scanned PDFs with Tesseract OCR, installed
-  at `C:\Program Files\Tesseract-OCR`). A value is used only if it passes arithmetic checks
-  (assets = liabilities + equity on independently read totals, equity = its components, share
-  capital vs PSX share count, year-to-date profit = PSX quarters). Everything else goes to
-  `data/raw/fundamentals/official/review_queue.csv` for a person to key. Tested on the 14
-  September 2026 filings: 75 of 140 values extracted automatically with 0 errors; the other 65 went
-  to review.
-
-### Limitations
-
-- The model uses page-level fundamentals (no balance sheet) because PSX pages publish only income
-  lines for all companies; balance sheets are keyed only for the 14 reference companies.
-- Single-company fair values are uncertain (median error 60%); the call should be read with its
-  confidence and range.
-- Historical share counts are profit / reported EPS (PSX shows only today's count).
+- Model features are income-statement lines only (PSX pages publish no balance sheets for all
+  companies); balance sheets are keyed only for the 14 reference companies.
+- Single-company fair values are uncertain (median error 61%); read the call with its range and
+  confidence.
+- Short return history (2024-2026); confidence intervals are wide and calibration by bin is noisy.
+- BUY calls showed no reliable edge in 2025-26; AVOID calls did.
+- PSX closes are not dividend-adjusted; windows with a one-day fall over 40% are excluded.
+- Historical share counts are profit / reported EPS.
+- ENGROH's growth ratios compare FY2025 with FY2024 as published on PSX (about -96% / -97%),
+  which reflects its 2025 restructuring rather than an operating decline.
 - No portfolio backtest with transaction costs or survivorship controls.
+
 
 ---
 
