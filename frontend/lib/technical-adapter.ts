@@ -100,6 +100,14 @@ export function adaptTechnical(b: BackendTechnical): AgentOutput {
     families: b.metrics?.families,
     risks: b.risks,
     warnings: b.warnings,
+    range90: m?.range_90
+      ? {
+          label: `${Math.round(m.range_90.coverage_target * 100)}% range, next 20 days vs KSE-100`,
+          low_pct: m.range_90.low_pct,
+          high_pct: m.range_90.high_pct,
+          coverage_measured: m.range_90.coverage_measured,
+        }
+      : undefined,
     technical:
       m && b.metrics?.report
         ? {

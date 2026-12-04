@@ -165,6 +165,8 @@ export type AgentOutput = {
   warnings?: string[];
   /** Technical agent: trained-model estimate, reliability evidence and the written report. */
   technical?: TechnicalDetail;
+  /** 90% conformal range shown under the confidence bar (technical and FX agents). */
+  range90?: { label: string; low_pct: number; high_pct: number; coverage_measured?: number | null };
 };
 
 export type AgentState =

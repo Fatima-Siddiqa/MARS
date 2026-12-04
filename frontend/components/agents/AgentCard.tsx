@@ -130,12 +130,20 @@ export default function AgentCard({ agent, state, onRetry, onOpen }: Props) {
               />
             )}
           </div>
-          {data?.technical?.model.range_90 && (
-            <p className="mt-2 text-[11px] text-slate-500">
-              {Math.round(data.technical.model.range_90.coverage_target * 100)}% range, next 20 days vs KSE-100:{" "}
+          {data?.range90 && (
+            <p
+              className="mt-2 text-[11px] text-slate-500"
+              title={
+                data.range90.coverage_measured != null
+                  ? `In back-tests the real result fell inside ranges built this way ${(data.range90.coverage_measured * 100).toFixed(1)}% of the time.`
+                  : undefined
+              }
+            >
+              {data.range90.label}:{" "}
               <span className="font-semibold text-slate-700">
-                {data.technical.model.range_90.low_pct.toFixed(1)}% to {data.technical.model.range_90.high_pct > 0 ? "+" : ""}
-                {data.technical.model.range_90.high_pct.toFixed(1)}%
+                {data.range90.low_pct > 0 ? "+" : ""}
+                {data.range90.low_pct.toFixed(1)}% to {data.range90.high_pct > 0 ? "+" : ""}
+                {data.range90.high_pct.toFixed(1)}%
               </span>
             </p>
           )}
