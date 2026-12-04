@@ -34,7 +34,7 @@ SBP daily FX + PSX prices + KSE-100 + company profile (data/fx_exposure_profiles
  -> impact (%) = blended exposure x 3-month basket move;  score = tanh(impact / 3%)
  -> stance: bullish/bearish only if |score| >= 0.20 AND exposure certainty >= 0.30, else neutral
  -> scenarios (rupee -5%, +5%, +10%) with 95% ranges; rupee-driven volatility
- -> confidence = reliability(current FX regime) x exposure certainty x data quality
+ -> confidence = overall walk-forward reliability (regime-neutral) x exposure certainty x data quality
  -> fact sheet -> local LLM report (Ollama), verified against the facts -> AgentOutput
 ```
 
@@ -67,11 +67,14 @@ walk-forward protocol.
 ### Confidence
 
 ```
-confidence       = reliability(FX regime) x exposure certainty x data quality
-reliability      = walk-forward skill index of the FX stance, (bal_acc - 1/3) / (2/3), on the SAME target
-                   as the technical agent (20-trading-day excess return vs KSE-100 / trailing vol,
-                   AVOID < -0.5 < HOLD < +0.5 < BUY), per FX regime, shrunk towards the overall value
-                   by n / (n + 200 stock-weeks), floored at 0. No evaluation file -> 0 (status DEGRADED).
+confidence       = reliability x exposure certainty x data quality          (regime-neutral)
+reliability      = OVERALL walk-forward skill index of the FX stance, (bal_acc - 1/3) / (2/3), on the
+                   SAME target as the technical agent (20-trading-day excess return vs KSE-100 /
+                   trailing vol, AVOID < -0.5 < HOLD < +0.5 < BUY), all FX regimes pooled, floored
+                   at 0. No evaluation file -> 0 (status DEGRADED).
+regime skill     = the same skill per FX regime, shrunk towards the overall value by
+                   n / (n + 200 stock-weeks). Reported in confidence_parts.regime_skill for context
+                   (used_in_confidence = false); NOT used in the number.
 exposure certainty = precision x sign agreement x sign stability
                    precision = t^2 / (t^2 + 4) of the blended exposure (0.5 at |t| = 2)
                    sign agreement = 1 if the market estimate has the profile's sign, 0.5 if not
@@ -82,29 +85,37 @@ data quality     = FX freshness x stock freshness x history (weeks / 156, max 1)
 
 The LLM never sets or changes the confidence.
 
+**Why regime-neutral (changed Dec 2026).** MARS weights agents by market regime in the synthesis
+agent. If this agent also scaled its confidence by its skill in the current FX regime, the regime
+would count twice. So the confidence answers only "how reliable is this agent overall, how sure is
+the exposure estimate, and how good is the data?"; the per-regime skill is evidence the synthesis
+agent may use when it sets its own regime weights. The technical agent follows the same rule.
+
 ## Evidence (walk-forward, `python -m scripts.fx_walkforward`)
 
-2017-12-13 to 2026-06-10, 4,370 stock-weeks, 10 PSX stocks, 95% moving-block bootstrap intervals:
+2017-12-13 to 2026-10-28, 6,879 stock-weeks, 23 PSX stocks (13 of them with ~5 years of prices),
+95% moving-block bootstrap intervals. Previous run (10 stocks, 4,370 stock-weeks) in brackets:
 
 | Measure | Value | 95% interval | Established? |
 |---|---|---|---|
-| Balanced accuracy of the FX stance (chance 0.333) | 0.337 | 0.324 - 0.352 | no |
-| Skill index | 0.006 | | |
-| Rank IC, score vs 20-day relative return | +0.036 | -0.020 - +0.088 | no |
-| Exposure direction, next week, rupee move > 0.5% | 51.7% | 49.0% - 54.2% | no |
-| Non-neutral stances | 17.5% of stock-weeks | | |
+| Balanced accuracy of the FX stance (chance 0.333) | 0.333 (0.337) | 0.322 - 0.343 | no |
+| Skill index (= the reliability the confidence uses) | **0.000** (0.006) | | |
+| Rank IC, score vs 20-day relative return | +0.012 (+0.036) | -0.026 - +0.058 | no |
+| Exposure direction, next week, rupee move > 0.5% | 51.7% (51.7%) | 49.0% - 53.9% | no |
+| Non-neutral stances | 11.5% of stock-weeks (17.5%) | | |
 
-| FX regime | n | Balanced acc. | Reliability used (shrunk) |
+| FX regime | n | Balanced acc. | Regime skill (shrunk, context only) |
 |---|---|---|---|
-| PKR stress | 1,572 | 0.348 | 0.021 |
-| PKR calm | 2,438 | 0.331 | 0.000 |
-| PKR appreciation | 360 | 0.322 | 0.000 |
+| PKR stress | 1,689 | 0.345 | 0.016 |
+| PKR calm | 4,702 | 0.331 | 0.000 |
+| PKR appreciation | 488 | 0.311 | 0.000 |
 
-**Reading:** the FX agent is a *risk-context* agent, not a return signal. Its confidence is ~0 in
-calm and appreciation regimes and small in rupee-stress regimes. That is the right input for the
-regime-aware synthesis: give the FX agent weight only when the rupee is under stress. Its most
-useful outputs for users are the exposure estimate, the scenarios (e.g. "if the rupee weakens 10%")
-and the rupee-driven volatility. Legitimate ways to raise reliability: fill the annual-report
+**Reading:** the FX agent is a *risk-context* agent, not a return signal. Its stance has no
+measurable skill at predicting the next month's relative return (balanced accuracy at chance), so
+its regime-neutral confidence is **0** and the synthesis agent should give its stance no weight.
+The only regime with a hint of skill is rupee stress (0.016), which is evidence the synthesis agent
+can weigh when it sets regime weights. The agent's useful outputs for users are the exposure
+estimate, the scenarios (e.g. "if the rupee weakens 10%") and the rupee-driven volatility. Legitimate ways to raise reliability: fill the annual-report
 profiles, add more stocks, test longer horizons. Validate each with this same script.
 
 ## Running
@@ -128,7 +139,12 @@ uvicorn app.main:app --reload
 ## Known limitations / to do
 
 * Profiles are hypotheses until the annual-report block is filled (most important next step).
-* Stock files end 2026-07-14/15 (LUCK, SYS 2026-05-29) while FX runs to 2026-10-30: refresh prices.
+* SBP data is published monthly. As of Dec 2026 the archive workbook (`BFER_Daily_Arch.xlsx`, from
+  sbp.org.pk/economic-data, all 23 currencies) runs to 2026-11-30 and the EasyData CSV to 2026-10-30;
+  the loader merges them (CSV wins where both have a value). Refresh the workbook each month, or
+  re-export the EasyData CSV (Datasets > Bank Floating Daily Average Exchange Rates (PKR per National
+  Currency) > Download Available Dataset > no series selected > Download Long Format). Stale FX data
+  lowers data quality on recent dates.
 * Weekly SBP *interbank* averages; the open-market rate (and its gap to interbank, a stress signal)
   is not included.
 * The FX regime is this agent's own definition (`app/agents/fx/state.py`). When the team's regime
