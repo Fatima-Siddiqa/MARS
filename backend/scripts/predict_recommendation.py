@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """Train + calibrate a model, then produce BUY / HOLD / AVOID for a ticker.
 
 Save as backend/scripts/predict_recommendation.py and run from backend/:

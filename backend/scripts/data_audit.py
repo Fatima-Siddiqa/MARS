@@ -13,7 +13,6 @@ Also prints feature pairs with |correlation| > 0.7 on the pooled panel.
 """
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 
 from app.ingestion.prices import UNIVERSE, load_benchmark, price_path

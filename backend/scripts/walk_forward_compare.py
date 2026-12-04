@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """Walk-forward comparison of ML / DL models with multiple seeds and bootstrap confidence intervals.
 
 Save as backend/scripts/walk_forward_compare.py (next to train_compare_models.py) and run from backend/:
@@ -61,8 +62,6 @@ from sklearn.utils.class_weight import compute_class_weight
 
 from app.ingestion.prices import load_benchmark
 from scripts.train_compare_models import (
-    CLASSES,
-    FEATURE_COLS,
     OUT_DIR,
     build_panel,
     log,
@@ -140,7 +139,7 @@ def regime_labels(dates: pd.Series, regimes_csv: str | None) -> pd.Series:
 # --------------------------------------------------------------------------- deep models
 if HAVE_TORCH:
 
-    def make_net(kind: str, n_feat: int) -> "nn.Module":
+    def make_net(kind: str, n_feat: int) -> nn.Module:
         if kind == "ANN":
             return nn.Sequential(nn.Linear(n_feat, 32), nn.ReLU(), nn.Dropout(0.3), nn.Linear(32, 3))
         if kind == "MLP":

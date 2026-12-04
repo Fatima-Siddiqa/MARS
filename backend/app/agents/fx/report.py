@@ -254,7 +254,7 @@ def facts_hash(facts: list[dict], model_name: str) -> str:
 
 # --------------------------------------------------------------------------- template
 def template_report(c: FactContext, facts: list[dict]) -> ReportDraft:
-    r, st, e, p = c.reading, c.reading.state, c.reading.exposure, c.profile
+    r, st, e = c.reading, c.reading.state, c.reading.exposure
     ids = {f["id"] for f in facts}
     regime_txt = {STRESS: "The rupee is under stress", APPRECIATION: "The rupee is appreciating",
                   CALM: "The rupee is calm"}.get(st.regime, "The rupee regime is unknown")
