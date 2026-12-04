@@ -97,20 +97,33 @@ def scenarios(exp: Exposure) -> list[dict]:
 RANGE_MOVES = (0.0, -5.0, 5.0, 10.0)  # % rupee moves over the next 20 trading days
 
 
-def scenario_ranges(exp: Exposure, card: dict | None, vol_20d: float | None) -> dict | None:
+def scenario_ranges(exp: Exposure, card: dict | None, vol_20d: float | None,
+                    ticker: str | None = None) -> dict | None:
     """90% conformal ranges for the stock's 20-trading-day return vs KSE-100 IF the rupee moves s%
     over the same 20 days: exposure x s +- q x today's 20-day volatility. q comes from the walk-forward
-    card (rolling 2-year calibration, coverage checked out of sample in scripts/fx_walkforward.py)."""
+    card (rolling 2-year calibration, one width per volatility group); the coverage shown is THIS
+    stock's own back-tested coverage when available (scripts/fx_walkforward.py, part 3)."""
+    from app.agents.technical.conformal import group_of
+
     cf = (card or {}).get("conformal") or {}
-    q = cf.get("q_latest")
-    if q is None or vol_20d is None:
+    if cf.get("q_latest") is None or vol_20d is None:
         return None
+    group = None
+    if cf.get("q_latest_by_group") and cf.get("vol_edges_latest"):
+        group = int(group_of(vol_20d, cf["vol_edges_latest"])[0])
+        q = float(cf["q_latest_by_group"][group])
+    else:
+        q = float(cf["q_latest"])
+    own = (cf.get("by_ticker") or {}).get(ticker or "")
     half = q * vol_20d * 100
     return {
         "coverage_target": cf.get("target_coverage", 0.9),
-        "coverage_measured": cf.get("coverage"),
+        "coverage_measured": own["coverage"] if own else cf.get("coverage"),
+        "coverage_n": own["n"] if own else cf.get("n"),
+        "coverage_scope": "this stock" if own else "all stocks",
         "horizon_days": cf.get("horizon_days", 20),
         "vol_20d_pct": round(vol_20d * 100, 1),
+        "vol_group": None if group is None else group + 1,
         "scenarios": [
             {"pkr_move_pct": m, "centre_pct": round(exp.gamma * m, 1),
              "low_pct": round(exp.gamma * m - half, 1), "high_pct": round(exp.gamma * m + half, 1)}

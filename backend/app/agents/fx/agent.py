@@ -128,7 +128,7 @@ class FxAgent(BaseAgent):
 
         risk_pct = scoring.fx_risk_pct(e, st)
         scen = scoring.scenarios(e)
-        range90 = scoring.scenario_ranges(e, card, vol_20d(df["Close"]))
+        range90 = scoring.scenario_ranges(e, card, vol_20d(df["Close"]), ticker)
         risks = build_risks(rd, risk_pct, profile, q)
         ctx = report.FactContext(ticker, profile, rd, df.index[-1], q, rel, card, risks, warnings, risk_pct, scen, range90)
         facts = report.build_facts(ctx)

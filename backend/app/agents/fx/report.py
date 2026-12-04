@@ -204,7 +204,8 @@ def build_facts(c: FactContext) -> list[dict]:
             "G1", "scenario",
             f"{g['coverage_target']:.0%} ranges for the stock's return relative to the KSE-100 over the next "
             f"{g['horizon_days']} trading days: " + "; ".join(parts) + ". "
-            + (f"In out-of-sample testing, ranges built this way contained the outcome {cov:.1%} of the time."
+            + (f"In out-of-sample testing, ranges built this way contained the outcome {cov:.1%} of the time"
+               f" ({g.get('coverage_scope', 'all stocks')}, {g.get('coverage_n')} stock-weeks)."
                if cov is not None else "")
             + " The ranges are wide because most of a stock's move is not caused by the rupee.",
         )

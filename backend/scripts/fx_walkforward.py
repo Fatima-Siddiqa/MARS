@@ -41,6 +41,7 @@ from app.agents.fx import core, scoring
 from app.agents.fx.exposure import MIN_WEEKS, WINDOW_WEEKS
 from app.agents.fx.profiles import get_profile
 from app.agents.fx.state import basket_log_level, fx_state
+from app.agents.technical import conformal as cfm
 from app.agents.technical.conformal import ALPHA
 from app.ingestion.fx import load_fx
 from app.ingestion.prices import UNIVERSE, load_benchmark, load_stock
@@ -114,41 +115,48 @@ def call_stats(P: pd.DataFrame, k: int, draws: int) -> dict | None:
             "z_diff": round(zdiff(S), 4), "z_diff_ci": block_ci(S, zdiff, draws)}
 
 
-def conformal_quantile(s: np.ndarray, alpha: float = ALPHA) -> float:
-    n = len(s)
-    return float(np.quantile(s, min(1.0, np.ceil((n + 1) * (1 - alpha)) / n), method="higher"))
-
-
 CF_WINDOW, CF_GAP, CF_MIN = pd.Timedelta(days=730), pd.Timedelta(days=35), 200
 
 
 def conformal_eval(P: pd.DataFrame, draws: int) -> dict | None:
-    """Walk-forward check of the 90% scenario range (see module docstring, part 3)."""
+    """Walk-forward check of the 90% scenario range (see module docstring, part 3).
+    Widths are fitted separately in 4 volatility groups (Mondrian conformal; edges = quartiles of
+    20-day vol in the calibration window); the single-width recipe is kept for comparison."""
     D = P.dropna(subset=["ex20", "fx20", "vol"]).copy()
     D = D[D["vol"] > 0]
     D["r"] = ((D["ex20"] - D["gamma"] * D["fx20"]) / D["vol"]).abs()
     D["r0"] = (D["ex20"] / D["vol"]).abs()  # same recipe with no FX information
-    q, q0 = {}, {}
+    parts = []
     for d in sorted(D["date"].unique()):
         cal = D[(D["date"] >= d - CF_WINDOW) & (D["date"] <= d - CF_GAP)]
-        if len(cal) >= CF_MIN:
-            q[d], q0[d] = conformal_quantile(cal["r"].to_numpy()), conformal_quantile(cal["r0"].to_numpy())
-    D = D[D["date"].isin(q)].copy()
-    if D.empty:
+        if len(cal) < CF_MIN:
+            continue
+        edges = cfm.vol_edges(cal["vol"].to_numpy())
+        qg = np.asarray(cfm.group_q(cal["r"].to_numpy(), cal["vol"].to_numpy(), edges))
+        t = D[D["date"] == d].copy()
+        t["group"] = cfm.group_of(t["vol"].to_numpy(), edges) + 1
+        t["q"] = qg[t["group"].to_numpy() - 1]
+        t["q_single"] = cfm.quantile(cal["r"].to_numpy())
+        t["q0"] = cfm.quantile(cal["r0"].to_numpy())
+        parts.append(t)
+    if not parts:
         return None
-    D["q"], D["q0"] = D["date"].map(q), D["date"].map(q0)
+    D = pd.concat(parts)
     D["cov"] = (D["r"] <= D["q"]).astype(float)
+    D["cov_single"] = (D["r"] <= D["q_single"]).astype(float)
     D["cov0"] = (D["r0"] <= D["q0"]).astype(float)
     big = D["fx20"].abs() > 0.02
     last = D["date"].max()
     latest = D[D["date"] >= last - CF_WINDOW]
+    edges_latest = cfm.vol_edges(latest["vol"].to_numpy())
     return {
         "method": "split conformal on |excess - exposure x rupee move| / 20d vol, rolling 2-year "
-                  "calibration of completed stock-weeks",
+                  "calibration of completed stock-weeks, one width per volatility group (4)",
         "target_coverage": round(1 - ALPHA, 2), "horizon_days": HORIZON,
         "n": int(len(D)), "period": f"{D['date'].min().date()} to {last.date()}",
         "coverage": round(float(D["cov"].mean()), 4),
         "coverage_ci": block_ci(D, lambda d: float(d["cov"].mean()), draws),
+        "coverage_single_width": round(float(D["cov_single"].mean()), 4),
         "coverage_rupee_move_over_2pct": round(float(D.loc[big, "cov"].mean()), 4) if big.any() else None,
         "n_rupee_move_over_2pct": int(big.sum()),
         "coverage_no_fx": round(float(D["cov0"].mean()), 4),
@@ -157,7 +165,15 @@ def conformal_eval(P: pd.DataFrame, draws: int) -> dict | None:
         "by_regime": {k: {"n": int(len(g)), "coverage": round(float(g["cov"].mean()), 4)}
                       for k, g in D.groupby("regime")},
         "by_year": {str(k): round(float(g["cov"].mean()), 4) for k, g in D.groupby(D["date"].dt.year)},
-        "q_latest": round(conformal_quantile(latest["r"].to_numpy()), 4),
+        "by_vol_group": {str(k): {"n": int(len(g)), "coverage": round(float(g["cov"].mean()), 4),
+                                  "coverage_single_width": round(float(g["cov_single"].mean()), 4)}
+                         for k, g in D.groupby("group")},
+        "by_ticker": {t: {"n": int(len(g)), "coverage": round(float(g["cov"].mean()), 4),
+                          "coverage_single_width": round(float(g["cov_single"].mean()), 4)}
+                      for t, g in D.groupby("ticker")},
+        "q_latest": round(cfm.quantile(latest["r"].to_numpy()), 4),
+        "vol_edges_latest": [round(v, 5) for v in edges_latest],
+        "q_latest_by_group": [round(v, 4) for v in cfm.group_q(latest["r"].to_numpy(), latest["vol"].to_numpy(), edges_latest)],
         "n_cal_latest": int(len(latest)),
         "cal_latest_period": f"{latest['date'].min().date()} to {last.date()}",
     }
@@ -293,6 +309,10 @@ def main() -> None:
             f"rupee move >2%: {cf['coverage_rupee_move_over_2pct']} (n={cf['n_rupee_move_over_2pct']}); "
             f"half-width z {cf['mean_half_width_z']} (no FX {cf['mean_half_width_z_no_fx']}); "
             f"by year {cf['by_year']}; q_latest {cf['q_latest']}")
+        log(f"  single width {cf['coverage_single_width']}; by vol group (groups / single): "
+            f"{ {k: (v['coverage'], v['coverage_single_width']) for k, v in cf['by_vol_group'].items()} }")
+        bt = sorted(cf["by_ticker"].items(), key=lambda kv: kv[1]["coverage"])
+        log(f"  per stock: {[(t, v['coverage']) for t, v in bt]}")
     for side, v in card["calls"].items():
         if v:
             log(f"  {side.upper():5s} calls n={v['n']:4d} hit {v['hit']:.3f} vs {v['base_same_dates']:.3f} same dates;"
