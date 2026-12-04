@@ -82,9 +82,11 @@ def plot_curve(cv: pd.DataFrame, path) -> None:
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots(figsize=(8, 5))
-    for c, g in cv[cv["n_calls"] > 0].groupby(cv["cutoff"].astype(str), sort=False):
+    shown = cv[cv["n_calls"] > 0]
+    # NaN cut-off = no cut-off; groupby drops NaN keys, so map it to -1 first
+    for c, g in shown.groupby(shown["cutoff"].fillna(-1.0), sort=False):
         g = g.sort_values("coverage")
-        label = "all raw signals" if c in ("None", "nan") else f"confidence ≥ {float(c):.0%}"
+        label = "all raw signals" if c < 0 else f"confidence ≥ {c:.0%}"
         ax.errorbar(g["coverage"], g["hit_rate"],
                     yerr=[g["hit_rate"] - g["lo"], g["hi"] - g["hit_rate"]],
                     marker="o", capsize=3, linewidth=1, label=label, alpha=0.85)
@@ -138,6 +140,12 @@ def run() -> dict:
                                           k_signal=("k_signal", "first"),
                                           tau=("tau", "first")).reset_index().to_dict("records"),
     }
+    res["hold_band_check"] = [
+        {"month": m, "n": int(len(g)), "tau_history": float(g["tau"].iloc[0]),
+         "test_median_abs_excess": float(g["excess"].abs().median()),
+         "share_within_tau": float((g["excess"].abs() < g["tau"].iloc[0]).mean())}
+        for m, g in ev.groupby("month")
+    ]
     res["raw_signals"] = D.summarise_calls(ev, "raw_call", "raw_correct", "chance_raw")
     res["agent_calls"] = D.summarise_calls(ev, "call", "call_correct", "chance_call")
     # Before / after: T calibrated in-sample on all development outcomes (what production does)
@@ -253,6 +261,15 @@ def render(r: dict) -> str:
         L.append(f"| {x['T']:.0%} | {cut} | {x['n_calls']} | {_pct(x['coverage'])} | "
                  f"{_pct(x['hit_rate'])} | {_pct(x['lo'])}–{_pct(x['hi'])} | "
                  f"{_pct(x['chance'])} | {p} |")
+    L += ["", "## 5b. Why HOLD scores below chance: the band comes from calmer history", "",
+          "HOLD is correct when |excess| < τ, with τ = median |excess| of the calibration "
+          "history (plan section 4). If the test period is more volatile than its history, "
+          "fewer than half of the stocks stay inside τ whatever the model does.", "",
+          "| month | n | τ from history | median abs. excess in test month | share within τ |",
+          "|---|---|---|---|---|"]
+    L += [f"| {h['month']} | {h['n']} | {h['tau_history']:.3f} | "
+          f"{h['test_median_abs_excess']:.3f} | {_pct(h['share_within_tau'])} |"
+          for h in r["hold_band_check"]]
     L += ["", "## 6. Walk-forward settings by test month", "",
           "| month | test cases | history cases | T | k (HOLD) | k (signal) | τ |",
           "|---|---|---|---|---|---|---|"]
@@ -267,6 +284,10 @@ def render(r: dict) -> str:
           "2024-26 aggregates; this phase re-fits T walk-forward but keeps the model type.",
           "- Prices are not dividend-adjusted (benchmark is also price-only).", ""]
     return "\n".join(L)
+
+
+NOTE = ("re-run: plot bug fixed (the no-cut-off series was dropped by groupby on NaN); "
+        "numbers unchanged by design")
 
 
 def main() -> None:
@@ -284,7 +305,7 @@ def main() -> None:
                                for c in ("BUY", "AVOID", "HOLD")},
                "r2_gbm": r["r2"][MODEL], "T_in_sample": r["threshold_in_sample"]["T"],
                "flags": r["flags"]}
-    run_id = log_run("phase1", "ok", CONFIG, metrics)
+    run_id = log_run("phase1", "ok", CONFIG, metrics, NOTE)
     print(f"phase 1 done ({run_id}); see {OUT_DIR / 'phase1_results.md'}")
 
 
