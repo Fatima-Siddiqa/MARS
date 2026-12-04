@@ -67,5 +67,26 @@ def test_fair_value_interval_from_config():
     assert "90" not in iv["levels"]  # an infinite radius is never shown
     assert iv["sector_check"]["under"] is True
     assert sentence(iv, "80") == ("Fair value PKR 50.00–200.00 (80% interval; historical "
-                                  "coverage 77.6% on 412 cases).")
+                                  "coverage 77.6% on 412 development cases).")
+    cfg["fair_value"]["80"].update(test_coverage=0.861, test_n=675)
+    iv = fair_value_interval(100.0, "Textile", cfg)
+    assert sentence(iv, "80").endswith("77.6% on 412 development cases and 86.1% on 675 later "
+                                       "test cases).")
     assert fair_value_interval(None, "Textile", cfg) is None
+
+
+def test_excess_interval_uses_nearest_cases():
+    import pandas as pd
+
+    from app.agents.fundamentals.valuation.intervals import excess_interval, return_sentence
+
+    ref = pd.DataFrame({"gap_log": [0.0, 0.1, 0.2, 2.0, 2.1], "excess": [0.0, 0.1, 0.2, 1.0, 1.0]})
+    cfg = {"excess_return": {"available": True, "k_neighbours": 3, "reference_cases": 5,
+                             "reference_through": "2026-11-30",
+                             "levels": {"90": {"radius_log": math.log(2), "test_coverage": 0.949,
+                                               "test_n": 394}}}}
+    ex = excess_interval(0.05, cfg, ref)
+    assert ex["point_log"] == 0.1  # median of the 3 closest gaps (0, 0.1, 0.2)
+    assert math.isclose(ex["levels"]["90"]["high_pct"], math.expm1(0.1 + math.log(2)))
+    assert "historical coverage 94.9% on 394 test cases" in return_sentence(ex)
+    assert excess_interval(0.05, {"excess_return": {"available": False}}, ref) is None

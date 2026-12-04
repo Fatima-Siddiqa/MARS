@@ -49,7 +49,6 @@ from app.agents.fundamentals.evaluation.conformal import (
 from app.agents.fundamentals.evaluation.explog import log_run
 from app.agents.fundamentals.evaluation.stats import wilson
 from app.agents.fundamentals.valuation.dataset import TARGET
-from app.agents.fundamentals.valuation.intervals import INTERVALS_PATH
 from app.core.config import REPO_ROOT
 
 P2 = OUT_DIR / "phase2"
@@ -283,9 +282,7 @@ def run() -> dict:
     res = {"fair_value": summarise(fv, sectors), "excess_return": summarise(ex, sectors)}
     res["excess_return"]["n_with_point_prediction"] = int(ex["pred"].notna().sum())
     fl = flags(res)
-    prod = production_intervals(fv, res)
-    INTERVALS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    INTERVALS_PATH.write_text(json.dumps(prod, indent=2, default=str), encoding="utf-8")
+    prod = production_intervals(fv, res)  # published to the app by evaluation/publish.py
     plot(fv, ex, P2 / "coverage_by_month.png")
     for name, r in (("fair_value", fv), ("excess_return", ex)):
         r[r["issued"] == True].groupby("month").agg(  # noqa: E712
