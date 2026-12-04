@@ -32,6 +32,7 @@ from app.agents.fx import core, report, scoring
 from app.agents.fx.profiles import get_profile
 from app.agents.fx.state import STRESS
 from app.agents.technical.agent import reference_date
+from app.agents.technical.conformal import vol_20d
 from app.core.config import get_settings
 from app.ingestion.fx import load_fx
 from app.ingestion.prices import fetch_prices, load_benchmark
@@ -127,8 +128,9 @@ class FxAgent(BaseAgent):
 
         risk_pct = scoring.fx_risk_pct(e, st)
         scen = scoring.scenarios(e)
+        range90 = scoring.scenario_ranges(e, card, vol_20d(df["Close"]))
         risks = build_risks(rd, risk_pct, profile, q)
-        ctx = report.FactContext(ticker, profile, rd, df.index[-1], q, rel, card, risks, warnings, risk_pct, scen)
+        ctx = report.FactContext(ticker, profile, rd, df.index[-1], q, rel, card, risks, warnings, risk_pct, scen, range90)
         facts = report.build_facts(ctx)
         draft = await report.make_report(ctx, facts, mode)
         ev = report.evidence_from_facts(facts, draft, req)
@@ -146,6 +148,12 @@ class FxAgent(BaseAgent):
             {"label": "If PKR weakens 10%", "value": f"{report.sg(scen[-1]['impact_pct'])}%"},
             {"label": "Exposure certainty", "value": f"{rd.certainty['value']:.2f}"},
         ]
+        if range90:
+            for sc in range90["scenarios"]:
+                if sc["pkr_move_pct"] in (0.0, 5.0):
+                    what = "rupee steady" if sc["pkr_move_pct"] == 0 else "rupee 5% weaker"
+                    indicators.append({"label": f"90% range, 20d vs KSE-100 ({what})",
+                                       "value": f"{sc['low_pct']:+.1f}% to {sc['high_pct']:+.1f}%"})
         metrics = {
             "version": "fx-exposure-v1",
             "requested_date": str(req.date()),
@@ -156,6 +164,7 @@ class FxAgent(BaseAgent):
             "impact_pct": _r(rd.impact_pct),
             "certainty": rd.certainty,
             "scenarios": scen,
+            "range_90": range90,
             "fx_risk_pct": _r(risk_pct, 3),
             "profile": {
                 "sector": profile.sector, "expected_sign": profile.expected_sign, "basis": profile.basis,

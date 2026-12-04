@@ -291,3 +291,17 @@ async def test_llm_bad_numbers_fall_back_to_template(env, monkeypatch):
     out = await FxAgent().run("TEST", kse.index[1425].strftime("%Y-%m-%d"), "llm")
     assert out.metrics["report"]["source"] == "template"
     assert any("LLM report unavailable" in w for w in out.warnings)
+
+
+def test_scenario_ranges_are_centred_on_exposure_and_scale_with_volatility():
+    from types import SimpleNamespace
+
+    e = SimpleNamespace(gamma=0.4)
+    card = {"conformal": {"q_latest": 1.6, "target_coverage": 0.9, "coverage": 0.9, "horizon_days": 20}}
+    r = scoring.scenario_ranges(e, card, 0.05)  # 5% 20-day volatility -> half-width 8.0%
+    s5 = next(s for s in r["scenarios"] if s["pkr_move_pct"] == 5.0)
+    assert s5["centre_pct"] == 2.0 and s5["low_pct"] == -6.0 and s5["high_pct"] == 10.0
+    wide = scoring.scenario_ranges(e, card, 0.10)["scenarios"][0]
+    assert wide["high_pct"] - wide["low_pct"] == 2 * (r["scenarios"][0]["high_pct"] - r["scenarios"][0]["low_pct"])
+    assert scoring.scenario_ranges(e, None, 0.05) is None
+    assert scoring.scenario_ranges(e, card, None) is None

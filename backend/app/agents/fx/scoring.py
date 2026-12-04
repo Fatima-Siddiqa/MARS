@@ -94,6 +94,31 @@ def scenarios(exp: Exposure) -> list[dict]:
     return out
 
 
+RANGE_MOVES = (0.0, -5.0, 5.0, 10.0)  # % rupee moves over the next 20 trading days
+
+
+def scenario_ranges(exp: Exposure, card: dict | None, vol_20d: float | None) -> dict | None:
+    """90% conformal ranges for the stock's 20-trading-day return vs KSE-100 IF the rupee moves s%
+    over the same 20 days: exposure x s +- q x today's 20-day volatility. q comes from the walk-forward
+    card (rolling 2-year calibration, coverage checked out of sample in scripts/fx_walkforward.py)."""
+    cf = (card or {}).get("conformal") or {}
+    q = cf.get("q_latest")
+    if q is None or vol_20d is None:
+        return None
+    half = q * vol_20d * 100
+    return {
+        "coverage_target": cf.get("target_coverage", 0.9),
+        "coverage_measured": cf.get("coverage"),
+        "horizon_days": cf.get("horizon_days", 20),
+        "vol_20d_pct": round(vol_20d * 100, 1),
+        "scenarios": [
+            {"pkr_move_pct": m, "centre_pct": round(exp.gamma * m, 1),
+             "low_pct": round(exp.gamma * m - half, 1), "high_pct": round(exp.gamma * m + half, 1)}
+            for m in RANGE_MOVES
+        ],
+    }
+
+
 def fx_risk_pct(exp: Exposure, st: FxState) -> float | None:
     """Annualised stock volatility (%) attributable to the rupee: |exposure| x FX volatility."""
     return None if st.vol_1m is None else float(abs(exp.gamma) * st.vol_1m)

@@ -30,7 +30,7 @@ from app.schemas.agent_output import Evidence, Stance
 
 log = logging.getLogger(__name__)
 
-PROMPT_VERSION = "fx-report-v3"  # v2: regime-neutral confidence; v3: stress-only stance (new cache)
+PROMPT_VERSION = "fx-report-v4"  # v2 regime-neutral confidence; v3 stress-only stance; v4 90% ranges
 CACHE_DIR = ARTIFACT_DIR / "reports"
 CARD_SOURCE = "MARS FX agent walk-forward evaluation (PSX + SBP data)"
 MODEL_SOURCE = "MARS FX exposure model (augmented market model, weekly returns)"
@@ -60,6 +60,7 @@ class FactContext:
     warnings: list[str]
     risk_pct: float | None
     scenarios: list[dict]
+    range90: dict | None = None  # scoring.scenario_ranges(...) (None without a walk-forward card)
 
 
 @dataclass
@@ -189,6 +190,23 @@ def build_facts(c: FactContext) -> list[dict]:
             f"Scenario: if the rupee {word} {abs(s['pkr_move_pct']):.0f}% against the basket, the estimated "
             f"effect on the stock is {sg(s['impact_pct'])}% (95% range {sg(s['low_pct'])}% to {sg(s['high_pct'])}%), "
             f"beyond the market's own move.",
+        )
+    if c.range90:
+        g = c.range90
+        cov = g.get("coverage_measured")
+        parts = []
+        for sc in g["scenarios"]:
+            m = sc["pkr_move_pct"]
+            what = ("if the rupee holds steady" if m == 0 else
+                    f"if the rupee {'weakens' if m > 0 else 'strengthens'} {abs(m):.0f}%")
+            parts.append(f"{what}, {sc['low_pct']:+.1f}% to {sc['high_pct']:+.1f}%")
+        add(
+            "G1", "scenario",
+            f"{g['coverage_target']:.0%} ranges for the stock's return relative to the KSE-100 over the next "
+            f"{g['horizon_days']} trading days: " + "; ".join(parts) + ". "
+            + (f"In out-of-sample testing, ranges built this way contained the outcome {cov:.1%} of the time."
+               if cov is not None else "")
+            + " The ranges are wide because most of a stock's move is not caused by the rupee.",
         )
     if c.risk_pct is not None:
         add("X1", "impact", f"Stock volatility attributable to the rupee at current FX volatility: about {c.risk_pct:.1f}% a year.")
