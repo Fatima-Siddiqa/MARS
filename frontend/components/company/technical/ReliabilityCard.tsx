@@ -43,6 +43,13 @@ export default function ReliabilityCard({
           <b>Three-way accuracy:</b> {p0(r.bal_acc.value)} balanced accuracy vs {p0(r.bal_acc.chance)} for guessing (95% range {p0(r.bal_acc.ci[0])} to{" "}
           {p0(r.bal_acc.ci[1])}).
         </Verdict>
+        {r.conformal && (
+          <Verdict ok={Math.abs(r.conformal.coverage - r.conformal.target_coverage) <= 0.03}>
+            <b>{p0(r.conformal.target_coverage)} ranges:</b> the real 20-day result fell inside the stated range {p0(r.conformal.coverage)} of the time (95% range{" "}
+            {p0(r.conformal.coverage_ci[0])} to {p0(r.conformal.coverage_ci[1])}). Typical width {r.conformal.median_width_pct.toFixed(1)} percentage points
+            {r.conformal.mean_width_z < r.conformal.mean_width_z_no_model ? ", slightly narrower than without the model" : ", no narrower than without the model"}.
+          </Verdict>
+        )}
       </ul>
 
       <div className="mt-4 grid grid-cols-2 gap-2 text-xs">

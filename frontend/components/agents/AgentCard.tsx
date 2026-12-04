@@ -130,6 +130,15 @@ export default function AgentCard({ agent, state, onRetry, onOpen }: Props) {
               />
             )}
           </div>
+          {data?.technical?.model.range_90 && (
+            <p className="mt-2 text-[11px] text-slate-500">
+              {Math.round(data.technical.model.range_90.coverage_target * 100)}% range, next 20 days vs KSE-100:{" "}
+              <span className="font-semibold text-slate-700">
+                {data.technical.model.range_90.low_pct.toFixed(1)}% to {data.technical.model.range_90.high_pct > 0 ? "+" : ""}
+                {data.technical.model.range_90.high_pct.toFixed(1)}%
+              </span>
+            </p>
+          )}
         </div>
 
         <button

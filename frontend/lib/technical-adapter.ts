@@ -43,6 +43,8 @@ function rsiZone(r: number | null | undefined): string {
   return r > 70 ? "Overbought" : r < 30 ? "Oversold" : "Neutral";
 }
 
+const sgn = (x: number) => (x > 0 ? `+${x.toFixed(1)}` : x.toFixed(1));
+
 export function adaptTechnical(b: BackendTechnical): AgentOutput {
   const ind = b.metrics?.indicators ?? {};
   const indicators: Indicator[] = [
@@ -61,6 +63,13 @@ export function adaptTechnical(b: BackendTechnical): AgentOutput {
       label: "Model estimate (20d vs KSE-100)",
       value: `Beat ${Math.round(p.BUY * 100)}% · In line ${Math.round(p.HOLD * 100)}% · Lag ${Math.round(p.AVOID * 100)}%`,
     });
+    const r9 = m.range_90;
+    if (r9) {
+      indicators.splice(1, 0, {
+        label: `${Math.round(r9.coverage_target * 100)}% range (20d vs KSE-100)`,
+        value: `${sgn(r9.low_pct)}% to ${sgn(r9.high_pct)}%`,
+      });
+    }
   }
 
   const evidence: Evidence[] = (b.evidence ?? []).map((e) => ({

@@ -33,6 +33,18 @@ export type ChartPoint = {
   macd_hist: number | null;
 };
 
+/** Conformal range for the 20-trading-day return vs KSE-100 (backend technical/conformal.py). */
+export type Range90 = {
+  coverage_target: number;
+  horizon_days: number;
+  low_pct: number;
+  high_pct: number;
+  centre_pct: number;
+  vol_20d_pct: number;
+  /** Share of out-of-sample outcomes that fell inside ranges built this way. */
+  coverage_measured?: number | null;
+};
+
 /** Technical agent: trained-model details (absent for rule-based fallback and mock mode). */
 export type TechnicalFact = { id: string; text: string; kind: string };
 
@@ -46,6 +58,8 @@ export type TechnicalModel = {
   /** 1 - P(HOLD): the part of the model with measured out-of-sample skill. */
   p_big_move: number;
   p_big_move_typical?: number | null;
+  /** 90% range for the next ~20 trading days vs KSE-100 (absent for older model files). */
+  range_90?: Range90 | null;
   /** Only for the legacy "threshold" decision rule; null when the stance is the model's argmax class. */
   thresholds: { bearish_below: number; bullish_above: number } | null;
   /** "argmax": stance = the model's most likely class; "threshold": legacy calibrated-score cut-offs. */
@@ -72,6 +86,14 @@ export type TechnicalReliability = {
     avoid: { n: number; hit: number | null; base: number | null };
   };
   by_fold: { fold: string; bal_acc: number | null; tail_auc: number | null; direction_auc: number | null }[];
+  conformal?: {
+    target_coverage: number;
+    coverage: number;
+    coverage_ci: [number, number];
+    mean_width_z: number;
+    mean_width_z_no_model: number;
+    median_width_pct: number;
+  };
   verdict: {
     beats_random: boolean;
     big_move_signal_established: boolean;
