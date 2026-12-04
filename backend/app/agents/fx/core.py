@@ -58,4 +58,5 @@ def read(
     imp = scoring.impact_pct(e, st)
     sc = scoring.score_of(imp)
     cert = scoring.certainty(e, profile.expected_sign)
-    return Reading(as_of, basket, st, e, imp, sc, cert, scoring.stance_of(sc, cert["value"]))
+    stance = scoring.stance_of(sc, cert["value"], st.regime)
+    return Reading(as_of, basket, st, e, imp, sc, cert, stance)

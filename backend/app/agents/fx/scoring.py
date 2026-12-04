@@ -3,7 +3,10 @@
 
     impact (%)   = blended exposure x 3-month change in the company's FX basket
     score        = tanh(impact / 3%)                                  in [-1, +1]
-    stance       = bullish / bearish only if |score| >= 0.20 AND exposure certainty >= 0.30
+    stance       = bullish / bearish only in a PKR STRESS regime, and only if |score| >= 0.20 AND
+                   exposure certainty >= 0.30; neutral in calm / appreciation regimes (stance-v2).
+                   Why: out of sample, FX exposure only separated stocks' next-month outcomes in
+                   rupee-stress weeks (docs/fx_agent.md, "Decision rule"); elsewhere a call is a guess.
     confidence   = reliability  x  exposure certainty  x  data quality      (regime-neutral)
 
 `reliability` is measured, not assumed: the walk-forward evaluation (scripts/fx_walkforward.py)
@@ -26,7 +29,7 @@ import numpy as np
 import pandas as pd
 
 from app.agents.fx.exposure import Exposure
-from app.agents.fx.state import FxState
+from app.agents.fx.state import STRESS, FxState
 from app.core.config import REPO_ROOT
 from app.schemas.agent_output import Stance
 
@@ -68,8 +71,10 @@ def certainty(exp: Exposure, expected_sign: int) -> dict:
     }
 
 
-def stance_of(score: float, cert: float) -> Stance:
-    if cert < STANCE_CERTAINTY or abs(score) < STANCE_SCORE:
+def stance_of(score: float, cert: float, regime: str | None) -> Stance:
+    """Directional call only when the rupee is under stress (the regime decides WHETHER to call;
+    the confidence itself stays regime-neutral). Thresholds are the pre-existing v1 gates, not tuned."""
+    if regime != STRESS or cert < STANCE_CERTAINTY or abs(score) < STANCE_SCORE:
         return Stance.NEUTRAL
     return Stance.BULLISH if score > 0 else Stance.BEARISH
 

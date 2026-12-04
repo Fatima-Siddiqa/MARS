@@ -10,7 +10,8 @@ Pipeline
     -> FX state for the company's currency basket (1m / 3m / 12m move, volatility, z, regime)
     -> market-implied exposure: weekly augmented market model, Newey-West s.e. (3-year window)
     -> blended with the profile prior by precision weighting
-    -> impact = exposure x 3-month basket move -> score tanh(impact / 3%) -> stance (needs certainty)
+    -> impact = exposure x 3-month basket move -> score tanh(impact / 3%)
+    -> stance: bullish / bearish only in a rupee-stress regime with a clear exposure, else neutral
     -> scenarios (+-5%, +10% rupee moves) and rupee-driven volatility
     -> confidence = overall walk-forward reliability (regime-neutral) x exposure certainty x data quality
        (the FX regime is reported for context only; regime weighting is the synthesis agent's job)

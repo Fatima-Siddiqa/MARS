@@ -162,9 +162,13 @@ def test_repo_profiles_cover_price_universe():
 
 
 def test_stance_needs_certainty_and_size():
-    assert scoring.stance_of(0.8, 0.1) == Stance.NEUTRAL
-    assert scoring.stance_of(0.1, 0.9) == Stance.NEUTRAL
-    assert scoring.stance_of(-0.5, 0.5) == Stance.BEARISH
+    assert scoring.stance_of(0.8, 0.1, STRESS) == Stance.NEUTRAL
+    assert scoring.stance_of(0.1, 0.9, STRESS) == Stance.NEUTRAL
+    assert scoring.stance_of(-0.5, 0.5, STRESS) == Stance.BEARISH
+    assert scoring.stance_of(0.5, 0.5, STRESS) == Stance.BULLISH
+    # stance-v2: no directional call outside a rupee-stress regime
+    assert scoring.stance_of(0.9, 0.9, CALM) == Stance.NEUTRAL
+    assert scoring.stance_of(-0.9, 0.9, APPRECIATION) == Stance.NEUTRAL
     assert scoring.reliability_for(None, STRESS)["value"] == 0.0
     card = {"skill_index": 0.02, "n": 100, "by_regime": {STRESS: {"n": 50, "skill_shrunk": 0.05}}}
     # regime-neutral: the overall skill whatever the regime; the regime's skill is context only
