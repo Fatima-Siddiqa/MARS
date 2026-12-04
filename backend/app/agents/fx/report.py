@@ -30,7 +30,7 @@ from app.schemas.agent_output import Evidence, Stance
 
 log = logging.getLogger(__name__)
 
-PROMPT_VERSION = "fx-report-v2"  # v2: regime-neutral confidence (new cache)
+PROMPT_VERSION = "fx-report-v3"  # v2: regime-neutral confidence; v3: stress-only stance (new cache)
 CACHE_DIR = ARTIFACT_DIR / "reports"
 CARD_SOURCE = "MARS FX agent walk-forward evaluation (PSX + SBP data)"
 MODEL_SOURCE = "MARS FX exposure model (augmented market model, weekly returns)"
@@ -170,7 +170,10 @@ def build_facts(c: FactContext) -> list[dict]:
         (f"Estimated FX effect of the 3-month rupee move: {sg(r.impact_pct)}% of the stock's value. "
          if r.impact_pct is not None else "The 3-month rupee move is not available. ")
         + f"FX impact score {sg(r.score)} on a scale from -1 to +1. FX stance: {STANCE_WORD[r.stance]}"
-        + (" (neutral because the exposure is too uncertain)" if r.stance == Stance.NEUTRAL and r.certainty["value"] < 0.30 and abs(r.score) >= 0.20 else "")
+        + (" (neutral: the agent only takes a side when the rupee is in a stress regime)"
+           if r.stance == Stance.NEUTRAL and r.state.regime != STRESS
+           else " (neutral because the exposure is too uncertain)"
+           if r.stance == Stance.NEUTRAL and r.certainty["value"] < 0.30 and abs(r.score) >= 0.20 else "")
         + ".",
     )
     add(
