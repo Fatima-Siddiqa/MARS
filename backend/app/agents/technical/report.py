@@ -348,10 +348,15 @@ def template_report(c: FactContext, facts: list[dict]) -> ReportDraft:
     p, card = c.pred, c.card
     b = c.train_base
     direction_ok = bool(card and card["verdict"]["direction_signal_established"])
+    big_ok = bool(card and card["verdict"].get("big_move_signal_established"))
     caveat = (
         " In back-tests the model's ability to tell up from down was not distinguishable from "
-        "guessing, so the direction is weak information; it was somewhat better at flagging "
-        "when a big move is more or less likely than usual."
+        "guessing, so the direction is weak information; "
+        + (
+            "it was somewhat better at flagging when a big move is more or less likely than usual."
+            if big_ok
+            else "its ability to flag big moves was not established either."
+        )
         if card and not direction_ok
         else (
             " Back-tests found a measurable directional signal."

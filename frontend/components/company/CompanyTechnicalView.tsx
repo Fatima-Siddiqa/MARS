@@ -141,7 +141,7 @@ export default function CompanyTechnicalView({ ticker }: { ticker: string }) {
               {data.summary && !data.technical && <p className="mt-2 text-sm text-slate-600">{data.summary}</p>}
               {data.technical && (
                 <p className="mt-2 text-xs text-slate-500">
-                  Stance = the trained model's class prediction (calibrated odds in the model panel). Back-tests show its up-vs-down signal is weak, so read it with the reliability panel below.
+                  Stance = the trained model&apos;s class prediction (calibrated odds in the model panel). Back-tests show its up-vs-down signal is weak, so read it with the reliability panel below.
                 </p>
               )}
             </div>

@@ -91,9 +91,11 @@ export default function ReliabilityCard({
       )}
 
       <div className="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
-        <b>Confidence</b> = model reliability × data quality
+        <b>Track record vs guessing</b> = model reliability × data quality
         {parts ? ` = ${p0(parts.model_reliability)} × ${p0(parts.data_quality)}` : ""}. Reliability is the share of the way from guessing to perfect that the model
-        achieved out-of-sample across all market conditions, so the number stays low until the model proves more.
+        achieved out-of-sample across all market conditions, so the number stays low until the model proves more. The synthesis agent uses this number to
+        weight agents. The <b>range accuracy</b> on the bar is a different measure: how often this stock&apos;s stated 90% range contained the real 20-day
+        result in back-tests.
         {parts?.regime && parts.regime_skill
           ? ` Current market regime: ${parts.regime}; on such days the model scored ${p0(parts.regime_skill.value)} (context only: weighting agents by regime is done by the synthesis agent).`
           : ""}

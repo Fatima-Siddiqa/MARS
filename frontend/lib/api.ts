@@ -171,7 +171,7 @@ async function fetchFx(ticker: string, signal?: AbortSignal): Promise<AgentOutpu
 export async function fetchAgent(agent: AgentId, ticker: string, signal?: AbortSignal): Promise<AgentOutput> {
   // The technical agent is wired to the real backend.
   if (agent === "technical" && !TECH_MOCK) return fetchTechnical(ticker, signal);
-  if (agent === "fx" && !FX_MOCK && !USE_MOCK) return fetchFx(ticker, signal);
+  if (agent === "fx" && !FX_MOCK) return fetchFx(ticker, signal);
   // The sentiment agent is live; other specialist agents remain on demo data until implemented.
   if (USE_MOCK || agent !== "sentiment" || !LIVE_SENTIMENT) {
     await sleep(800 + Math.random() * 1400, signal);

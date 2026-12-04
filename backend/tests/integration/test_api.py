@@ -15,10 +15,13 @@ def test_tickers_lookup():
 
 
 def test_recommendation_degrades_gracefully_with_stub_agents():
+    # MEBL has real price data (technical and FX agents run); the other agents are still stubs.
+    # Graceful = one output per agent, no agent crashes the request, and a valid call comes back.
     body = client.get("/recommendation/MEBL").json()
-    assert body["call"] == "HOLD"
+    assert body["call"] in ("BUY", "HOLD", "AVOID")
     assert len(body["agent_outputs"]) == 6
-    assert all(a["status"] == "unavailable" for a in body["agent_outputs"])
+    assert all(a["status"] != "error" for a in body["agent_outputs"])
+    assert any(a["status"] == "unavailable" for a in body["agent_outputs"])
 
 
 def test_technical_endpoint_never_crashes():
