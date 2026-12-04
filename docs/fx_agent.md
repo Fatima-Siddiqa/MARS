@@ -169,24 +169,30 @@ q           = split-conformal 90% quantile of r over the previous 2 years of COM
 range (%)   = exposure x s  +-  q x today's 20-day volatility x 100
 ```
 
+`q` is fitted separately in 4 volatility groups (quartiles of 20-day volatility in the calibration
+window; Mondrian conformal, Vovk 2012), and users see **this stock's own back-tested coverage**.
+
 Walk-forward check (`scripts.fx_walkforward`, part 3; 6,635 stock-weeks, 2018-07 to 2026-10):
 
-| | Value |
-|---|---|
-| Coverage of the 90% ranges | **90.4%** (95% CI 88.4% - 92.1%) |
-| Weeks with a rupee move > 2% (n = 1,308) | 88.7% |
-| By FX regime | stress 89.5%, calm 90.8%, appreciation 89.1% |
-| By year | 86.4% (2021) to 94.3% (2026) |
-| Half-width (vol units), with exposure / without FX information | 1.500 / 1.502 |
+| | One width (before) | Volatility groups (shipped) |
+|---|---|---|
+| Coverage, all stocks | 90.4% | **90.7%** (95% CI 88.9% - 92.3%) |
+| Calmest / 2nd / 3rd / most volatile quarter | 83.1% / 90.6% / 92.2% / 94.8% | 90.6% / 90.7% / 90.1% / 91.2% |
+| Weeks with a rupee move > 2% (n = 1,308) | 88.7% | 88.4% |
+| By year | | 87.2% (2023) to 96.0% (2026) |
+| Half-width (vol units), with exposure / without FX information | 1.500 / 1.502 | 1.505 / 1.502 |
 
-Reading: the 90% is true on average and in every regime, so it can be shown to users as stated.
-The exposure barely narrows the range (0.1%): most of a stock's 20-day move is not caused by the
-rupee, which is the exchange-rate exposure puzzle again. The ranges are the honest high-level number
-for users; the confidence bar remains the low, measured reliability. The live `q` is calibrated on
-the last 2 years (currently 2024-10 to 2026-10, a calm rupee); if a stress period starts, coverage
-should be re-checked by re-running the walk-forward. Adaptive conformal inference (Gibbs & Candes
-2021) is the next step if per-year coverage must be tighter. References: Vovk, Gammerman & Shafer
-2005; Angelopoulos & Bates 2021.
+Per stock (shown on the bar as "Range accuracy"): from SAZEW 79.1%, NESTLE 85.9%, PTCL and SYS
+86.4% to PAKT 95.9% and MCB 97.7%; HBL 90.6%. Each rests on 177-434 overlapping stock-weeks, so
+differences of a few points between stocks are within noise.
+
+Reading: the 90% is true on average and within every volatility group. The exposure barely narrows
+the range: most of a stock's 20-day move is not caused by the rupee, which is the exchange-rate
+exposure puzzle again. The live `q` is calibrated on the last 2 years (currently 2024-10 to 2026-10,
+a calm rupee); if a stress period starts, coverage should be re-checked by re-running the
+walk-forward. Adaptive conformal inference (Gibbs & Candes 2021) is the next step if per-year
+coverage must be tighter. References: Vovk, Gammerman & Shafer 2005; Vovk 2012; Angelopoulos & Bates
+2021.
 
 ## Running
 

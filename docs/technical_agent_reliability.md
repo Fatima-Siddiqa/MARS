@@ -126,25 +126,39 @@ half-width     q = ceil((n+1)(1-0.10))/n quantile of s                         (
 range (%)      [m - q, m + q] x today's 20-day volatility x 100
 ```
 
+**Volatility groups (Mondrian conformal, Vovk 2012).** With one width for all rows, scaling by
+volatility left calm stocks under-covered and volatile ones over-covered. The half-width q is now
+fitted separately in 4 groups (quartiles of 20-day volatility in the calibration block), and the
+user sees **this stock's own back-tested coverage**, not the pooled figure.
+
 Walk-forward check (same 4 folds, 18,853 stock-days; nothing fitted on test data):
 
-| | Value |
-|---|---|
-| Coverage of the 90% ranges | **90.3%** (95% CI 88.0% - 92.7%) |
-| Coverage per test year | 80.5%, 88.7%, 91.6%, 94.4% |
-| Mean width (z units) / same recipe without the model (centre 0) | 3.24 / 3.31 (2% narrower) |
-| Median width | 28.7 percentage points (e.g. HBL today: -7.3% to +6.8%) |
+| | One width (before) | Volatility groups (shipped) |
+|---|---|---|
+| Coverage, all stocks | 90.3% | **90.7%** (95% CI 88.3% - 93.0%) |
+| Calmest quarter of rows | 84.2% | 91.6% |
+| 2nd / 3rd quarter | 90.1% / 91.2% | 89.8% / 90.6% |
+| Most volatile quarter | 95.1% | 90.6% |
+| Coverage per test year | | 81.1%, 89.0%, 90.8%, 96.1% |
+| Median width | 28.7 pts | 29.5 pts |
 
-Reading: the stated 90% is true on average, so it can be shown to users without inflating anything.
-The ranges are wide and the model narrows them only ~2% versus no model, which is the same finding
-as the skill index in another form. Coverage varies by year (80.5% in 2022-23), because the data are
-not exchangeable (overlapping 20-day labels, changing volatility); adaptive conformal inference
-(Gibbs & Candes 2021) is the documented next step if per-year coverage must be tighter. References:
-Vovk, Gammerman & Shafer 2005; Angelopoulos & Bates 2021 (A Gentle Introduction to Conformal
-Prediction); Gibbs & Candes 2021 (Adaptive Conformal Inference Under Distribution Shift, NeurIPS).
+Per stock (shown on the bar as "Range accuracy"), groups fitted: from PTCL 79.4%, NESTLE 81.5%,
+SAZEW 82.6% to MEBL 95.7%, BAFL and MCB 98.7%; HBL 90.5%. The groups fixed the volatility pattern
+but not every stock: some stocks have fatter or thinner tails than their volatility suggests.
+That is why the bar shows each stock's own figure. Each per-stock figure rests on 400-1,000
+overlapping 20-day windows (about 12-50 independent months), so differences of a few points
+between stocks are within noise.
+
+Reading: the stated 90% is true on average and within every volatility group, so it can be shown
+to users without inflating anything. The ranges are wide and the model barely narrows them versus no
+model, which is the same finding as the skill index in another form. Coverage varies by year
+(81.1% in 2022-23), because the data are not exchangeable (overlapping 20-day labels, changing
+volatility); adaptive conformal inference (Gibbs & Candes 2021) is the documented next step if
+per-year coverage must be tighter. References: Vovk, Gammerman & Shafer 2005; Vovk 2012
+(conditional validity, Mondrian conformal); Angelopoulos & Bates 2021; Gibbs & Candes 2021.
 
 Note: the stance is the raw argmax, while the range centre uses the calibrated probabilities, so a
-BUY stance can come with a centre slightly below 0 (HBL today: centre -0.3%). This is the same
+BUY stance can come with a centre slightly below 0 (e.g. HBL in Dec 2026: centre -0.3%). This is the same
 raw-vs-calibrated difference described in section 2.
 
 ## 4. Reference ("as of") date
