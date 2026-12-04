@@ -218,7 +218,7 @@ def build_facts(c: FactContext) -> list[dict]:
     )
     r9 = c.range90
     if r9:
-        cov = ((card or {}).get("conformal") or {}).get("coverage")
+        cov = r9.get("coverage_measured")
         add(
             "M4",
             "model",
@@ -226,7 +226,8 @@ def build_facts(c: FactContext) -> list[dict]:
             f"next {r9['horizon_days']} trading days: {r9['low_pct']:+.1f}% to "
             f"{r9['high_pct']:+.1f}%. "
             "Ranges built this way are meant to contain the outcome 90% of the time"
-            + (f"; in out-of-sample testing they contained it {cov:.1%} of the time."
+            + (f"; in out-of-sample testing they contained it {cov:.1%} of the time "
+               f"({r9.get('coverage_scope', 'all stocks')}, {r9.get('coverage_n')} stock-days)."
                if cov else ".")
             + " A wide range means the model cannot narrow the outcome down much.",
         )

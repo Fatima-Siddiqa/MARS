@@ -268,7 +268,11 @@ class TechnicalAgent(BaseAgent):
             conformal.vol_20d(df["Close"]),
         )
         if range90 and card and card.get("conformal"):
-            range90["coverage_measured"] = card["conformal"].get("coverage")
+            cfc = card["conformal"]
+            own = (cfc.get("by_ticker") or {}).get(ticker)  # this stock's own back-tested coverage
+            range90["coverage_measured"] = own["coverage"] if own else cfc.get("coverage")
+            range90["coverage_n"] = own["n"] if own else cfc.get("n_oos", None)
+            range90["coverage_scope"] = "this stock" if own else "all stocks"
         conf = scoring.model_confidence(rel["value"], q["quality"])
         ctx = report.FactContext(
             ticker=ticker,
