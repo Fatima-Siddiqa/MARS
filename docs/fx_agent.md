@@ -153,6 +153,41 @@ vs 22%"). Other useful outputs: the exposure estimate, the scenarios and the rup
 Legitimate ways to raise reliability: fill the annual-report profiles, add more stocks, test longer
 horizons. Validate each with this same script.
 
+## 90% scenario ranges (conformal prediction, added Dec 2026)
+
+The confidence is a track-record weight for synthesis and stays low (above). Users also get an
+uncertainty statement whose stated level is checked out of sample: **"if the rupee moves s% over the
+next 20 trading days, the stock's return relative to the KSE-100 will be within this range, 90% of
+the time"** (`metrics.range_90`, fact G1, indicators, and a line under the confidence bar for the
+"rupee 5% weaker" case). Scenarios: rupee steady, 5% stronger, 5% weaker, 10% weaker.
+
+```
+residual    r = |excess log return over 20d - exposure x rupee-basket log move over the same 20d|
+                / (60-day daily vol x sqrt(20))
+q           = split-conformal 90% quantile of r over the previous 2 years of COMPLETED stock-weeks
+              (labels ended >= 35 days before the date; 23 stocks pooled)
+range (%)   = exposure x s  +-  q x today's 20-day volatility x 100
+```
+
+Walk-forward check (`scripts.fx_walkforward`, part 3; 6,635 stock-weeks, 2018-07 to 2026-10):
+
+| | Value |
+|---|---|
+| Coverage of the 90% ranges | **90.4%** (95% CI 88.4% - 92.1%) |
+| Weeks with a rupee move > 2% (n = 1,308) | 88.7% |
+| By FX regime | stress 89.5%, calm 90.8%, appreciation 89.1% |
+| By year | 86.4% (2021) to 94.3% (2026) |
+| Half-width (vol units), with exposure / without FX information | 1.500 / 1.502 |
+
+Reading: the 90% is true on average and in every regime, so it can be shown to users as stated.
+The exposure barely narrows the range (0.1%): most of a stock's 20-day move is not caused by the
+rupee, which is the exchange-rate exposure puzzle again. The ranges are the honest high-level number
+for users; the confidence bar remains the low, measured reliability. The live `q` is calibrated on
+the last 2 years (currently 2024-10 to 2026-10, a calm rupee); if a stress period starts, coverage
+should be re-checked by re-running the walk-forward. Adaptive conformal inference (Gibbs & Candes
+2021) is the next step if per-year coverage must be tighter. References: Vovk, Gammerman & Shafer
+2005; Angelopoulos & Bates 2021.
+
 ## Running
 
 From `backend/`:
