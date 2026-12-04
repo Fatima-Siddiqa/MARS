@@ -38,7 +38,7 @@ export type TrackRecord = {
 export type FundAnalysis = {
   ticker: string;
   as_of: string;
-  call: "BUY" | "HOLD" | "AVOID";
+  call: "BUY" | "HOLD" | "AVOID" | "NO CALL";
   score: number;
   confidence: number;
   confidence_method?: "track_record" | "heuristic";
@@ -65,15 +65,30 @@ export type FundAnalysis = {
     reason: string | null;
   };
   intervals?: FundIntervals | null;
+  return_interval?: ReturnInterval | null;
   warnings: string[];
 };
 
-export type IntervalLevel = { low: number; high: number; radius_log: number; coverage: number; n: number };
+export type IntervalLevel = {
+  low: number;
+  high: number;
+  radius_log: number;
+  coverage: number;
+  n: number;
+  test_coverage?: number;
+  test_n?: number;
+};
+export type ReturnInterval = {
+  point_pct: number;
+  k: number;
+  reference_cases: number;
+  levels: Record<string, { low_pct: number; high_pct: number; test_coverage: number; test_n: number }>;
+};
 export type FundIntervals = {
   method: string;
   calibrated_through: string;
   levels: Record<string, IntervalLevel>;
-  sector_check?: { n: number; under: boolean; [level: string]: number | boolean };
+  sector_check?: { under: boolean };
 };
 
 export async function fetchFundamentalsAnalysis(ticker: string, signal?: AbortSignal): Promise<FundAnalysis> {

@@ -12,7 +12,12 @@ const CALL_STYLE: Record<FundAnalysis["call"], string> = {
   BUY: "border-emerald-200 bg-emerald-50 text-emerald-800",
   HOLD: "border-amber-200 bg-amber-50 text-amber-800",
   AVOID: "border-rose-200 bg-rose-50 text-rose-800",
+  "NO CALL": "border-slate-200 bg-slate-50 text-slate-600",
 };
+const signedPct = (x: number) => `${x >= 0 ? "+" : ""}${(x * 100).toFixed(1)}%`;
+const coverageText = (lv: { coverage: number; n: number; test_coverage?: number; test_n?: number }) =>
+  `past coverage ${(lv.coverage * 100).toFixed(1)}% on ${lv.n} cases` +
+  (lv.test_n ? `, ${((lv.test_coverage ?? 0) * 100).toFixed(1)}% on ${lv.test_n} later test cases` : "");
 const FAMILY_ORDER = ["valuation", "profitability", "growth", "leverage", "liquidity", "efficiency"];
 
 // Render with key={ticker} so a new ticker restarts in the loading state.
@@ -75,6 +80,8 @@ export default function FundamentalsPanel({ ticker }: { ticker: string }) {
   const families = FAMILY_ORDER.filter((f) => a.ratios.some((r) => r.family === f));
   const tr = a.track_record ?? null;
   const iv90 = a.intervals?.levels?.["90"] ?? null;
+  const ret = a.return_interval ?? null;
+  const ret90 = ret?.levels?.["90"] ?? null;
 
   return (
     <section className={`${card} space-y-6`}>
@@ -111,11 +118,21 @@ export default function FundamentalsPanel({ ticker }: { ticker: string }) {
       </header>
 
       <div className="grid gap-3 sm:grid-cols-4">
-        <Tile label="Fair value / share" value={fmtRs(fair)} sub={iv90 ? `90% interval ${fmtRs(iv90.low)} – ${fmtRs(iv90.high)} (past coverage ${(iv90.coverage * 100).toFixed(1)}% on ${iv90.n} cases)` : v.range_per_share ? `80% range ${fmtRs(v.range_per_share[0])} – ${fmtRs(v.range_per_share[1])}` : a.gap_source} />
+        <Tile label="Fair value / share" value={fmtRs(fair)} sub={iv90 ? `90% interval ${fmtRs(iv90.low)} – ${fmtRs(iv90.high)} (${coverageText(iv90)})` : v.range_per_share ? `80% range ${fmtRs(v.range_per_share[0])} – ${fmtRs(v.range_per_share[1])}` : a.gap_source} />
         <Tile label="Price" value={fmtRs(a.market.price)} sub={a.market.price_date ? `PSX close ${a.market.price_date}` : "no recent price"} />
         <Tile label="Valuation gap" value={a.gap === null ? "—" : `${a.gap >= 0 ? "+" : ""}${(a.gap * 100).toFixed(0)}%`} sub={`BUY ≥ +${(a.threshold * 100).toFixed(0)}% • valued by ${a.gap_source}`} />
         <Tile label="Peers" value={`${a.peers.peers.length}`} sub={`${a.peers.strength} peer group`} />
       </div>
+
+      {ret && ret90 && (
+        <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+          <span className="font-semibold text-slate-700">6-month return vs the PSX market:</span>{" "}
+          {signedPct(ret.point_pct)} for the {ret.k} most similar past cases; 90% interval{" "}
+          {signedPct(ret90.low_pct)} to {signedPct(ret90.high_pct)} (past coverage{" "}
+          {(ret90.test_coverage * 100).toFixed(1)}% on {ret90.test_n} test cases). Wide: the valuation gap explains
+          little of 6-month returns.
+        </p>
+      )}
 
       {tr && <TrackRecordBox tr={tr} />}
 

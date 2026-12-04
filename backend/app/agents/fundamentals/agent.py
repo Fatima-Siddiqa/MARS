@@ -32,7 +32,9 @@ from app.agents.fundamentals.valuation.predict import Valuation, inference_featu
 from app.ingestion.psx_eod import BASE_URL as PSX_DAILY_URL
 from app.schemas.agent_output import AgentName, AgentOutput, AgentStatus, Evidence, Stance
 
-CALLS = {"BUY": Stance.BULLISH, "HOLD": Stance.NEUTRAL, "AVOID": Stance.BEARISH}
+CALLS = {"BUY": Stance.BULLISH, "HOLD": Stance.NEUTRAL, "AVOID": Stance.BEARISH,
+         "NO CALL": Stance.NEUTRAL}
+NO_CALL = "NO CALL"  # no valuation possible: neither a HOLD nor a signal
 PEER_FACTOR = {"adequate": 1.0, "weak": 0.8, "none": 0.6}
 BASELINE_FIT = 0.3  # confidence factor when only the peer baseline is available
 # Symbols used elsewhere in MARS (frontend list, news, price files) -> official PSX symbol.
@@ -142,6 +144,10 @@ def run_analysis(ticker: str, as_of: date | None = None) -> dict:
             score = 0.0  # signal withheld: no usable direction
     meta = companies().loc[s.ticker]
     iv = intervals.fair_value_interval(val.implied_value_per_share, s.sector)
+    ret = intervals.excess_interval(math.log1p(val.gap)) if val.gap is not None else None
+    if gap is None:
+        # Nothing to value the company with: say so instead of a HOLD that looks like a view.
+        call, score, conf = NO_CALL, 0.0, 0.0
     return _plain(
         {
             "ticker": s.ticker,
@@ -192,6 +198,7 @@ def run_analysis(ticker: str, as_of: date | None = None) -> dict:
             "peer_baseline": base,
             "valuation": val,
             "intervals": iv,
+            "return_interval": ret,
             "warnings": s.warnings,
             "_snapshot": s,
         }
@@ -254,12 +261,30 @@ def _evidence(a: dict, s: dict) -> list[Evidence]:
         ev.append(
             Evidence(
                 claim=line,
-                source_name="MARS fundamentals evaluation, Phase 2 (conformal prediction)",
+                source_name="MARS fundamentals evaluation, Phases 2-3 (conformal prediction)",
                 source_type="model",
                 excerpt=f"Split conformal on out-of-sample valuation errors up to "
                 f"{iv['calibrated_through']}; walk-forward coverage {lv['coverage']:.1%} on "
-                f"{lv['n']} unseen company-years. Describes the model's past error, not a "
-                "promise about future prices.",
+                f"{lv['n']} development company-years"
+                + (f", {lv['test_coverage']:.1%} on {lv['test_n']} locked test company-years"
+                   if lv.get("test_n") else "")
+                + ". Describes the model's past error, not a promise about future prices.",
+            )
+        )
+    ret = a.get("return_interval")
+    if ret and (line := intervals.return_sentence(ret)):
+        lv = ret["levels"]["90"]
+        ev.append(
+            Evidence(
+                claim=line,
+                source_name="MARS fundamentals evaluation, Phase 3 (conformal prediction)",
+                source_type="model",
+                excerpt=f"Median 6-month excess return of the {ret['k']} past cases with the "
+                f"closest valuation gap (of {ret['reference_cases']} with known outcomes, up to "
+                f"{ret['reference_through']}), ± the split-conformal radius. Coverage measured "
+                f"walk-forward on {lv['test_n']} locked test cases "
+                f"[{lv['test_wilson_lo']:.1%}, {lv['test_wilson_hi']:.1%}]. Very wide: the "
+                "valuation gap explains little of 6-month returns.",
             )
         )
     p = a["peers"]
@@ -283,7 +308,7 @@ def to_agent_output(a: dict) -> AgentOutput:
     v, call = a["valuation"], a["call"]
     if a["gap"] is None:
         status = AgentStatus.DEGRADED if a["ratio_coverage"] > 0 else AgentStatus.UNAVAILABLE
-        summary = f"{a['ticker']}: HOLD (no valuation possible). " + "; ".join(
+        summary = f"{a['ticker']}: no call (no valuation possible). " + "; ".join(
             a["warnings"] or [v.get("reason") or "insufficient data"]
         )
     else:
@@ -298,6 +323,8 @@ def to_agent_output(a: dict) -> AgentOutput:
             summary += " " + a["track_record"]["sentence"]
         if a.get("intervals"):
             summary += " " + (intervals.sentence(a["intervals"]) or "")
+        if a.get("return_interval"):
+            summary += " " + (intervals.return_sentence(a["return_interval"]) or "")
     findings = []
     for name in (
         "pe",
@@ -324,6 +351,9 @@ def to_agent_output(a: dict) -> AgentOutput:
     iv = a.get("intervals")
     if iv and (line := intervals.sentence(iv)):
         findings.insert(0, line)
+    ret = a.get("return_interval")
+    if ret and (line := intervals.return_sentence(ret)):
+        findings.insert(1 if iv else 0, line)
     for c in v["contributions"][:3]:
         findings.append(f"Model driver: {c['label']} {c['effect_pct']:+.0%} on fair value")
     risks = list(a["warnings"])
@@ -340,10 +370,14 @@ def to_agent_output(a: dict) -> AgentOutput:
         risks.append("No filed balance sheet keyed for this company: balance-sheet ratios missing.")
     sec = (iv or {}).get("sector_check")
     if sec and sec.get("under"):
+        parts = [
+            f"{period} {x['80']:.0%} at 80% / {x['90']:.0%} at 90% ({x['n']} cases)"
+            for period, x in ((p, sec.get(p)) for p in ("development", "test"))
+            if x
+        ]
         risks.append(
             f"Fair-value intervals under-covered in past tests for {a['company']['sector']} "
-            f"({sec['80']:.0%} at 80%, {sec['90']:.0%} at 90%, {sec['n']} cases): treat the "
-            "interval as too narrow for this sector."
+            f"({'; '.join(parts)}): treat the interval as too narrow for this sector."
         )
     de = rmap.get("debt_to_equity")
     if de and de["value"] is not None and de["value"] > 2:
@@ -363,6 +397,7 @@ def to_agent_output(a: dict) -> AgentOutput:
             "confidence_method",
             "track_record",
             "intervals",
+            "return_interval",
         )
     }
     metrics.update(
