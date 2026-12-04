@@ -122,7 +122,12 @@ function adaptFx(raw: BackendAgentOutput): AgentOutput {
   const indicators = Array.isArray(m.indicators) ? (m.indicators as Indicator[]) : [];
   // 90% conformal range IF the rupee weakens 5% over the next 20 trading days (backend scoring.scenario_ranges)
   const r9 = m.range_90 as
-    | { coverage_target: number; coverage_measured?: number | null; scenarios: { pkr_move_pct: number; low_pct: number; high_pct: number }[] }
+    | {
+        coverage_target: number;
+        coverage_measured?: number | null;
+        coverage_n?: number | null;
+        coverage_scope?: "this stock" | "all stocks";
+        scenarios: { pkr_move_pct: number; low_pct: number; high_pct: number }[] }
     | null
     | undefined;
   const weak5 = r9?.scenarios.find((s) => s.pkr_move_pct === 5);
@@ -135,6 +140,8 @@ function adaptFx(raw: BackendAgentOutput): AgentOutput {
             low_pct: weak5.low_pct,
             high_pct: weak5.high_pct,
             coverage_measured: r9.coverage_measured,
+            coverage_n: r9.coverage_n,
+            coverage_scope: r9.coverage_scope,
           }
         : undefined,
     ticker: raw.ticker,

@@ -30,7 +30,11 @@ export function headline(d: AgentOutput): { label: string; value: number; hint?:
     return {
       label: "Range accuracy",
       value: d.range90.coverage_measured,
-      hint: "Share of back-tested cases where the real 20-day result vs KSE-100 fell inside the stated 90% range.",
+      hint:
+        `Share of back-tested cases where the real 20-day result vs KSE-100 fell inside the stated 90% range` +
+        (d.range90.coverage_n
+          ? ` (${d.range90.coverage_scope === "this stock" ? `${d.ticker} only` : "all stocks"}, ${d.range90.coverage_n.toLocaleString()} cases).`
+          : "."),
       trackRecord: d.confidence,
     };
   }

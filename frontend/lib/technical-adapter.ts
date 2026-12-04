@@ -106,6 +106,8 @@ export function adaptTechnical(b: BackendTechnical): AgentOutput {
           low_pct: m.range_90.low_pct,
           high_pct: m.range_90.high_pct,
           coverage_measured: m.range_90.coverage_measured,
+          coverage_n: m.range_90.coverage_n,
+          coverage_scope: m.range_90.coverage_scope,
         }
       : undefined,
     technical:

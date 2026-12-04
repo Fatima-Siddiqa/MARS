@@ -41,8 +41,10 @@ export type Range90 = {
   high_pct: number;
   centre_pct: number;
   vol_20d_pct: number;
-  /** Share of out-of-sample outcomes that fell inside ranges built this way. */
+  /** Share of out-of-sample outcomes that fell inside ranges built this way (this stock if available). */
   coverage_measured?: number | null;
+  coverage_n?: number | null;
+  coverage_scope?: "this stock" | "all stocks";
 };
 
 /** Technical agent: trained-model details (absent for rule-based fallback and mock mode). */
@@ -166,7 +168,15 @@ export type AgentOutput = {
   /** Technical agent: trained-model estimate, reliability evidence and the written report. */
   technical?: TechnicalDetail;
   /** 90% conformal range shown under the confidence bar (technical and FX agents). */
-  range90?: { label: string; low_pct: number; high_pct: number; coverage_measured?: number | null };
+  range90?: {
+    label: string;
+    low_pct: number;
+    high_pct: number;
+    coverage_measured?: number | null;
+    /** Back-tested cases behind coverage_measured, and whether they are this stock's own. */
+    coverage_n?: number | null;
+    coverage_scope?: "this stock" | "all stocks";
+  };
 };
 
 export type AgentState =
