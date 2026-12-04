@@ -74,6 +74,7 @@ export default function FundamentalsPanel({ ticker }: { ticker: string }) {
   const fair = v.implied_value_per_share ?? a.peer_baseline.implied_value_per_share;
   const families = FAMILY_ORDER.filter((f) => a.ratios.some((r) => r.family === f));
   const tr = a.track_record ?? null;
+  const iv90 = a.intervals?.levels?.["90"] ?? null;
 
   return (
     <section className={`${card} space-y-6`}>
@@ -110,7 +111,7 @@ export default function FundamentalsPanel({ ticker }: { ticker: string }) {
       </header>
 
       <div className="grid gap-3 sm:grid-cols-4">
-        <Tile label="Fair value / share" value={fmtRs(fair)} sub={v.range_per_share ? `80% range ${fmtRs(v.range_per_share[0])} – ${fmtRs(v.range_per_share[1])}` : a.gap_source} />
+        <Tile label="Fair value / share" value={fmtRs(fair)} sub={iv90 ? `90% interval ${fmtRs(iv90.low)} – ${fmtRs(iv90.high)} (past coverage ${(iv90.coverage * 100).toFixed(1)}% on ${iv90.n} cases)` : v.range_per_share ? `80% range ${fmtRs(v.range_per_share[0])} – ${fmtRs(v.range_per_share[1])}` : a.gap_source} />
         <Tile label="Price" value={fmtRs(a.market.price)} sub={a.market.price_date ? `PSX close ${a.market.price_date}` : "no recent price"} />
         <Tile label="Valuation gap" value={a.gap === null ? "—" : `${a.gap >= 0 ? "+" : ""}${(a.gap * 100).toFixed(0)}%`} sub={`BUY ≥ +${(a.threshold * 100).toFixed(0)}% • valued by ${a.gap_source}`} />
         <Tile label="Peers" value={`${a.peers.peers.length}`} sub={`${a.peers.strength} peer group`} />

@@ -25,6 +25,7 @@ from app.agents.fundamentals.data.loader import Snapshot, build_snapshot, compan
 from app.agents.fundamentals.features import Ratio, compute_ratios, coverage
 from app.agents.fundamentals.peers import PeerResult, baseline, compare, peer_universe
 from app.agents.fundamentals.valuation import confidence as calibrated
+from app.agents.fundamentals.valuation import intervals
 from app.agents.fundamentals.valuation.calibrate import load_calibration
 from app.agents.fundamentals.valuation.market_level import level_cached
 from app.agents.fundamentals.valuation.predict import Valuation, inference_features, value
@@ -140,6 +141,7 @@ def run_analysis(ticker: str, as_of: date | None = None) -> dict:
         if track["abstained"]:
             score = 0.0  # signal withheld: no usable direction
     meta = companies().loc[s.ticker]
+    iv = intervals.fair_value_interval(val.implied_value_per_share, s.sector)
     return _plain(
         {
             "ticker": s.ticker,
@@ -189,6 +191,7 @@ def run_analysis(ticker: str, as_of: date | None = None) -> dict:
             "peers": peers,
             "peer_baseline": base,
             "valuation": val,
+            "intervals": iv,
             "warnings": s.warnings,
             "_snapshot": s,
         }
@@ -245,6 +248,20 @@ def _evidence(a: dict, s: dict) -> list[Evidence]:
                 f"{tm.get('r2', float('nan')):.2f} on {tm.get('n')} unseen company-years.",
             )
         )
+    iv = a.get("intervals")
+    if iv and (line := intervals.sentence(iv)):
+        lv = iv["levels"]["90"]
+        ev.append(
+            Evidence(
+                claim=line,
+                source_name="MARS fundamentals evaluation, Phase 2 (conformal prediction)",
+                source_type="model",
+                excerpt=f"Split conformal on out-of-sample valuation errors up to "
+                f"{iv['calibrated_through']}; walk-forward coverage {lv['coverage']:.1%} on "
+                f"{lv['n']} unseen company-years. Describes the model's past error, not a "
+                "promise about future prices.",
+            )
+        )
     p = a["peers"]
     if p["peers"]:
         ev.append(
@@ -279,6 +296,8 @@ def to_agent_output(a: dict) -> AgentOutput:
         )
         if a.get("track_record"):
             summary += " " + a["track_record"]["sentence"]
+        if a.get("intervals"):
+            summary += " " + (intervals.sentence(a["intervals"]) or "")
     findings = []
     for name in (
         "pe",
@@ -302,6 +321,9 @@ def to_agent_output(a: dict) -> AgentOutput:
                 else ""
             )
             findings.append(f"{r['label']}: {val}{peer}")
+    iv = a.get("intervals")
+    if iv and (line := intervals.sentence(iv)):
+        findings.insert(0, line)
     for c in v["contributions"][:3]:
         findings.append(f"Model driver: {c['label']} {c['effect_pct']:+.0%} on fair value")
     risks = list(a["warnings"])
@@ -316,6 +338,13 @@ def to_agent_output(a: dict) -> AgentOutput:
         risks.append(f"Peer group is {a['peers']['strength']} ({len(a['peers']['peers'])} peers).")
     if a["company"]["coverage"] and "no filed" in a["company"]["coverage"]:
         risks.append("No filed balance sheet keyed for this company: balance-sheet ratios missing.")
+    sec = (iv or {}).get("sector_check")
+    if sec and sec.get("under"):
+        risks.append(
+            f"Fair-value intervals under-covered in past tests for {a['company']['sector']} "
+            f"({sec['80']:.0%} at 80%, {sec['90']:.0%} at 90%, {sec['n']} cases): treat the "
+            "interval as too narrow for this sector."
+        )
     de = rmap.get("debt_to_equity")
     if de and de["value"] is not None and de["value"] > 2:
         risks.append(f"High leverage: debt / equity {de['value']:.1f}x.")
@@ -333,6 +362,7 @@ def to_agent_output(a: dict) -> AgentOutput:
             "ratio_coverage",
             "confidence_method",
             "track_record",
+            "intervals",
         )
     }
     metrics.update(

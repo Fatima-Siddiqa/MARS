@@ -64,7 +64,16 @@ export type FundAnalysis = {
     test_metrics: { n?: number; median_abs_pct_error?: number; r2?: number };
     reason: string | null;
   };
+  intervals?: FundIntervals | null;
   warnings: string[];
+};
+
+export type IntervalLevel = { low: number; high: number; radius_log: number; coverage: number; n: number };
+export type FundIntervals = {
+  method: string;
+  calibrated_through: string;
+  levels: Record<string, IntervalLevel>;
+  sector_check?: { n: number; under: boolean; [level: string]: number | boolean };
 };
 
 export async function fetchFundamentalsAnalysis(ticker: string, signal?: AbortSignal): Promise<FundAnalysis> {

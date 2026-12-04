@@ -89,7 +89,12 @@ the peer median; fewer than 3 peers is reported as a weak peer group.
 | **gradient-boosted trees (chosen)** | 1,131 | **0.588** | **61%** | **0.85** |
 
 Fair value per share = exp(prediction + market level) / shares. The 80% range comes from the
-model's own test errors. Explanations use SHAP (effect of each input against a typical PSX
+model's own test errors. The app and synthesis also show a **conformal 90% interval** ("Fair value
+PKR X–Y (90% interval; historical coverage Z% on N cases)"): split conformal on the model's
+out-of-sample log errors up to the locked-period cutoff, with coverage measured walk-forward
+(`docs/fundamentals_evaluation/phase2_results.md`; radii in `models/conformal_intervals.json`,
+written by `python -m app.agents.fundamentals.evaluation.phase2`). Companies in a sector where past
+coverage fell short get a risk note. Explanations use SHAP (effect of each input against a typical PSX
 company). If no model value can be formed, a transparent peer baseline (peer median P/E, or
 P/B for banks and loss-makers, times the company's own figure) is used and labelled as such.
 
