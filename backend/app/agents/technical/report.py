@@ -33,7 +33,7 @@ from app.schemas.agent_output import Evidence, Stance
 
 log = logging.getLogger(__name__)
 
-PROMPT_VERSION = "tech-report-v3"  # v3: regime-neutral confidence (new cache)
+PROMPT_VERSION = "tech-report-v4"  # v3: regime-neutral confidence; v4: conformal 90% range
 CACHE_DIR = ARTIFACT_DIR / "reports"
 CARD_SOURCE = "MARS technical model card (walk-forward evaluation on PSX data)"
 MODEL_SOURCE = "MARS technical model (calibrated Random Forest)"
@@ -90,6 +90,7 @@ class FactContext:
     train_base: list[float] = field(default_factory=lambda: [0.24, 0.52, 0.24])
     regime: str | None = None
     reliability: dict | None = None  # model.reliability_for(...) result used for confidence
+    range90: dict | None = None  # conformal.range_pct(...) result (None for old artifacts)
 
 
 @dataclass
@@ -215,6 +216,20 @@ def build_facts(c: FactContext) -> list[dict]:
         f"Probability of a big move versus the index in either direction: {p.p_big_move:.0%}"
         + (f" (typical level in testing: {tail_base:.0%})." if tail_base else "."),
     )
+    r9 = c.range90
+    if r9:
+        cov = ((card or {}).get("conformal") or {}).get("coverage")
+        add(
+            "M4",
+            "model",
+            f"{r9['coverage_target']:.0%} range for the return relative to the KSE-100 over the "
+            f"next {r9['horizon_days']} trading days: {r9['low_pct']:+.1f}% to "
+            f"{r9['high_pct']:+.1f}%. "
+            "Ranges built this way are meant to contain the outcome 90% of the time"
+            + (f"; in out-of-sample testing they contained it {cov:.1%} of the time."
+               if cov else ".")
+            + " A wide range means the model cannot narrow the outcome down much.",
+        )
     for i, d in enumerate(c.drivers_score, 1):
         add(
             f"T{i}",

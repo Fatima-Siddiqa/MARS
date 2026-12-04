@@ -17,10 +17,11 @@ The rule-based family scores are still returned in `metrics.families` as descrip
 
 import time
 
+import numpy as np
 import pandas as pd
 
 from app.agents.base import BaseAgent
-from app.agents.technical import explain, model, report, scoring
+from app.agents.technical import conformal, explain, model, report, scoring
 from app.agents.technical.features import (
     FAMILIES,
     FEATURE_COLS,
@@ -261,6 +262,13 @@ class TechnicalAgent(BaseAgent):
         d_score = sorted(occ, key=lambda d: -abs(d["effect_score"]))[:3]
         d_move = sorted(occ, key=lambda d: -abs(d["effect_move"]))[:2]
         rel = model.reliability_for(card, regime, pred.margin)
+        range90 = conformal.range_pct(
+            bundle.get("conformal"),
+            np.array([pred.probs[c] for c in model.CLASSES]),
+            conformal.vol_20d(df["Close"]),
+        )
+        if range90 and card and card.get("conformal"):
+            range90["coverage_measured"] = card["conformal"].get("coverage")
         conf = scoring.model_confidence(rel["value"], q["quality"])
         ctx = report.FactContext(
             ticker=ticker,
@@ -277,6 +285,7 @@ class TechnicalAgent(BaseAgent):
             freshness=fresh,
             train_base=list(bundle["base_rates_train"]),
             regime=regime,
+            range90=range90,
             reliability=rel,
         )
         facts = report.build_facts(ctx)
@@ -307,6 +316,7 @@ class TechnicalAgent(BaseAgent):
                     "score_raw": round(pred.score_raw, 4),
                     "p_big_move": round(pred.p_big_move, 4),
                     "p_big_move_typical": tail_base,
+                    "range_90": range90,
                     "decision_rule": pred.decision,
                     "margin": round(pred.margin, 4),
                     "thresholds": (
