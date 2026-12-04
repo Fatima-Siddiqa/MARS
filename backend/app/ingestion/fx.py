@@ -38,6 +38,8 @@ NAME_TO_CODE = {
     "swiss franc": "CHF", "saudi arabian riyal": "SAR", "thai baht": "THB",
     "turkish lira": "TRY", "u.a.e. dirham": "AED", "u.k. pound sterling": "GBP",
     "u.s. dollar": "USD", "euro": "EUR",
+    # spellings used by the EasyData CSV (the archive workbook uses the ones above)
+    "saudi riyal": "SAR", "swedish krona": "SEK", "hon kong dollar": "HKD",
 }
 
 
@@ -51,7 +53,7 @@ def _code_from_series_name(name: str) -> str | None:
 
 def parse_csv(path: Path) -> pd.DataFrame:
     """EasyData long format -> wide DataFrame (index Date, columns ISO codes)."""
-    d = pd.read_csv(path)
+    d = pd.read_csv(path, dtype=str)  # all text; values are converted below (no mixed-type warning)
     d["Date"] = pd.to_datetime(d["Observation Date"], format="%d-%b-%Y", errors="coerce")
     d["code"] = d["Series name"].map(_code_from_series_name)
     d["value"] = pd.to_numeric(d["Observation Value"], errors="coerce")
