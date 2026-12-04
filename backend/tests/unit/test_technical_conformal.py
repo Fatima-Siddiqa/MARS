@@ -1,0 +1,46 @@
+import numpy as np
+import pandas as pd
+
+from app.agents.technical import conformal
+
+
+def _block(n=2000, seed=0):
+    rng = np.random.default_rng(seed)
+    z = rng.standard_normal(n)
+    y = np.where(z > 0.5, 2, np.where(z < -0.5, 0, 1))
+    p = np.full((n, 3), 1 / 3)
+    return z, p, y
+
+
+def test_split_conformal_covers_about_ninety_percent_on_fresh_data():
+    z, p, y = _block(seed=1)
+    cf = conformal.fit(z, p, y)
+    zt, pt, _ = _block(seed=2)
+    lo, hi = conformal.interval_z(cf, pt)
+    cov = np.mean((zt >= lo) & (zt <= hi))
+    assert 0.87 <= cov <= 0.93
+    assert abs(cf["q"] - 1.645) < 0.15  # ~ the normal 90% half-width
+
+
+def test_range_is_in_percent_and_scales_with_volatility():
+    z, p, y = _block()
+    cf = conformal.fit(z, p, y)
+    calm = conformal.range_pct(cf, np.array([1 / 3] * 3), 0.02)
+    wild = conformal.range_pct(cf, np.array([1 / 3] * 3), 0.08)
+    assert calm["low_pct"] < 0 < calm["high_pct"]
+    assert wild["high_pct"] - wild["low_pct"] > 3 * (calm["high_pct"] - calm["low_pct"])
+    assert calm["coverage_target"] == 0.9
+
+
+def test_missing_conformal_or_volatility_gives_no_range():
+    assert conformal.range_pct(None, np.array([1 / 3] * 3), 0.05) is None
+    z, p, y = _block()
+    assert conformal.range_pct(conformal.fit(z, p, y), np.array([1 / 3] * 3), None) is None
+
+
+def test_vol_20d_matches_label_scaling():
+    rng = np.random.default_rng(3)
+    close = pd.Series(100 * np.exp(np.cumsum(rng.normal(0, 0.01, 300))))
+    v = conformal.vol_20d(close)
+    assert 0.03 < v < 0.06  # 1% daily x sqrt(20) ~ 4.5%
+    assert conformal.vol_20d(close.head(10)) is None

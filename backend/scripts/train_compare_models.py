@@ -93,6 +93,7 @@ def build_panel(seq_len: int) -> tuple[pd.DataFrame, dict[str, np.ndarray]]:
         p["pos"] = np.arange(len(df))
         p["ticker"] = t
         p["z"] = z
+        p["vol"] = vol  # 20-day volatility at the prediction date (for the conformal range in %)
         p["label_end"] = pd.Series(df.index, index=df.index).shift(-HORIZON)
         # keep only days where ALL 16 features exist (and, for the LSTM, for the whole window),
         # so every model trains/tests on exactly the same complete rows (no fillna(0) guessing)

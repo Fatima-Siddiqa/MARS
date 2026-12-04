@@ -56,6 +56,7 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 
+from app.agents.technical import conformal
 from scripts.train_compare_models import (
     CLASSES,
     FEATURE_COLS,
@@ -167,8 +168,12 @@ def run_walk_forward(panel: pd.DataFrame, args) -> dict:
         sc_va = score_of(cal.predict_proba(logit_feats(p_va_raw)))
         lo, hi = two_sided_thresholds(sc_va, args.coverage)
         prior = np.bincount(ytr, minlength=3) / len(ytr)
-        d = te[["date", "ticker", "z"]].reset_index(drop=True)
+        p_va = cal.predict_proba(logit_feats(p_va_raw))
+        cf = conformal.fit(va["z"].to_numpy(), p_va, yva)  # 90% range, calibration block only
+        c_lo, c_hi = conformal.interval_z(cf, p_te)
+        d = te[["date", "ticker", "z", "vol"]].reset_index(drop=True)
         d["y"], d["fold"], d["lo"], d["hi"] = yte, label, lo, hi
+        d["cf_lo"], d["cf_hi"], d["cf_q0"] = c_lo, c_hi, cf["q_no_model"]
         for j, c in enumerate(CLASSES):
             d[f"raw_{c}"] = p_te_raw[:, j]
             d[f"cal_{c}"] = p_te[:, j]
@@ -295,6 +300,34 @@ def run_walk_forward(panel: pd.DataFrame, args) -> dict:
             "skill_shrunk": r4(shrink(skill_of(b_r), int(m.sum()), skill)),
         }
 
+    # conformal 90% range: is the stated coverage TRUE out of sample?
+    zr = D["z"].to_numpy()
+    covered = (zr >= D["cf_lo"].to_numpy()) & (zr <= D["cf_hi"].to_numpy())
+    covered0 = np.abs(zr) <= D["cf_q0"].to_numpy()
+    width_z = (D["cf_hi"] - D["cf_lo"]).to_numpy()
+    width_pct = width_z * D["vol"].to_numpy() * 100
+    cov_bs = np.array([covered[i].mean() for i in res])
+    conformal_card = {
+        "method": "split conformal, |z - centre| scores on the 12m calibration block before each "
+        "test year; centre = calibrated P(class) x class-mean z (technical/conformal.py)",
+        "target_coverage": round(1 - conformal.ALPHA, 2),
+        "coverage": r4(covered.mean()),
+        "coverage_ci": [r4(v) for v in pct_ci(cov_bs)],
+        "coverage_no_model": r4(covered0.mean()),
+        "mean_width_z": r4(width_z.mean()),
+        "mean_width_z_no_model": r4((2 * D["cf_q0"]).mean()),
+        "median_width_pct": r4(float(np.nanmedian(width_pct))),
+        "by_fold": [
+            {"fold": f, "coverage": r4(covered[g.index].mean()),
+             "width_z": r4(width_z[g.index].mean())}
+            for f, g in D.groupby("fold", sort=True)
+        ],
+        "by_regime": {
+            str(n): {"n": int((reg == n).sum()), "coverage": r4(covered[reg == n].mean())}
+            for n in sorted(set(reg)) if n != "unknown" and (reg == n).sum() >= 200
+        },
+    }
+
     # conviction: are calls with a larger top-minus-second margin more accurate?
     conv = {}
     for lvl, mk in (("strong", strong), ("weak", ~strong)):
@@ -404,6 +437,7 @@ def run_walk_forward(panel: pd.DataFrame, args) -> dict:
         },
         "by_fold": by_fold,
         "by_regime": by_regime,
+        "conformal": conformal_card,
     }
     card["verdict"] = {
         "beats_random": card["bal_acc"]["beats_random"],
@@ -432,6 +466,8 @@ def fit_final(panel: pd.DataFrame, args) -> dict:
     center = float(np.median(sc_cal))
     scale = float(np.quantile(np.abs(sc_cal - center), 0.95))
     raw_sc = score_of(p_ca_raw)
+    p_ca = calibrator.predict_proba(logit_feats(p_ca_raw))
+    conf_art = conformal.fit(cal["z"].to_numpy(), p_ca, yca)
     prior = np.bincount(ytr, minlength=3) / len(ytr)
     art = {
         "model": model,
@@ -447,6 +483,7 @@ def fit_final(panel: pd.DataFrame, args) -> dict:
         "scale": max(scale, 1e-6),
         "ref": np.median(Xtr, axis=0).astype(np.float32),
         "base_rates_train": prior.tolist(),
+        "conformal": conf_art,
         "trained_through": str(train["date"].max().date()),
         "calibrated_on": f"{cal['date'].min().date()}..{cal['date'].max().date()}",
         "n_train": int(len(train)),
@@ -503,6 +540,14 @@ def print_card(c: dict) -> None:
           json.dumps(c["reliability"], indent=1))
     t = c["calls_threshold_rule"]
     print(f"old threshold rule (not shipped): bal acc {t['bal_acc']} CI {t['bal_acc_ci']}")
+    cf = c.get("conformal")
+    if cf:
+        print(
+            f"conformal {cf['target_coverage']:.0%} range: coverage {cf['coverage']} CI "
+            f"{cf['coverage_ci']} | width z {cf['mean_width_z']} (no model "
+            f"{cf['mean_width_z_no_model']}) | median width {cf['median_width_pct']}% | "
+            f"by fold {[f['coverage'] for f in cf['by_fold']]}"
+        )
     print("verdict:", c["verdict"])
 
 
@@ -549,6 +594,7 @@ def main() -> None:
                 "decision",
                 "raw_scale",
                 "margin_threshold",
+                "conformal",
                 "created_at",
             )
         }
