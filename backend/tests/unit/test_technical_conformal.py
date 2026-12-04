@@ -44,3 +44,24 @@ def test_vol_20d_matches_label_scaling():
     v = conformal.vol_20d(close)
     assert 0.03 < v < 0.06  # 1% daily x sqrt(20) ~ 4.5%
     assert conformal.vol_20d(close.head(10)) is None
+
+
+def test_volatility_groups_fix_coverage_for_calm_and_volatile_rows():
+    # residual spread NOT proportional to vol: calm rows have relatively fat residuals
+    rng = np.random.default_rng(5)
+    n = 8000
+    vol = rng.uniform(0.02, 0.2, n)
+    scale = np.where(vol < 0.065, 2.0, np.where(vol > 0.155, 0.6, 1.0))
+    z = rng.standard_normal(n) * scale
+    y = np.ones(n, int)
+    p = np.tile([0.0, 1.0, 0.0], (n, 1))
+    half = n // 2
+    cf = conformal.fit(z[:half], p[:half], y[:half], vol=vol[:half])
+    lo, hi = conformal.interval_z(cf, p[half:], vol[half:])
+    zt, vt = z[half:], vol[half:]
+    inside = (zt >= lo) & (zt <= hi)
+    g = conformal.group_of(vt, cf["vol_edges"])
+    for k in range(4):
+        assert 0.85 <= inside[g == k].mean() <= 0.95
+    single = np.abs(zt - conformal.centre(cf, p[half:])) <= cf["q"]
+    assert single[g == 0].mean() < 0.85  # one width for all under-covers the calm group

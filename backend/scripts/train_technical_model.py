@@ -169,11 +169,15 @@ def run_walk_forward(panel: pd.DataFrame, args) -> dict:
         lo, hi = two_sided_thresholds(sc_va, args.coverage)
         prior = np.bincount(ytr, minlength=3) / len(ytr)
         p_va = cal.predict_proba(logit_feats(p_va_raw))
-        cf = conformal.fit(va["z"].to_numpy(), p_va, yva)  # 90% range, calibration block only
-        c_lo, c_hi = conformal.interval_z(cf, p_te)
+        # 90% range, calibration block only, one width per volatility group
+        cf = conformal.fit(va["z"].to_numpy(), p_va, yva, vol=va["vol"].to_numpy())
+        c_lo, c_hi = conformal.interval_z(cf, p_te, te["vol"].to_numpy())
+        c_m = conformal.centre(cf, p_te)
         d = te[["date", "ticker", "z", "vol"]].reset_index(drop=True)
         d["y"], d["fold"], d["lo"], d["hi"] = yte, label, lo, hi
         d["cf_lo"], d["cf_hi"], d["cf_q0"] = c_lo, c_hi, cf["q_no_model"]
+        d["cf_m"], d["cf_qpool"] = c_m, cf["q"]  # pooled q: the pre-Dec-2026 single-width recipe
+        d["cf_group"] = conformal.group_of(te["vol"].to_numpy(), cf["vol_edges"]) + 1
         for j, c in enumerate(CLASSES):
             d[f"raw_{c}"] = p_te_raw[:, j]
             d[f"cal_{c}"] = p_te[:, j]
@@ -304,6 +308,7 @@ def run_walk_forward(panel: pd.DataFrame, args) -> dict:
     zr = D["z"].to_numpy()
     covered = (zr >= D["cf_lo"].to_numpy()) & (zr <= D["cf_hi"].to_numpy())
     covered0 = np.abs(zr) <= D["cf_q0"].to_numpy()
+    covered_pool = np.abs(zr - D["cf_m"].to_numpy()) <= D["cf_qpool"].to_numpy()
     width_z = (D["cf_hi"] - D["cf_lo"]).to_numpy()
     width_pct = width_z * D["vol"].to_numpy() * 100
     cov_bs = np.array([covered[i].mean() for i in res])
@@ -325,6 +330,19 @@ def run_walk_forward(panel: pd.DataFrame, args) -> dict:
         "by_regime": {
             str(n): {"n": int((reg == n).sum()), "coverage": r4(covered[reg == n].mean())}
             for n in sorted(set(reg)) if n != "unknown" and (reg == n).sum() >= 200
+        },
+        "volatility_groups": "q fitted separately in 4 groups (quartiles of 20d vol in the "
+        "calibration block); group 1 = calmest",
+        "by_vol_group": {
+            str(k): {"n": int(m.sum()), "coverage": r4(covered[m].mean()),
+                     "coverage_single_width": r4(covered_pool[m].mean())}
+            for k in (1, 2, 3, 4) for m in [D["cf_group"].to_numpy() == k] if m.any()
+        },
+        "coverage_single_width": r4(covered_pool.mean()),
+        "by_ticker": {
+            t: {"n": int(len(g)), "coverage": r4(covered[g.index].mean()),
+                "coverage_single_width": r4(covered_pool[g.index].mean())}
+            for t, g in D.groupby("ticker")
         },
     }
 
@@ -467,7 +485,7 @@ def fit_final(panel: pd.DataFrame, args) -> dict:
     scale = float(np.quantile(np.abs(sc_cal - center), 0.95))
     raw_sc = score_of(p_ca_raw)
     p_ca = calibrator.predict_proba(logit_feats(p_ca_raw))
-    conf_art = conformal.fit(cal["z"].to_numpy(), p_ca, yca)
+    conf_art = conformal.fit(cal["z"].to_numpy(), p_ca, yca, vol=cal["vol"].to_numpy())
     prior = np.bincount(ytr, minlength=3) / len(ytr)
     art = {
         "model": model,
@@ -548,6 +566,11 @@ def print_card(c: dict) -> None:
             f"{cf['mean_width_z_no_model']}) | median width {cf['median_width_pct']}% | "
             f"by fold {[f['coverage'] for f in cf['by_fold']]}"
         )
+        print("  by vol group (groups / single width):",
+              {k: (v["coverage"], v["coverage_single_width"])
+               for k, v in cf["by_vol_group"].items()})
+        bt = sorted(cf["by_ticker"].items(), key=lambda kv: kv[1]["coverage"])
+        print("  per stock:", [(t, v["coverage"]) for t, v in bt])
     print("verdict:", c["verdict"])
 
 
