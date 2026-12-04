@@ -17,6 +17,12 @@ code path (app.agents.fx.core.read) is run with data up to that date only. Two t
 2. EXPOSURE validity (what the agent actually claims): in the following week, when the rupee moved
    more than 0.5%, did exposure x rupee move get the sign of the stock's market-adjusted return right?
 
+3. 90% SCENARIO RANGE (conformal): residual r = (excess log return over 20 days - exposure x rupee
+   basket log move over the same 20 days) / 20-day volatility. For each date, q = the split-conformal
+   90% quantile of |r| over the previous 2 years of COMPLETED stock-weeks (labels ended >= 35 days
+   before). Covered if |r| <= q. Measures "if the rupee moves s%, the stock's 20-day result vs KSE-100
+   lies in exposure x s +- q x vol" (scenario ranges in the agent output).
+
 95% intervals: moving-block bootstrap over dates (blocks of 5 weeks, 500 draws).
 Nothing here is fitted on the test data: there are no tuned parameters, only past-data estimates.
 """
@@ -34,7 +40,8 @@ import pandas as pd
 from app.agents.fx import core, scoring
 from app.agents.fx.exposure import MIN_WEEKS, WINDOW_WEEKS
 from app.agents.fx.profiles import get_profile
-from app.agents.fx.state import fx_state
+from app.agents.fx.state import basket_log_level, fx_state
+from app.agents.technical.conformal import ALPHA
 from app.ingestion.fx import load_fx
 from app.ingestion.prices import UNIVERSE, load_benchmark, load_stock
 from app.schemas.agent_output import Stance
@@ -107,6 +114,55 @@ def call_stats(P: pd.DataFrame, k: int, draws: int) -> dict | None:
             "z_diff": round(zdiff(S), 4), "z_diff_ci": block_ci(S, zdiff, draws)}
 
 
+def conformal_quantile(s: np.ndarray, alpha: float = ALPHA) -> float:
+    n = len(s)
+    return float(np.quantile(s, min(1.0, np.ceil((n + 1) * (1 - alpha)) / n), method="higher"))
+
+
+CF_WINDOW, CF_GAP, CF_MIN = pd.Timedelta(days=730), pd.Timedelta(days=35), 200
+
+
+def conformal_eval(P: pd.DataFrame, draws: int) -> dict | None:
+    """Walk-forward check of the 90% scenario range (see module docstring, part 3)."""
+    D = P.dropna(subset=["ex20", "fx20", "vol"]).copy()
+    D = D[D["vol"] > 0]
+    D["r"] = ((D["ex20"] - D["gamma"] * D["fx20"]) / D["vol"]).abs()
+    D["r0"] = (D["ex20"] / D["vol"]).abs()  # same recipe with no FX information
+    q, q0 = {}, {}
+    for d in sorted(D["date"].unique()):
+        cal = D[(D["date"] >= d - CF_WINDOW) & (D["date"] <= d - CF_GAP)]
+        if len(cal) >= CF_MIN:
+            q[d], q0[d] = conformal_quantile(cal["r"].to_numpy()), conformal_quantile(cal["r0"].to_numpy())
+    D = D[D["date"].isin(q)].copy()
+    if D.empty:
+        return None
+    D["q"], D["q0"] = D["date"].map(q), D["date"].map(q0)
+    D["cov"] = (D["r"] <= D["q"]).astype(float)
+    D["cov0"] = (D["r0"] <= D["q0"]).astype(float)
+    big = D["fx20"].abs() > 0.02
+    last = D["date"].max()
+    latest = D[D["date"] >= last - CF_WINDOW]
+    return {
+        "method": "split conformal on |excess - exposure x rupee move| / 20d vol, rolling 2-year "
+                  "calibration of completed stock-weeks",
+        "target_coverage": round(1 - ALPHA, 2), "horizon_days": HORIZON,
+        "n": int(len(D)), "period": f"{D['date'].min().date()} to {last.date()}",
+        "coverage": round(float(D["cov"].mean()), 4),
+        "coverage_ci": block_ci(D, lambda d: float(d["cov"].mean()), draws),
+        "coverage_rupee_move_over_2pct": round(float(D.loc[big, "cov"].mean()), 4) if big.any() else None,
+        "n_rupee_move_over_2pct": int(big.sum()),
+        "coverage_no_fx": round(float(D["cov0"].mean()), 4),
+        "mean_half_width_z": round(float(D["q"].mean()), 4),
+        "mean_half_width_z_no_fx": round(float(D["q0"].mean()), 4),
+        "by_regime": {k: {"n": int(len(g)), "coverage": round(float(g["cov"].mean()), 4)}
+                      for k, g in D.groupby("regime")},
+        "by_year": {str(k): round(float(g["cov"].mean()), 4) for k, g in D.groupby(D["date"].dt.year)},
+        "q_latest": round(conformal_quantile(latest["r"].to_numpy()), 4),
+        "n_cal_latest": int(len(latest)),
+        "cal_latest_period": f"{latest['date'].min().date()} to {last.date()}",
+    }
+
+
 def run(draws: int) -> dict:
     t0 = time.time()
     fx, bench = load_fx(), load_benchmark()
@@ -123,6 +179,11 @@ def run(draws: int) -> dict:
         basket = prof.basket(list(fx.columns))
         wk = core.prepare_weekly(df["Close"], bench, fx, basket)
         z = labels(df["Close"], bench)
+        lc = np.log(df["Close"])
+        lb = np.log(bench.reindex(df.index.union(bench.index)).ffill().reindex(df.index))
+        lv = basket_log_level(fx, basket)
+        lv = lv.reindex(df.index.union(lv.index)).ffill().reindex(df.index)
+        vol20 = lc.diff().rolling(60).std() * np.sqrt(HORIZON)
         dates = wk.stock.index[MIN_WEEKS + 1 :]
         n0 = len(rows)
         for d in dates:
@@ -143,7 +204,9 @@ def run(draws: int) -> dict:
             y = 2 if zz > THR else 0 if zz < -THR else 1
             rows.append({"date": d, "ticker": t, "regime": rd.state.regime, "score": rd.score,
                          "stance": CLASS[rd.stance], "y": y, "z": float(zz), "gamma": rd.exposure.gamma,
-                         "gamma_mkt": rd.exposure.gamma_market, "cert": rd.certainty["value"]})
+                         "gamma_mkt": rd.exposure.gamma_market, "cert": rd.certainty["value"],
+                         "ex20": float(lc.iloc[pos + HORIZON] - lc.iloc[pos] - lb.iloc[pos + HORIZON] + lb.iloc[pos]),
+                         "fx20": float(lv.iloc[pos + HORIZON] - lv.iloc[pos]), "vol": float(vol20.iloc[pos])})
             # exposure validity: next week's same-week reaction (estimate uses weeks <= d only)
             nxt = wk.stock.index[wk.stock.index > d]
             if len(nxt) and rd.exposure.beta_market is not None:
@@ -178,7 +241,7 @@ def run(draws: int) -> dict:
                     "ci": block_ci(C, lambda d: float(d["hit"].mean()), draws),
                     "min_move": COND_MIN_MOVE}
     card = {
-        "version": "fx-walkforward-v2",
+        "version": "fx-walkforward-v3",
         "stance_rule": "stance-v2: bullish/bearish only in PKR stress, |score|>=0.20 and certainty>=0.30",
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "oos_period": f"{P['date'].min().date()} to {P['date'].max().date()}",
@@ -195,6 +258,7 @@ def run(draws: int) -> dict:
         "by_regime": by_regime,
         "conditional": cond_out,
         "calls": {"buy": call_stats(P, 2, draws), "avoid": call_stats(P, 0, draws)},
+        "conformal": conformal_eval(P, draws),
         "verdict": {
             "decision_skill_established": bool(ba_ci[0] > 1 / 3),
             "ic_established": bool(ic_ci[0] > 0),
@@ -223,6 +287,12 @@ def main() -> None:
     if card["conditional"]:
         c = card["conditional"]
         log(f"exposure direction hit (next week, |FX|>{c['min_move']:.1%}): {c['hit']:.3f} CI {c['ci']} n={c['n']}")
+    cf = card["conformal"]
+    if cf:
+        log(f"90% scenario range: coverage {cf['coverage']:.3f} CI {cf['coverage_ci']} n={cf['n']}; "
+            f"rupee move >2%: {cf['coverage_rupee_move_over_2pct']} (n={cf['n_rupee_move_over_2pct']}); "
+            f"half-width z {cf['mean_half_width_z']} (no FX {cf['mean_half_width_z_no_fx']}); "
+            f"by year {cf['by_year']}; q_latest {cf['q_latest']}")
     for side, v in card["calls"].items():
         if v:
             log(f"  {side.upper():5s} calls n={v['n']:4d} hit {v['hit']:.3f} vs {v['base_same_dates']:.3f} same dates;"
