@@ -145,3 +145,14 @@ def test_signal_neighbourhood_judges_tail_signals_on_their_own_cases():
     assert hold["n"] == 600 and hold["signal_rate"] is None  # HOLD uses the HOLD neighbourhood
     sel = C.choose_k_signal(t, threshold=0.5, k=180)
     assert sel["k"] in C.K_SIGNAL_GRID
+
+
+def test_ttm_candidates_stop_at_latest_fiscal_year_end():
+    from datetime import date
+
+    from app.agents.fundamentals.data.loader import _ttm_candidates
+
+    ends = [date(2026, 9, 30), date(2026, 6, 30), date(2026, 3, 31), date(2025, 12, 31),
+            date(2025, 9, 30)]
+    assert _ttm_candidates(ends, 12) == ends[:4]  # down to the December annual, not past it
+    assert _ttm_candidates(ends, 6) == ends[:2]  # June fiscal year: 2026-06-30 is the annual

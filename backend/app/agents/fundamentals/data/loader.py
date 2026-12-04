@@ -378,6 +378,20 @@ def shares_on(f: pd.DataFrame, ticker: str, as_of: date) -> tuple[float, str] | 
 # --- snapshot -----------------------------------------------------------------------------------
 
 
+def _ttm_candidates(ends: list, fy_end_month: int) -> list:
+    """Period ends to try for a trailing twelve-month figure, newest first, down to and
+    including the latest fiscal-year end: an annual figure is always a true twelve-month value
+    (the valuation model is trained on annual figures), and anything older would be staler than
+    the latest annual report."""
+    out = []
+    for end in ends:
+        out.append(end)
+        if _fy_start(end, fy_end_month) == (pd.Timestamp(end) + pd.Timedelta(days=1)
+                                            - pd.DateOffset(years=1)).date():
+            break  # fiscal-year end reached
+    return out
+
+
 def build_snapshot(ticker: str, as_of: date | None = None) -> Snapshot:
     ticker = ticker.upper()
     as_of = as_of or date.today()
@@ -415,12 +429,17 @@ def build_snapshot(ticker: str, as_of: date | None = None) -> Snapshot:
                 flows, note = fill_equivalent(base_flows, a, b)
                 break
         ends = sorted(flows[flows["line_item"] == item]["period_end"].unique(), reverse=True)
-        for end in ends[:3]:  # latest first; fall back if the latest cannot form a TTM
+        for end in _ttm_candidates(ends, fy_month):
             res = ttm(flows, item, end, fy_month)
             if res:
                 snap.ttm[item], snap.ttm_method[item] = res
                 if note:
                     snap.ttm_method[item] += f"; {note}"
+                if end != ends[0] and item in ("net_income", "revenue", "total_income"):
+                    snap.warnings.append(
+                        f"Twelve-month {item} is to {end}: the quarters after it cannot be "
+                        "combined into a trailing figure (prior-year quarters not published)"
+                    )
                 break
         else:
             if item in ("net_income", "revenue", "total_income"):  # others use year-to-date
