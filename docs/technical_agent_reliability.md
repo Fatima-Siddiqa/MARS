@@ -111,6 +111,42 @@ gave a more precise, and smaller, estimate. The synthesis agent should normalise
 scale. Legitimate ways to raise it are more skill (other horizons, volume / sector-relative
 features, regime as an input), each validated with this same walk-forward protocol.
 
+## 3b. 90% range (conformal prediction, added Dec 2026)
+
+The confidence above is a track-record weight for the synthesis agent and is low by construction.
+Users also get an uncertainty statement whose stated level is checked: a **90% range for the
+20-trading-day return relative to the KSE-100** (`metrics.model.range_90`, fact M4, shown under the
+confidence bar and in the reliability panel). Code: `app/agents/technical/conformal.py`.
+
+```
+target         z = 20-day excess return / (60-day daily vol x sqrt(20))      (the model's label)
+centre         m = calibrated P(class) x mean z of that class in the calibration block
+score          s = |z - m| on the 12-month calibration block (the probability calibrator's block)
+half-width     q = ceil((n+1)(1-0.10))/n quantile of s                         (split conformal)
+range (%)      [m - q, m + q] x today's 20-day volatility x 100
+```
+
+Walk-forward check (same 4 folds, 18,853 stock-days; nothing fitted on test data):
+
+| | Value |
+|---|---|
+| Coverage of the 90% ranges | **90.3%** (95% CI 88.0% - 92.7%) |
+| Coverage per test year | 80.5%, 88.7%, 91.6%, 94.4% |
+| Mean width (z units) / same recipe without the model (centre 0) | 3.24 / 3.31 (2% narrower) |
+| Median width | 28.7 percentage points (e.g. HBL today: -7.3% to +6.8%) |
+
+Reading: the stated 90% is true on average, so it can be shown to users without inflating anything.
+The ranges are wide and the model narrows them only ~2% versus no model, which is the same finding
+as the skill index in another form. Coverage varies by year (80.5% in 2022-23), because the data are
+not exchangeable (overlapping 20-day labels, changing volatility); adaptive conformal inference
+(Gibbs & Candes 2021) is the documented next step if per-year coverage must be tighter. References:
+Vovk, Gammerman & Shafer 2005; Angelopoulos & Bates 2021 (A Gentle Introduction to Conformal
+Prediction); Gibbs & Candes 2021 (Adaptive Conformal Inference Under Distribution Shift, NeurIPS).
+
+Note: the stance is the raw argmax, while the range centre uses the calibrated probabilities, so a
+BUY stance can come with a centre slightly below 0 (HBL today: centre -0.3%). This is the same
+raw-vs-calibrated difference described in section 2.
+
 ## 4. Reference ("as of") date
 
 `TECHNICAL_REFERENCE_DATE` (env / `.env`) is used when a request gives no `as_of`:
