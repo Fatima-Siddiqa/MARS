@@ -30,7 +30,7 @@ from app.schemas.agent_output import Evidence, Stance
 
 log = logging.getLogger(__name__)
 
-PROMPT_VERSION = "fx-report-v1"
+PROMPT_VERSION = "fx-report-v2"  # v2: regime-neutral confidence (new cache)
 CACHE_DIR = ARTIFACT_DIR / "reports"
 CARD_SOURCE = "MARS FX agent walk-forward evaluation (PSX + SBP data)"
 MODEL_SOURCE = "MARS FX exposure model (augmented market model, weekly returns)"
@@ -208,9 +208,16 @@ def build_facts(c: FactContext) -> list[dict]:
             )
         add(
             "Q3", "reliability",
-            f"Measured reliability in the current FX regime ({c.reliability['source']}): {c.reliability['value']:.0%} "
-            f"of the way from guessing to perfect.",
+            f"Measured reliability ({c.reliability['source']}): {c.reliability['value']:.0%} "
+            f"of the way from guessing to perfect; this is the figure the confidence uses.",
         )
+        rs = c.reliability.get("regime_skill")
+        if rs:
+            add(
+                "Q4", "reliability",
+                f"In past {c.reading.state.regime} periods the reading was {rs['value']:.0%} of the way from "
+                f"guessing to perfect ({rs['n']} stock-weeks); shown for context only, not used in the confidence.",
+            )
     else:
         add("Q1", "reliability", "No walk-forward evaluation file was found, so this agent's reliability is unmeasured and its confidence is set to 0.")
     for i, rk in enumerate(c.risks, 1):
@@ -237,7 +244,7 @@ def template_report(c: FactContext, facts: list[dict]) -> ReportDraft:
         caveat = (" In back-tests this FX reading had little or no measurable skill at explaining the next "
                   "month's relative return, so treat it as context about currency risk, not as a signal.")
     else:
-        caveat = " Back-tests found some measurable skill for this reading in the current FX regime."
+        caveat = " Back-tests found some measurable skill for this reading."
     if e.gamma_market is not None:
         mk = ("moved up" if e.gamma_market > 0 else "moved down") + " relative to the market"
         hist = (f"Over {e.window_start} to {e.window_end} the stock {mk} when the rupee weakened "
