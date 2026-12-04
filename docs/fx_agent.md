@@ -32,7 +32,8 @@ SBP daily FX + PSX prices + KSE-100 + company profile (data/fx_exposure_profiles
     + depreciation-shock term (weeks with the rupee >1% weaker) + rolling 2-year sign stability
  -> blended exposure = precision-weighted mix of g and the profile prior
  -> impact (%) = blended exposure x 3-month basket move;  score = tanh(impact / 3%)
- -> stance: bullish/bearish only if |score| >= 0.20 AND exposure certainty >= 0.30, else neutral
+ -> stance (v2): bullish/bearish only in a PKR STRESS regime AND |score| >= 0.20 AND exposure
+    certainty >= 0.30; neutral in calm / appreciation regimes
  -> scenarios (rupee -5%, +5%, +10%) with 95% ranges; rupee-driven volatility
  -> confidence = overall walk-forward reliability (regime-neutral) x exposure certainty x data quality
  -> fact sheet -> local LLM report (Ollama), verified against the facts -> AgentOutput
@@ -91,32 +92,66 @@ would count twice. So the confidence answers only "how reliable is this agent ov
 the exposure estimate, and how good is the data?"; the per-regime skill is evidence the synthesis
 agent may use when it sets its own regime weights. The technical agent follows the same rule.
 
+## Decision rule (stance-v2, Dec 2026)
+
+**What changed.** The agent now takes a side (bullish / bearish) only when the rupee is in a
+**stress** regime (1-month move > 2%, 3-month > 5%, or robust z > 2 weaker). In calm and
+appreciation regimes it says neutral and shows the exposure and the scenario table. The size and
+certainty gates (|score| >= 0.20, certainty >= 0.30) are the unchanged v1 values; nothing was tuned.
+In stress the 3-month rupee move is positive, so bullish = clearly positive exposure (gains when the
+rupee weakens) and bearish = clearly negative exposure. The regime decides *whether* the agent
+calls; the confidence stays regime-neutral.
+
+**Why.** FX exposure cannot forecast returns on its own: it says how a stock moves *when* the rupee
+moves (Adler & Dumas 1984; Jorion 1990), and short-horizon rupee moves are hard to forecast (Meese &
+Rogoff 1983). Exploratory tests on the walk-forward panel (Dec 2026, 6,879 stock-weeks):
+
+| Test | Result (95% block-bootstrap interval) |
+|---|---|
+| Exposure x realised next-20-day rupee move gets the sign of the excess return (rupee move > 1%) | 55.6% (53.1 - 58.4), chance 50% |
+| Same as a score vs the agent's target (perfect rupee forecast) | rank IC +0.045 (+0.008 - +0.092) |
+| v1 score (exposure x past 3-month rupee move) vs target | rank IC +0.013 (-0.026 - +0.059) |
+| Stress weeks: clearly positive exposure, next-20-day excess return vs other stocks | +1.8% (+0.6 - +3.3) |
+| Stress weeks: clearly negative exposure, next-20-day max drawdown vs other stocks | 2.6 pts deeper (-4.3 - -1.1) |
+
+Exposure is real but small, and outside stress the rupee barely separates PSX stocks, so calls there
+were guesses. **Caveat:** the stress-only rule was chosen after seeing these 2017-2026 results, so the
+walk-forward figures below are not a clean hold-out test of the *choice* of rule (the estimates
+inside it are still out of sample). All stress weeks fall in 2017-2023; 2024-2026 were calm, so the
+agent is currently neutral on every stock, which is the intended behaviour.
+
 ## Evidence (walk-forward, `python -m scripts.fx_walkforward`)
 
 2017-12-13 to 2026-10-28, 6,879 stock-weeks, 23 PSX stocks (13 of them with ~5 years of prices),
-95% moving-block bootstrap intervals. Previous run (10 stocks, 4,370 stock-weeks) in brackets:
+95% moving-block bootstrap intervals. Stance-v1 (calls in every regime) in brackets:
 
 | Measure | Value | 95% interval | Established? |
 |---|---|---|---|
-| Balanced accuracy of the FX stance (chance 0.333) | 0.333 (0.337) | 0.322 - 0.343 | no |
-| Skill index (= the reliability the confidence uses) | **0.000** (0.006) | | |
-| Rank IC, score vs 20-day relative return | +0.012 (+0.036) | -0.026 - +0.058 | no |
-| Exposure direction, next week, rupee move > 0.5% | 51.7% (51.7%) | 49.0% - 53.9% | no |
-| Non-neutral stances | 11.5% of stock-weeks (17.5%) | | |
+| Balanced accuracy of the FX stance (chance 0.333) | 0.335 (0.333) | 0.326 - 0.345 | no |
+| Skill index (= the reliability the confidence uses) | **0.003** (0.000) | | |
+| Rank IC, score vs 20-day relative return | +0.012 (+0.012) | -0.026 - +0.058 | no |
+| Exposure direction, next week, rupee move > 0.5% | 51.7% | 49.0% - 53.9% | no |
+| Non-neutral stances | 7.0% of stock-weeks (11.5%) | | |
+| **BUY calls** (289): outperformed (z > 0.5) vs other stocks on the same dates | **31.1% vs 22.2%**, edge +8.9 pts | +0.5 - +19.2 | **yes** |
+| BUY calls: outcome z vs other stocks on the same dates | +0.23 | +0.07 - +0.48 | yes |
+| AVOID calls (191): underperformed vs other stocks on the same dates | 22.5% vs 24.3%, edge -1.8 pts | -10.4 - +8.6 | no |
 
 | FX regime | n | Balanced acc. | Regime skill (shrunk, context only) |
 |---|---|---|---|
-| PKR stress | 1,689 | 0.345 | 0.016 |
-| PKR calm | 4,702 | 0.331 | 0.000 |
-| PKR appreciation | 488 | 0.311 | 0.000 |
+| PKR stress | 1,689 | 0.345 | 0.017 |
+| PKR calm | 4,702 | 0.333 | 0.000 |
+| PKR appreciation | 488 | 0.333 | 0.001 |
 
-**Reading:** the FX agent is a *risk-context* agent, not a return signal. Its stance has no
-measurable skill at predicting the next month's relative return (balanced accuracy at chance), so
-its regime-neutral confidence is **0** and the synthesis agent should give its stance no weight.
-The only regime with a hint of skill is rupee stress (0.016), which is evidence the synthesis agent
-can weigh when it sets regime weights. The agent's useful outputs for users are the exposure
-estimate, the scenarios (e.g. "if the rupee weakens 10%") and the rupee-driven volatility. Legitimate ways to raise reliability: fill the annual-report
-profiles, add more stocks, test longer horizons. Validate each with this same script.
+**Reading:** in rupee stress, the BUY calls (clearly positive exposure) beat the other stocks on the
+same dates; the AVOID calls did not (their risk effect, deeper drawdowns, shows up in the
+exploratory table, not in the 3-class outcome). Balanced accuracy and therefore the skill index stay
+near chance because the agent is neutral 93% of the time and balanced accuracy scores every neutral
+week as a prediction. The skill index remains the confidence's reliability so that all agents are on
+one scale for synthesis; the call-level hit rates (`fx_card.json` -> `calls`) are the honest figure
+to show users ("when this agent says BUY in rupee stress, the stock beat its peers 31% of the time
+vs 22%"). Other useful outputs: the exposure estimate, the scenarios and the rupee-driven volatility.
+Legitimate ways to raise reliability: fill the annual-report profiles, add more stocks, test longer
+horizons. Validate each with this same script.
 
 ## Running
 
