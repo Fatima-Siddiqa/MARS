@@ -11,6 +11,9 @@ code path (app.agents.fx.core.read) is run with data up to that date only. Two t
    AVOID < -0.5 < HOLD < +0.5 < BUY. The FX stance maps bearish->AVOID, neutral->HOLD,
    bullish->BUY. Balanced accuracy, skill index (bal_acc - 1/3) / (2/3), rank IC of the score.
    Skill per FX regime is shrunk towards the overall value by n / (n + 200 stock-weeks).
+   The stance is directional only in rupee-STRESS weeks (stance-v2, scoring.stance_of).
+   CALL quality: for BUY / AVOID calls, the hit rate vs the base rate of other stocks on the same
+   dates, and the mean outcome z of called stocks minus that of the other stocks on the same dates.
 2. EXPOSURE validity (what the agent actually claims): in the following week, when the rupee moved
    more than 0.5%, did exposure x rupee move get the sign of the stock's market-adjusted return right?
 
@@ -79,6 +82,29 @@ def block_ci(df: pd.DataFrame, fn, draws: int = 500, block: int = 5, seed: int =
         vals.append(fn(pd.concat([groups[d] for d in pick])))
     vals = np.array([v for v in vals if np.isfinite(v)])
     return [round(float(np.quantile(vals, 0.025)), 4), round(float(np.quantile(vals, 0.975)), 4)]
+
+
+def call_stats(P: pd.DataFrame, k: int, draws: int) -> dict | None:
+    """Calls of class k (2 = BUY, 0 = AVOID) vs all other stocks evaluated on the same dates."""
+    dates = P.loc[P["stance"] == k, "date"].unique()
+    S = P[P["date"].isin(dates)].assign(called=lambda d: d["stance"] == k)
+    if not S["called"].any():
+        return None
+    sign = 1 if k == 2 else -1
+
+    def edge(d: pd.DataFrame) -> float:  # hit rate of calls minus base rate of the others
+        c, o = d[d["called"]], d[~d["called"]]
+        return float((c["y"] == k).mean() - (o["y"] == k).mean()) if len(c) and len(o) else float("nan")
+
+    def zdiff(d: pd.DataFrame) -> float:  # oriented: positive = calls went the right way
+        c, o = d[d["called"]], d[~d["called"]]
+        return float(sign * (c["z"].mean() - o["z"].mean())) if len(c) and len(o) else float("nan")
+
+    c, o = S[S["called"]], S[~S["called"]]
+    return {"n": int(len(c)), "n_dates": int(len(dates)),
+            "hit": round(float((c["y"] == k).mean()), 4), "base_same_dates": round(float((o["y"] == k).mean()), 4),
+            "edge": round(edge(S), 4), "edge_ci": block_ci(S, edge, draws),
+            "z_diff": round(zdiff(S), 4), "z_diff_ci": block_ci(S, zdiff, draws)}
 
 
 def run(draws: int) -> dict:
@@ -152,7 +178,8 @@ def run(draws: int) -> dict:
                     "ci": block_ci(C, lambda d: float(d["hit"].mean()), draws),
                     "min_move": COND_MIN_MOVE}
     card = {
-        "version": "fx-walkforward-v1",
+        "version": "fx-walkforward-v2",
+        "stance_rule": "stance-v2: bullish/bearish only in PKR stress, |score|>=0.20 and certainty>=0.30",
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "oos_period": f"{P['date'].min().date()} to {P['date'].max().date()}",
         "n": int(len(P)),
@@ -167,6 +194,7 @@ def run(draws: int) -> dict:
         "ic": {"value": round(ic, 4), "ci": ic_ci},
         "by_regime": by_regime,
         "conditional": cond_out,
+        "calls": {"buy": call_stats(P, 2, draws), "avoid": call_stats(P, 0, draws)},
         "verdict": {
             "decision_skill_established": bool(ba_ci[0] > 1 / 3),
             "ic_established": bool(ic_ci[0] > 0),
@@ -195,6 +223,10 @@ def main() -> None:
     if card["conditional"]:
         c = card["conditional"]
         log(f"exposure direction hit (next week, |FX|>{c['min_move']:.1%}): {c['hit']:.3f} CI {c['ci']} n={c['n']}")
+    for side, v in card["calls"].items():
+        if v:
+            log(f"  {side.upper():5s} calls n={v['n']:4d} hit {v['hit']:.3f} vs {v['base_same_dates']:.3f} same dates;"
+                f" edge {v['edge']:+.3f} CI {v['edge_ci']}; z diff {v['z_diff']:+.3f} CI {v['z_diff_ci']}")
     for k, v in card["by_regime"].items():
         log(f"  {k:18s} n={v['n']:5d} bal_acc={v['bal_acc']:.3f} skill_shrunk={v['skill_shrunk']:.3f} ic={v['ic']:+.3f}")
     log(f"verdict: {card['verdict']}")
