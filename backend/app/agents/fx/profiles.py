@@ -45,10 +45,12 @@ class Profile:
     def statement_net(self) -> float | None:
         """Net foreign-currency share of the business: revenue side minus cost side, in -1..1.
         Foreign-currency debt counts on the cost side at half weight (it is a balance-sheet, not a
-        flow, exposure). None until the annual-report fields are filled."""
+        flow, exposure). None unless the report discloses BOTH the revenue and the cost side: a
+        missing side is unknown, not zero (an exporter with undisclosed imported costs would
+        otherwise look fully long USD). A side the report shows to be negligible is entered as 0."""
         s = self.statement or {}
         rev, cost = s.get("usd_revenue_share"), s.get("usd_cost_share")
-        if rev is None and cost is None:
+        if rev is None or cost is None:
             return None
         net = float(rev or 0.0) - float(cost or 0.0) - 0.5 * float(s.get("fx_debt_share_of_debt") or 0)
         return max(-1.0, min(1.0, net))

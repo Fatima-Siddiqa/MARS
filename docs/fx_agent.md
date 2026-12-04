@@ -63,7 +63,47 @@ walk-forward protocol.
   `fx_gain_loss_pct_pbt` (exchange gain/loss / profit before tax), `report_year`, `source_url`.
   Then net FX share = revenue share - cost share - 0.5 x FX-debt share becomes the prior (s.e. 0.15)
   instead of the sign-only prior (+-0.10, s.e. 0.25), and data quality rises from 0.85 to 1.0.
+  The report-based prior is only formed when **both** the revenue and the cost side are disclosed.
+  A missing side means unknown, not zero: otherwise Systems (86% export revenue, undisclosed foreign
+  costs) would get a prior of +0.86, far above its measured exposure of about +0.35.
 * Tickers without an entry fall back to the sector default (sector from `data/ticker_map.csv`).
+
+#### What the FY2025 annual reports gave (filled Dec 2026)
+
+All 23 reports were read (`data/raw/annual_reports/`, gitignored). Each profile's `statement` block
+records the figures, the PDF page each came from, and a note. Annual reports rarely state the
+imported share of costs, so only two companies have both sides:
+
+| Ticker | FX revenue share | FX cost share | Net (prior) | Market-estimated exposure (median, walk-forward) |
+|---|---|---|---|---|
+| LUCK | 0.264 (exports) | 0.386 (imported coal) | -0.12 | -0.18 |
+| PTCL | 0.086 (international) | 0.105 (foreign operator charges) | -0.02 | -0.09 |
+
+Both report-based priors have the same sign as the market estimate and a similar size. The others keep
+the sign prior, with their figures stored as evidence:
+* SYS: 86% export revenue.
+* HUBC: 57% USD-indexed capacity revenue; debt is passed through the tariff.
+* SEARL: 9% exports.
+* PAKT: 10% exports.
+* NESTLE: 2.5% exports.
+* SAZEW: about 0% exports.
+* PSO: exposure is passed through import-parity pricing.
+* Banks: net USD open positions, which SBP caps at a small share of equity.
+* E&Ps, fertilizer and autos: no split is disclosed.
+
+Caveat: the FY2025 figures are applied to every walk-forward date, which is a mild look-ahead.
+
+Effect on the walk-forward: none worth reporting.
+
+| Measure | Before | After |
+|---|---|---|
+| Skill index | 0.0031 | 0.0024 |
+| Balanced accuracy | 0.3354 | 0.3349 |
+| 90% range coverage | 0.9069 | 0.9066 |
+| PTCL coverage | 0.864 | 0.862 |
+| LUCK coverage | 0.922 | 0.922 |
+
+The profiles add documented evidence and raise LUCK's and PTCL's data quality. They do not add forecasting skill.
 
 ### Confidence
 

@@ -152,6 +152,9 @@ def test_profile_statement_prior():
     assert p.prior()[0] == pytest.approx(0.3) and "2025" in p.prior()[2]
     q = profiles.Profile("Y", prior_sign=-1)
     assert q.prior()[0] == pytest.approx(-profiles.SIGN_ONLY_PRIOR) and not q.has_statement
+    # only one side disclosed (e.g. export share but no imported-cost share): unknown, keep the sign prior
+    r = profiles.Profile("Z", prior_sign=1, statement={"usd_revenue_share": 0.86, "usd_cost_share": None})
+    assert not r.has_statement and r.prior()[0] == pytest.approx(profiles.SIGN_ONLY_PRIOR)
 
 
 def test_repo_profiles_cover_price_universe():
