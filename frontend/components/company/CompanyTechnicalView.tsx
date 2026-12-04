@@ -8,7 +8,7 @@ import ModelEstimateCard from "@/components/company/technical/ModelEstimateCard"
 import ReliabilityCard from "@/components/company/technical/ReliabilityCard";
 import ReportCard, { type ReportPhase } from "@/components/company/technical/ReportCard";
 import { fetchAgent, fetchTechnicalReport } from "@/lib/api";
-import { SIGNAL_BADGE, SIGNAL_LABEL, confidenceBar, pct } from "@/lib/format";
+import { SIGNAL_BADGE, SIGNAL_LABEL, confidenceBar, headline, pct } from "@/lib/format";
 import type { AgentOutput } from "@/lib/types";
 
 type State = { status: "loading" } | { status: "error"; message: string } | { status: "success"; data: AgentOutput };
@@ -146,13 +146,22 @@ export default function CompanyTechnicalView({ ticker }: { ticker: string }) {
               )}
             </div>
             <div className="w-40 text-right">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                {data.technical ? "Reliability × data" : "Confidence"}
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400" title={headline(data).hint}>
+                {headline(data).label}
               </div>
-              <div className="text-xl font-bold">{pct(data.confidence)}</div>
+              <div className="text-xl font-bold">{pct(headline(data).value)}</div>
               <div className="mt-1 h-1.5 w-full rounded bg-slate-100">
-                <div className={`h-1.5 rounded ${confidenceBar(data.confidence)}`} style={{ width: pct(data.confidence) }} />
+                <div className={`h-1.5 rounded ${confidenceBar(headline(data).value)}`} style={{ width: pct(headline(data).value) }} />
               </div>
+              {data.range90 && (
+                <div className="mt-1 text-[11px] text-slate-500">
+                  90% range: {data.range90.low_pct.toFixed(1)}% to {data.range90.high_pct > 0 ? "+" : ""}
+                  {data.range90.high_pct.toFixed(1)}%
+                </div>
+              )}
+              {headline(data).trackRecord != null && (
+                <div className="text-[11px] text-slate-400">Track record vs guessing: {pct(data.confidence)}</div>
+              )}
             </div>
           </div>
 
