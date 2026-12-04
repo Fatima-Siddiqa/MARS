@@ -25,35 +25,43 @@ LOOKBACK_DAYS = 456  # ~15 months: the latest annual result should be published 
 
 
 @lru_cache(maxsize=1)
-def _annual(mtime: float) -> pd.DataFrame:
+def _annual_long(mtime: float) -> pd.DataFrame:
+    """Every version of every annual profit / EPS figure, with its publication date."""
     s = pd.read_csv(STATEMENTS_CSV)
-    s = (
-        s[s["period_kind"] == "annual"]
-        .sort_values("version")
-        .drop_duplicates(["ticker", "line_item", "period_end"], keep="last")
+    s = s[(s["period_kind"] == "annual") & s["line_item"].isin(["net_income", "eps_reported"])]
+    s = s[["ticker", "line_item", "period_end", "version", "value", "published_at"]].copy()
+    s["published_at"] = pd.to_datetime(s["published_at"])
+    return s
+
+
+def annual_profits(as_of=None) -> pd.DataFrame:
+    """Latest annual profit per company-year as known on `as_of` (point in time: a restated
+    figure counts only from its own publication date). Without `as_of`: latest versions."""
+    s = _annual_long(STATEMENTS_CSV.stat().st_mtime if STATEMENTS_CSV.exists() else 0.0)
+    if as_of is not None:
+        s = s[s["published_at"] <= pd.Timestamp(as_of)]
+    s = s.sort_values(["version", "published_at"]).drop_duplicates(
+        ["ticker", "line_item", "period_end"], keep="last"
     )
     w = s.pivot_table(
         index=["ticker", "period_end"], columns="line_item", values="value", aggfunc="last"
     ).reset_index()
+    if not {"net_income", "eps_reported"} <= set(w.columns):
+        return pd.DataFrame(columns=["ticker", "published_at", "shares", "profit_m"])
     pub = s.groupby(["ticker", "period_end"])["published_at"].max().reset_index()
     w = w.merge(pub, on=["ticker", "period_end"])
     w = w[(w["net_income"] > 0) & (w["eps_reported"].abs() >= 0.05)]
     w["shares"] = w["net_income"] * 1000 / w["eps_reported"]
     w = w[w["shares"] > 0]
     w["profit_m"] = w["net_income"] / 1000
-    w["published_at"] = pd.to_datetime(w["published_at"])
     return w[["ticker", "published_at", "shares", "profit_m"]]
-
-
-def annual_profits() -> pd.DataFrame:
-    return _annual(STATEMENTS_CSV.stat().st_mtime if STATEMENTS_CSV.exists() else 0.0)
 
 
 def level_on(d) -> float | None:
     """Median log P/E of listed companies on date d (None if too few companies)."""
     d = pd.Timestamp(d)
-    a = annual_profits()
-    a = a[(a["published_at"] <= d) & (a["published_at"] > d - pd.Timedelta(days=LOOKBACK_DAYS))]
+    a = annual_profits(as_of=d)
+    a = a[a["published_at"] > d - pd.Timedelta(days=LOOKBACK_DAYS)]
     a = a.sort_values("published_at").drop_duplicates("ticker", keep="last").set_index("ticker")
     w = wide_closes()
     if w.empty:

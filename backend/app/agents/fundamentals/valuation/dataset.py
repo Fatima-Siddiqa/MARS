@@ -100,10 +100,12 @@ def features_from(revenue, profit, prev_revenue, prev_profit, is_bank, sector_co
 
 def build_training_set(save: bool = True) -> pd.DataFrame:
     st = pd.read_csv(STATEMENTS_CSV)
+    # Point in time: each sample is observed when the figures were FIRST published, so it uses
+    # the first version of every figure; later restatements must not leak backwards.
     st = (
         st[st["period_kind"] == "annual"]
-        .sort_values("version")
-        .drop_duplicates(["ticker", "line_item", "period_end"], keep="last")
+        .sort_values(["version", "published_at"])
+        .drop_duplicates(["ticker", "line_item", "period_end"], keep="first")
     )
     comp = company_table()
     listed = (
