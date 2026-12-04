@@ -41,7 +41,11 @@ OGDC, SYS and PTCL (`agent.resolve_ticker`).
   restatements are new versions and never leak backwards; a filed report beats the company page
   for the same fact.
 - **Units:** all money in PKR millions (original units kept). Trailing twelve months (TTM) from
-  discrete quarters or year-to-date + last annual - prior year-to-date.
+  discrete quarters or year-to-date + last annual - prior year-to-date. When the latest quarters
+  cannot be combined (the PSX page lacks the prior-year quarters), the loader steps back period by
+  period down to the latest **fiscal-year (annual) figure**, which is always a true twelve-month
+  value and is what the model is trained on; a warning names the period used. Nothing older than
+  the latest annual report is used.
 - **Missing is not zero:** anything that cannot be computed is `None` with a reason, shown as
   "n/a" in the app.
 - **Same amount, different names:** PSX pages report "total income" where filings report
@@ -49,7 +53,12 @@ OGDC, SYS and PTCL (`agent.resolve_ticker`).
   exist, periods missing for one are taken from the other, and the TTM method says so; if they
   ever differ, they stay separate. (ENGROH, listed 2025: its PSX quarters for 2026 sum exactly to
   the filed nine-month revenue, so its FY2025 total income completes the TTM.)
-- **Stale data:** a price older than 7 days is not used (the call then falls back to HOLD with a
+- **No valuation possible:** if no twelve-month profit or no recent price exists, the call is
+  **NO CALL** (stance neutral, confidence 0, so synthesis gives it no weight) rather than a HOLD
+  that would look like a view. Coverage on 5 Dec 2026 (354 companies): 336 valued (313 HOLD,
+  12 BUY, 11 AVOID; 49 of them on the latest annual figures) and 18 NO CALL, because their PSX
+  company pages publish sales and EPS but no profit after tax (e.g. AIRLINK, TOWL, SIBL).
+- **Stale data:** a price older than 7 days is not used (the call is then NO CALL with a
   warning); a balance sheet older than 200 days is flagged.
 - **Validation:** `validate_official` checks assets = liabilities + equity, equity = its
   components, share capital vs PSX share count, year-to-date profit = sum of PSX quarters, and
@@ -89,11 +98,10 @@ the peer median; fewer than 3 peers is reported as a weak peer group.
 | **gradient-boosted trees (chosen)** | 1,131 | **0.588** | **61%** | **0.85** |
 
 Fair value per share = exp(prediction + market level) / shares. The 80% range comes from the
-model's own test errors. The app and synthesis also show a **conformal 90% interval** ("Fair value
-PKR X–Y (90% interval; historical coverage Z% on N cases)"): split conformal on the model's
-out-of-sample log errors up to the locked-period cutoff, with coverage measured walk-forward
-(`docs/fundamentals_evaluation/phase2_results.md`; radii in `models/conformal_intervals.json`,
-written by `python -m app.agents.fundamentals.evaluation.phase2`). Companies in a sector where past
+model's own test errors. The app and synthesis also show a **conformal 90% interval**: split conformal on the model's
+out-of-sample log errors up to the locked-period cutoff, with coverage measured walk-forward on
+development data and then on the locked test period (section 7a; radii in
+`models/conformal_intervals.json`, written by `python -m app.agents.fundamentals.evaluation.publish`). Companies in a sector where past
 coverage fell short get a risk note. Explanations use SHAP (effect of each input against a typical PSX
 company). If no model value can be formed, a transparent peer baseline (peer median P/E, or
 P/B for banks and loss-makers, times the company's own figure) is used and labelled as such.
@@ -162,10 +170,38 @@ a hand-made score.
 ### 7. Output
 
 The shared `AgentOutput` (contract unchanged): `stance` bullish / neutral / bearish = BUY /
-HOLD / AVOID, `score`, `confidence`, summary (ends with the track-record sentence), key
-findings, risks (including a withheld signal), evidence with PSX sources, and `metrics`
-(`call`, `gap`, `valuation`, ratios, peers, calibration, `confidence_method`, `track_record`,
-data dates).
+HOLD / AVOID (NO CALL = neutral with confidence 0), `score`, `confidence`, summary (track-record
+sentence, then the two intervals), key findings, risks (including a withheld signal and sectors
+whose intervals under-covered), evidence with PSX sources, and `metrics` (`call`, `gap`,
+`valuation`, ratios, peers, calibration, `confidence_method`, `track_record`, `intervals`,
+`return_interval`, data dates). Example lines:
+
+- "Fair value PKR 54.70–928.57 (90% interval; historical coverage 89.8% on 412 development cases
+  and 94.4% on 675 later test cases)."
+- "6-month return vs the PSX market: -9.3% for the 30 most similar past cases (90% interval
+  -46.6% to +54.0%; historical coverage 94.9% on 394 test cases)."
+
+### 7a. Rigorous evaluation (December 2026)
+
+Protocol fixed in advance in `docs/fundamentals_evaluation/evaluation_plan.md`; every number is
+produced by re-runnable code and every run is in `experiments_log.csv`. The most recent 12 months
+(observations after 20 May 2025) were locked and read once, with frozen code (commit `4a4700e`).
+
+| | Development (to May 2025) | Locked test (after May 2025) |
+|---|---|---|
+| Monthly IC of gap vs 6-month excess return | +0.093 (12 months, NW p 0.023) | +0.102 (7 months, all positive) |
+| Raw BUY hit rate vs chance | 57.8% vs 46.3% (45 calls) | 50.7% vs 51.3% (69) |
+| Raw AVOID hit rate vs chance | 67.9% vs 53.3% (28) | 61.5% vs 49.0% (52, p 0.047) |
+| Agent BUY / AVOID (after the track-record gate) | 0 / 0 calls | 6 of 11 / 4 of 9 right: not above chance |
+| Fair-value 90% interval coverage | 89.8% (412) | 94.4% (675) |
+| Fair-value 80% interval coverage | 77.7% (412) | 86.1% (675) |
+| 6-month return 90% interval coverage | not testable (10 cases) | 94.9% (394) |
+
+Reading: the valuation gap carries a small, consistent signal about later returns, but single
+BUY / AVOID calls are not reliably better than chance, so the agent's honest default is HOLD with
+wide, verified intervals. Over-coverage in the test period comes from calmer markets (median
+absolute 6-month excess return 0.165 vs 0.205), not leakage. Reports:
+`phase1_results.md`, `phase2_results.md`, `final_results.md` in `docs/fundamentals_evaluation/`.
 
 ### 8. Running and automation
 
@@ -175,6 +211,9 @@ python -m app.agents.fundamentals.pipeline               # daily refresh (add --
 python -m app.agents.fundamentals.valuation.train        # retrain + test report
 python -m app.agents.fundamentals.valuation.calibrate    # recalibrate the threshold
 python -m app.agents.fundamentals.valuation.confidence   # rebuild track record + validation
+python -m app.agents.fundamentals.evaluation.phase1      # evaluation on development data
+python -m app.agents.fundamentals.evaluation.phase2      # conformal intervals, development data
+python -m app.agents.fundamentals.evaluation.publish     # write the tested intervals for the app
 uvicorn app.main:app --reload                            # GET /agents/fundamentals/HBL
 ```
 
@@ -202,7 +241,11 @@ restart it after a refresh.
 - Single-company fair values are uncertain (median error 61%); read the call with its range and
   confidence.
 - Short return history (2024-2026); confidence intervals are wide and calibration by bin is noisy.
-- BUY calls showed no reliable edge in 2025-26; AVOID calls did.
+- BUY / AVOID calls showed no reliable edge on the locked test period (section 7a).
+- Intervals give coverage over all companies, not per sector; sectors with short coverage get a
+  risk note. The return-interval reference cases end with the last evaluated outcomes (published
+  5 Dec 2026) and are not refreshed by the daily pipeline.
+- Survivorship: the training universe contains only companies still listed.
 - PSX closes are not dividend-adjusted; windows with a one-day fall over 40% are excluded.
 - Historical share counts are profit / reported EPS.
 - ENGROH's growth ratios compare FY2025 with FY2024 as published on PSX (about -96% / -97%),

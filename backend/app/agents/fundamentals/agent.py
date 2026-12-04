@@ -308,8 +308,13 @@ def to_agent_output(a: dict) -> AgentOutput:
     v, call = a["valuation"], a["call"]
     if a["gap"] is None:
         status = AgentStatus.DEGRADED if a["ratio_coverage"] > 0 else AgentStatus.UNAVAILABLE
+        reasons = [r for r in [v.get("reason"), *a["warnings"]] if r]
+        if v.get("reason", "").startswith("trailing twelve-month profit") and not any(
+            "net_income" in w for w in a["warnings"]
+        ):
+            reasons[0] = "The PSX company page publishes no profit after tax for this company"
         summary = f"{a['ticker']}: no call (no valuation possible). " + "; ".join(
-            a["warnings"] or [v.get("reason") or "insufficient data"]
+            reasons or ["insufficient data"]
         )
     else:
         status = AgentStatus.OK if not a["warnings"] else AgentStatus.DEGRADED
