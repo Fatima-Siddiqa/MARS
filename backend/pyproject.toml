@@ -29,6 +29,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.4"]
 sentiment-model = ["torch", "transformers"]
+evaluation = ["matplotlib>=3.8"]  # fundamentals evaluation plots
 
 [build-system]
 requires = ["setuptools>=68"]
