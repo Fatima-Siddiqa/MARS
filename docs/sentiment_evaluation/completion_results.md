@@ -90,6 +90,28 @@ is dropped as a corporate action.
 - **No tuning on the hold-out.** These results were not used to change the state threshold or
   anything else. Doing so would use up the hold-out.
 
+## 3b. Retraining the adapter on the filtered labels
+
+The rule was fixed beforehand (plan change log). The candidate `runs/ft_filtered` uses the same
+script, base model, settings and seed as `ft1`, but is trained on `train_mix.csv`: the LLM
+labels minus the 111 that the cross-fit filter flagged (867 train / 152
+validation). Both adapters scored the same 150 gold headlines (`training/scripts/compare_adapters.py`,
+output `adapter_comparison.json`).
+
+| Adapter | Accuracy | Macro-F1 | F1 positive / negative / neutral |
+|---|---|---|---|
+| `ft1` (production, unfiltered labels) | 0.787 | 0.795 | 0.719 / 0.892 / 0.774 |
+| `ft_filtered` (filtered labels) | 0.760 | 0.770 | 0.674 / 0.892 / 0.745 |
+
+- **Difference:** the 95% interval of macro-F1(filtered − ft1) is [−0.070, +0.019]. It
+  includes zero, so by the rule **`ft1` stays in production**. The two adapters give the same
+  label on 92% of headlines.
+- **Against plain FinBERT:** the filtered adapter is still clearly better (0.770 vs 0.670;
+  interval of the gain [+0.025, +0.175]).
+- **Reading:** removing the flagged LLM labels did not help. The filter removes some useful
+  examples along with the noisy ones, and with only ~1,000 labels that costs more than it
+  gains. Better labels (human, more negatives) are more likely to help than filtering.
+
 ## 4. Not run
 
 - **Test A (2024-07 to 2026-10-07): return IC of S1 vs S2.** Not run. It was report-only (it

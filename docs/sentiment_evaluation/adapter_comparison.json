@@ -1,0 +1,56 @@
+{
+  "old": "app/agents/sentiment/newsagent/training/runs/ft1/adapter",
+  "new": "app/agents/sentiment/newsagent/training/runs/ft_filtered/adapter",
+  "n": 150,
+  "old_metrics": {
+    "n": 150,
+    "accuracy": 0.7866666666666666,
+    "macro_f1": 0.7949052144082079,
+    "confusion": {
+      "positive": {
+        "positive": 32,
+        "negative": 0,
+        "neutral": 18
+      },
+      "negative": {
+        "positive": 1,
+        "negative": 33,
+        "neutral": 2
+      },
+      "neutral": {
+        "positive": 6,
+        "negative": 5,
+        "neutral": 53
+      }
+    }
+  },
+  "new_metrics": {
+    "n": 150,
+    "accuracy": 0.76,
+    "macro_f1": 0.7701915809026447,
+    "confusion": {
+      "positive": {
+        "positive": 30,
+        "negative": 0,
+        "neutral": 20
+      },
+      "negative": {
+        "positive": 1,
+        "negative": 33,
+        "neutral": 2
+      },
+      "neutral": {
+        "positive": 8,
+        "negative": 5,
+        "neutral": 51
+      }
+    }
+  },
+  "diff_new_minus_old_ci95": [
+    -0.07010420315653736,
+    0.01856697576310795
+  ],
+  "agreement_old_new": 0.92,
+  "decision": "keep old",
+  "rule": "adopt only if the whole 95% interval of macro-F1(new - old) is above zero"
+}
