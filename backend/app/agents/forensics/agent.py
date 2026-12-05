@@ -23,7 +23,7 @@ from app.agents.forensics.rules import (
     severity,
 )
 from app.agents.forensics.text import text_flags
-from app.ingestion.statements import Company, available_companies, resolve
+from app.ingestion.statements import ALIASES, Company, available_companies, resolve
 from app.schemas.agent_output import AgentName, AgentOutput, AgentStatus, Stance
 
 IF_FLAG = 0.95
@@ -36,6 +36,7 @@ QUALITY = {
     "imputed": 0.85,          # one blank quarter filled from the other three
     "no_text": 0.9,           # no audit report on file
     "bank": 0.8,              # bank checks have no tested model behind them
+    "text_only": 0.3,         # no statements on file: only the auditor's report was read
 }
 HISTORY = 12
 
@@ -158,20 +159,61 @@ class ForensicsAgent(BaseAgent):
         return AgentOutput(agent=self.name, ticker=ticker, status=AgentStatus.UNAVAILABLE,
                            warnings=[why])
 
+    async def text_only(self, ticker: str, key: str, req: pd.Timestamp, why: str) -> AgentOutput:
+        """No usable statements, but an annual report may be on file: report what the auditor's
+        report says. A clean audit alone is not a positive signal, so the score is at most 0;
+        a critical finding (going concern, adverse or qualified opinion) still counts in full."""
+        flags, ev, twarn = await text_flags(key, req)
+        if any("No audit report" in w for w in twarn):
+            return self._unavailable(ticker, why)
+        if any("not in this file" in w for w in twarn) and not flags:
+            return self._unavailable(ticker, f"{why}; {twarn[0]}")
+        flags = sorted(flags, key=lambda f: -f.severity)
+        F = severity(flags)
+        score = min(0.0, score_from(F))
+        critical = any(f.critical for f in flags)
+        docs = sorted({e["source_name"] for e in ev}) or ["the annual report on file"]
+        if flags:
+            lead = (f"Only {ticker}'s audit report could be checked: {len(flags)} finding"
+                    f"{'s' if len(flags) > 1 else ''}, led by: {flags[0].label.lower()}.")
+        else:
+            lead = (f"Only {ticker}'s audit report could be checked, and it raised no red flag "
+                    "(no going-concern doubt, modified opinion, restatement or auditor change).")
+        tail = (" The statement-based checks (Beneish, Altman, bank checks) and the trained "
+                "models were not run because no financial statements are on file.")
+        if critical:
+            tail += " A critical flag is present, so the final call cannot be BUY."
+        return AgentOutput(
+            agent=self.name, ticker=ticker, status=AgentStatus.DEGRADED,
+            stance=stance_of(score), score=round(score, 4), confidence=QUALITY["text_only"],
+            summary=lead + tail, key_findings=[f"{f.label}: {f.detail}" for f in flags[:5]],
+            risks=[f.label for f in flags if f.severity >= 0.15 or f.critical],
+            evidence=explain.text_evidence(ev), warnings=[why] + twarn,
+            metrics={"version": "text-only", "F": round(F, 4), "flags": [f.dict() for f in flags],
+                     "gates": {"critical_flag": critical, "altman_distress": False},
+                     "documents": docs, "requested_date": str(req.date()),
+                     "quality": {"text_only": QUALITY["text_only"]}},
+        )
+
     async def analyze(self, ticker: str, as_of: str | None = None) -> AgentOutput:
         ticker = ticker.upper()
         req = pd.Timestamp(as_of).normalize() if as_of else pd.Timestamp.today().normalize()
         c = resolve(ticker)
-        if c is None or c.country != "Pakistan":
-            return self._unavailable(ticker, f"No financial statements on file for {ticker}")
+        if c is not None and c.country != "Pakistan":
+            return self._unavailable(ticker, f"{ticker} is not a PSX company")
+        if c is None:
+            return await self.text_only(ticker, ALIASES.get(ticker, ticker), req,
+                                        f"No financial statements on file for {ticker}")
         panel = await asyncio.to_thread(_psx_panel, c.is_bank)
         d = panel[(panel["key"] == c.key)] if not panel.empty else panel
         if d.empty:
-            return self._unavailable(ticker, "Statement files missing (data/raw/statements)")
+            return await self.text_only(ticker, c.key, req,
+                                        "Statement files missing (data/raw/statements)")
         need = "loan_growth" if c.is_bank else "m_score"
         d = d[(d["available"] <= req) & d[need].notna()].sort_values("period")
         if d.empty:
-            return self._unavailable(ticker, f"No usable statements were public by {req.date()}")
+            return await self.text_only(ticker, c.key, req,
+                                        f"No usable statements were public by {req.date()}")
 
         row = d.iloc[[-1]]
         r = row.iloc[0]

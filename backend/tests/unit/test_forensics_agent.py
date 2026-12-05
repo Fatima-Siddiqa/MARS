@@ -435,8 +435,28 @@ async def test_agent_is_deterministic(fake_agent):
     assert a.score == b.score and a.metrics == b.metrics
 
 
-async def test_unknown_ticker_is_unavailable():
+async def test_unknown_ticker_is_unavailable(tmp_path, monkeypatch):
+    monkeypatch.setattr(T, "FILINGS_DIR", tmp_path)
     assert (await A.ForensicsAgent().run("MEBL")).status == AgentStatus.UNAVAILABLE
+
+
+async def test_no_statements_but_audit_report_gives_text_only_result(tmp_path, monkeypatch):
+    monkeypatch.setattr(T, "FILINGS_DIR", tmp_path)
+    (tmp_path / "ABL").mkdir()
+    clean = ("Independent Auditor's Report. In our opinion the statements give a true and fair "
+             "view. The engagement partner on the audit is Mr. X.")
+    (tmp_path / "ABL" / "2026-04-30_annual.txt").write_text(clean, encoding="utf-8")
+    out = await A.ForensicsAgent().run("ABL", "2026-12-01")
+    # a clean audit alone is not bullish; the summary says what was not checked
+    assert out.status == AgentStatus.DEGRADED and out.score == 0.0
+    assert out.stance == Stance.NEUTRAL and out.confidence == A.QUALITY["text_only"]
+    assert out.metrics["version"] == "text-only" and "not run" in out.summary
+    (tmp_path / "ABL" / "2026-04-30_annual.txt").write_text(
+        clean.replace("The engagement partner", AUDIT + " The engagement partner"),
+        encoding="utf-8")
+    out = await A.ForensicsAgent().run("ABL", "2026-12-01")
+    assert out.metrics["gates"]["critical_flag"] and out.score < -0.2
+    assert out.stance == Stance.BEARISH and out.evidence[0].excerpt
 
 
 def test_freshness_follows_ballou():

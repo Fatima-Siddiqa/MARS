@@ -14,7 +14,7 @@ export type BackendForensics = {
   warnings?: string[];
   evidence?: { claim: string; source_name: string; source_url?: string | null; excerpt?: string | null }[];
   metrics?: {
-    company_type: "bank" | "non-bank";
+    company_type?: "bank" | "non-bank";
     F: number;
     F_rule: number;
     flags: ForensicsDetail["flags"];
@@ -52,7 +52,8 @@ export function adaptForensics(b: BackendForensics): AgentOutput {
     as_of: b.as_of?.slice(0, 10),
     risks: b.risks,
     warnings: b.warnings,
-    forensics: m && {
+    // A text-only result (no statements on file, only the audit report) has no statement details.
+    forensics: m?.company_type && {
       companyType: m.company_type,
       severity: m.F,
       ruleSeverity: m.F_rule,
