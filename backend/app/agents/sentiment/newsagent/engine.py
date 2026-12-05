@@ -342,7 +342,19 @@ class Engine:
         cutoff = cutoff_for(as_of, p)
 
         drivers = []
-        if srow and srow.get("n_sub", 0):
+        if srow and p.aggregation == "raw_tone" and not _isnan(srow.get("net_tone")):
+            # The score is the recency-weighted net tone itself: it is the only driver.
+            # The negative share is shown for context and does not enter the score.
+            t = float(srow["net_tone"])
+            drivers.append({"name": "net_tone", "value": round(t, 4), "z": None,
+                            "contribution": round(t, 3),
+                            "direction": ("bullish" if t > 0.02 else "bearish" if t < -0.02
+                                          else "neutral")})
+            if not _isnan(srow.get("neg_share")):
+                drivers.append({"name": "negative_share",
+                                "value": round(float(srow["neg_share"]), 4), "z": None,
+                                "contribution": 0.0, "direction": "context"})
+        elif srow and srow.get("n_sub", 0):
             for name, rawk, zk, sign in (("net_tone", "net_tone", "z_net_tone", 1),
                                          ("tone_change", "tone_change", "z_tone_change", 1),
                                          ("negative_share", "neg_share", "z_neg_share", -1)):

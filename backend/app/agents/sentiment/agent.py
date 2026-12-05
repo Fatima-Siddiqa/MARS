@@ -116,10 +116,15 @@ def _map_output(raw: dict, requested_ticker: str) -> AgentOutput:
             d.get("name"),
             str(d.get("name", "Sentiment driver")).replace("_", " ").title(),
         )
-        findings.append(
-            f"{label}: {d.get('direction', 'neutral')} "
-            f"(value {d.get('value')}, z-score {d.get('z')})."
-        )
+        if d.get("direction") == "context":
+            findings.append(f"{label}: {d.get('value')} (context; not part of the score).")
+        elif d.get("z") is None:
+            findings.append(f"{label}: {d.get('direction', 'neutral')} (value {d.get('value')}).")
+        else:
+            findings.append(
+                f"{label}: {d.get('direction', 'neutral')} "
+                f"(value {d.get('value')}, z-score {d.get('z')})."
+            )
     if not findings:
         findings.append(f"Sentiment state is {state_label}; quality score is {quality:.2f}.")
 

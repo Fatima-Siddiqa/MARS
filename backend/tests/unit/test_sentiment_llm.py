@@ -101,3 +101,12 @@ def test_score_pairs_requires_a_key(monkeypatch):
     monkeypatch.setattr(llm_scorer, "available", lambda: False)
     with pytest.raises(llm_scorer.LLMUnavailable):
         asyncio.run(llm_scorer.score_pairs([("h", "UBL")]))
+
+
+def test_raw_tone_output_explains_score_with_net_tone(tmp_path):
+    conn = _db(tmp_path)
+    eng = Engine(conn, replace(config.DEFAULT_PARAMS, aggregation="raw_tone"))
+    out = eng.output("UBL", date(2026, 10, 3))
+    names = [d["name"] for d in out["drivers"]]
+    assert names[0] == "net_tone" and out["drivers"][0]["z"] is None
+    assert all(d["direction"] == "context" for d in out["drivers"][1:])
