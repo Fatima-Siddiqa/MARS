@@ -42,15 +42,16 @@ services:
     volumes:
       - ollama_data:/root/.ollama
 
-  # Enable once frontend/Dockerfile exists (Aneeqa)
-  # frontend:
-  #   build: ./frontend
-  #   environment:
-  #     NEXT_PUBLIC_API_URL: http://localhost:8000
-  #   ports:
-  #     - "3000:3000"
-  #   depends_on:
-  #     - backend
+  # NEXT_PUBLIC_* values are fixed when the image is built, so the API address is a build argument.
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
 
 volumes:
   pgdata:
