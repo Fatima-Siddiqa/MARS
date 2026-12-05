@@ -110,3 +110,23 @@ def test_raw_tone_output_explains_score_with_net_tone(tmp_path):
     names = [d["name"] for d in out["drivers"]]
     assert names[0] == "net_tone" and out["drivers"][0]["z"] is None
     assert all(d["direction"] == "context" for d in out["drivers"][1:])
+
+
+def test_network_timeout_is_retried(monkeypatch):
+    import httpx
+
+    calls = []
+
+    async def flaky(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 1:
+            raise httpx.ConnectTimeout("timeout")
+        return "YES"
+
+    async def no_sleep(_):
+        return None
+
+    monkeypatch.setattr(llm_scorer, "complete", flaky)
+    monkeypatch.setattr(llm_scorer.asyncio, "sleep", no_sleep)
+    out = asyncio.run(llm_scorer._ask("UBL profit up", "UBL", False, asyncio.Semaphore(1)))
+    assert out[0] == "YES" and len(calls) == 2

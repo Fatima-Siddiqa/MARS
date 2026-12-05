@@ -92,13 +92,14 @@ is dropped as a corporate action.
 
 ## 4. Not run
 
-- **Test A (2024-07 to 2026-10-07): return IC of S1 vs S2.** This would have been reported
-  only; it chooses nothing. It needs LLM labels for about 2,150 company–article pairs, which is
-  2–3 days of the Groq free tier. The gold-set rule had already rejected S2 before Test A could
-  run, so it was not run. To run it:
-  1. Label the pairs: `python -m app.agents.sentiment.newsagent.llm_scorer --since 2024-07-01`.
-     This resumes after the daily limit is reached.
-  2. Compute the comparison: `python -m app.agents.sentiment.newsagent.completion_eval testA --aggregation raw_tone`.
+- **Test A (2024-07 to 2026-10-07): return IC of S1 vs S2.** Not run. It was report-only (it
+  could not change the scorer, which the gold-set rule had already decided) and needs LLM labels
+  for about 2,190 company-article pairs. The Groq free tier allows about 1,000 requests a day, so
+  this takes 2-3 days; labelling was stopped at 80 pairs because of the project deadline. To run
+  it later:
+  1. `python -m app.agents.sentiment.newsagent.llm_scorer --since 2024-07-01` (resumes; repeat
+     daily until nothing is pending).
+  2. `python -m app.agents.sentiment.newsagent.completion_eval testA --aggregation raw_tone`.
 - **LLM labels for hold-out news.** There are none (0 of 216 pairs). The LLM scorer is not in
   production, so the daily pipeline skips it.
 

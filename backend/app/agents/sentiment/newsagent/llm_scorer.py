@@ -110,7 +110,9 @@ async def _ask(headline: str, ticker: str, masked: bool, sem: asyncio.Semaphore)
                     raise
                 wait = float(exc.response.headers.get("retry-after") or 2 ** attempt)
                 await asyncio.sleep(min(wait, 60))
-        raise RateLimited("LLM rate limit: retries exhausted (daily limit reached?)")
+            except httpx.TransportError:  # timeouts, dropped connections: retry with back-off
+                await asyncio.sleep(min(2 ** attempt, 60))
+        raise RateLimited("LLM retries exhausted (daily limit reached or network down?)")
 
 
 async def score_pairs(pairs: list[tuple[str, str]], masked: bool = False) -> list[tuple]:
