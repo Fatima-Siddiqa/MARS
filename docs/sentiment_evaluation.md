@@ -137,7 +137,21 @@ no information.
 - Training labels were LLM-generated; agreement with the 150-headline human gold set is
   70.7%.
 
-## 5. Next steps (not done in this iteration)
+## 5. Completion work (December 2026)
+
+Plan and rules: `docs/sentiment_completion_plan.md` (fixed before any new result). Status:
+
+| Step | Status |
+|---|---|
+| Target-aware LLM scorer (Lopez-Lira & Tang prompt, cached per article/company/model/prompt; `newsagent/llm_scorer.py`) | Built and unit-tested; **waiting for `GROQ_API_KEY`** to run |
+| Gold-set comparison S1 / S2 / S3 (`newsagent/scorer_eval.py`) | Built; needs the key |
+| Aggregation choice, in-sample 2021-2023 (`completion_eval insample`) | **Done**: raw tone IC 0.025 (t 2.04) vs z-score 0.011 (t 0.88); rule selects raw tone |
+| Test A (LLM vs FinBERT, 2024-01 to 2026-10-07) and Hold-out B (2026-10-08 on) | Built; Test A needs LLM labels for 2024+ news |
+| `data_as_of` in the output, DEGRADED when the last refresh is over 2 days old | Done |
+| Pipeline LLM step (skipped without a key, never blocks FinBERT) | Done |
+| Daily scheduled task | Task definition in `backend/scripts/mars_sentiment_refresh_task.xml`; registering it needs the user's approval |
+
+Original next-steps list (for reference):
 
 1. Feature ablation and parameter tuning on 2021-2023 only (start from the raw tone signal).
 2. Human gold set of ~500 headlines with two annotators and Cohen's kappa; relabel training
