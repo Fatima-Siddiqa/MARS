@@ -86,7 +86,12 @@ class Params:
     min_baseline_obs: int = 5
     min_z_obs: int = 36                  # expanding z needs this many points
     z_clip: float = 3.0
+    # Floor on the robust z-score scale. Most days carry no clear news, so the MAD of
+    # tone / negative-share is often ~0 and tiny moves became |z| = 3 (e.g. HBL tone
+    # +0.06 -> z = +3). 0.15 is ~0.7 sd of a typical ticker's daily tone.
+    z_scale_floor: float = 0.15
     state_threshold: float = 0.20        # Bullish > +0.20, Bearish < -0.20
+    min_quality_for_state: float = 0.30  # below this quality the stance is Neutral
     direction_band: float = 0.10         # |tone| above this counts for agreement
     horizon_days: int = 20
     decision_hour_utc: int = 11          # after the PSX close (15:30 PKT = 10:30 UTC)

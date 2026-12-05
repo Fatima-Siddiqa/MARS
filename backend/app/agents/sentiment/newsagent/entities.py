@@ -145,30 +145,40 @@ def _link_tickers(headline, summary, body, outlet_is_pk):
                 "matched_name": best[1],
             })
 
+    # Market round-up: no company in the headline but several named in the body
+    # ("Stocks stage partial recovery...", "Middle East tensions dent investor
+    # confidence"). The tone is about the market, not about each listed name, so the
+    # article goes to the sector / market buckets instead of every ticker it mentions.
+    body_only = [h for h in hits if h["relevance"] < 1.0]
+    if len(body_only) >= 3 and len(body_only) == len(hits):
+        return []
     return hits
 
 
 
-def _is_broad_market_headline(headline):
-    """Detect market-wide movement headlines, not company-specific news."""
-    head = norm(headline)
+MARKET_SUBJECT = re.compile(
+    r"\b(?:PSX|KSE[- ]?100|KSE100|Pakistan Stock Exchange|stock market|equities|"
+    r"stocks|bourse|benchmark index|investor confidence|bulls|bears)\b",
+    re.I,
+)
 
-    market_subject = re.search(
-        r"^\s*(?:PSX|KSE[- ]?100|KSE100|"
-        r"Pakistan Stock Exchange|stock market|equities|shares|"
-        r"stocks|market|benchmark index|bourse)\b",
-        head,
-        re.I,
-    )
-    market_movement = re.search(
-        r"\b(?:fall|falls|fell|drop|drops|dropped|decline|declines|"
-        r"declined|lose|loses|lost|losses|retreat|retreats|retreated|"
-        r"slide|slides|slid|plunge|plunges|plunged|"
-        r"rise|rises|rose|gain|gains|gained|rally|rallies|rallied)\b",
-        head,
-        re.I,
-    )
-    return bool(market_subject and market_movement)
+
+def _is_broad_market_headline(headline):
+    """Market-wide headline (a market wrap or market commentary). For these only a
+    company named in the headline itself may create a ticker link; the old version
+    also required a movement verb, so "Equities end flat ..." slipped through and was
+    linked to every company mentioned in the body."""
+    return bool(MARKET_SUBJECT.search(norm(headline)))
+
+
+# Foreign-market / foreign-economy headlines are not PSX market or sector news even
+# when a Pakistani outlet carries them ("India expected to overtake Japan ...: IMF").
+FOREIGN_HEADLINE = re.compile(
+    r"\b(?:India|Indian|Bangladesh|Sri Lanka|Japan|Japanese|Wall Street|Nifty|Sensex|"
+    r"Nikkei|Dow Jones|Nasdaq|S&P 500|FTSE|Hang Seng)\b",
+    re.I,
+)
+PAKISTAN_HEADLINE = re.compile(r"\b(?:Pakistan|Pakistani|PSX|KSE|SBP|Karachi|rupee|PKR)\b", re.I)
 
 
 
@@ -181,8 +191,14 @@ def link_entities(headline, summary="", body="", outlet_is_pk=False):
     text = norm(" ".join([headline or "", summary or ""]))
     if not (outlet_is_pk or PK_CONTEXT.search(text)):
         return []
+    head = norm(headline)
+    if FOREIGN_HEADLINE.search(head) and not PAKISTAN_HEADLINE.search(head):
+        return []
     out = []
-    for sector, kws in load_sectors().items():
+    # A market wrap is market news: sector keywords in its summary ("telecom",
+    # "banks") do not make it sector news.
+    sectors = {} if _is_broad_market_headline(headline) else load_sectors()
+    for sector, kws in sectors.items():
         for kw in kws:
             if _find(text, kw):
                 out.append(

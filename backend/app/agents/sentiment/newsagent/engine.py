@@ -40,7 +40,7 @@ class Engine:
             """
             SELECT a.id, a.effective_at, a.cluster_id, a.headline, a.outlet, a.url, a.doc_url,
                    a.kind, a.published_at, e.entity_type, e.entity_id, e.relevance,
-                   s.tone_adj, s.p_neg, s.event_tags, s.scorer
+                   s.tone_adj, s.p_pos, s.p_neg, s.p_neu, s.event_tags, s.scorer, s.model_version
             FROM articles a
             JOIN article_entities e ON e.article_id = a.id
             JOIN article_scores s ON s.article_id = a.id
@@ -67,7 +67,10 @@ class Engine:
                     "cred": cred,
                     "rel": r["relevance"],
                     "tone": r["tone_adj"],
+                    "p_pos": r["p_pos"],
                     "p_neg": r["p_neg"],
+                    "p_neu": r["p_neu"],
+                    "model_version": r["model_version"],
                     "title": r["headline"],
                     "outlet": r["outlet"],
                     "url": r["url"],
@@ -137,12 +140,7 @@ class Engine:
         arr = np.asarray(hist, dtype=float)
         med = float(np.median(arr))
         mad = float(np.median(np.abs(arr - med)))
-        scale = 1.4826 * mad
-        if scale <= 0:
-            # MAD-equivalent fallback
-            scale = 1.2533 * float(np.mean(np.abs(arr - med)))
-        if scale <= 0:
-            return 0.0
+        scale = max(1.4826 * mad, self.params.z_scale_floor)
         z = (v - med) / scale
         c = self.params.z_clip
         return max(-c, min(c, z))
@@ -220,17 +218,19 @@ class Engine:
         elif market_row and market_row.get("raw_score") is not None:
             parent_name, parent_val = "market", market_row["raw_score"]
 
-        if s_stock is not None and n >= k:
-            score = s_stock
-        elif not srow and parent_val is None:
+        if not srow and parent_val is None:
             # nothing at any level (methodology 4.5.3)
             score = 0.0
             flags.append("no_recent_news")
         else:
+            # Continuous shrinkage: the stock's own signal gets weight n/(n+k), so a
+            # handful of articles can never produce a full +/-1 on their own. (Before,
+            # n >= k switched shrinkage off entirely: 4 articles gave SYSTEMS -1.0.)
             w = n / (n + k) if (s_stock is not None and n > 0) else 0.0
             pv = parent_val if parent_val is not None else 0.0
             score = w * (s_stock if s_stock is not None else 0.0) + (1 - w) * pv
-            flags.append(f"shrunk_to_{parent_name or 'neutral'}")
+            if w < 0.5:
+                flags.append(f"shrunk_to_{parent_name or 'neutral'}")
             if not srow:
                 flags.append("no_recent_news")
             else:
@@ -251,6 +251,10 @@ class Engine:
         q = max(0.0, min(1.0, q))
         t = p.state_threshold
         state = "Bullish" if score > t else "Bearish" if score < -t else "Neutral"
+        if state != "Neutral" and q < p.min_quality_for_state:
+            # Too little / stale / conflicting evidence to call a direction.
+            state = "Neutral"
+            flags.append("low_quality_neutral")
         return {
             "score": score,
             "quality": q,
@@ -377,6 +381,12 @@ class Engine:
                 }
             )
         outlets = sorted({r["outlet"] for r in window if r["outlet"]})
+        # Model confidence: relevance-weighted mean of FinBERT's top-class probability.
+        probs = [(r["rel"], max(r["p_pos"] or 0.0, r["p_neg"] or 0.0, r["p_neu"] or 0.0))
+                 for r in window if r["p_pos"] is not None]
+        wsum = sum(w for w, _ in probs)
+        model_conf = sum(w * c for w, c in probs) / wsum if wsum > 0 else None
+        scored_with = sorted({r["model_version"] for r in window if r.get("model_version")})
         return {
             "agent": config.AGENT_NAME,
             "ticker": ticker,
@@ -388,6 +398,8 @@ class Engine:
             "drivers": drivers,
             "evidence": evidence,
             "context": {
+                "model_confidence": None if model_conf is None else round(model_conf, 3),
+                "scored_with": scored_with,
                 "articles_in_window": srow["n_articles"] if srow else 0,
                 "effective_articles": round(srow["n_eff"], 2) if srow else 0.0,
                 "window_days": p.window_days,

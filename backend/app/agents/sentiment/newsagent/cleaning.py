@@ -15,6 +15,16 @@ SPORTS = re.compile(
 PRICE_PAGE = re.compile(
     r"(share price today|stock price today|live price|live prices|price history|"
     r"historical data|share price,? |stock quote)", re.I)
+# Template / SEO pages from aggregators (mostly Investify), e.g.
+# "SYS Technical Analysis - Systems Ltd", "HUBC Company Profile - Hub Power Company Ltd",
+# "OGDC - Company profile for ...", "SYS Stock Discussion and Investor Sentiment - Systems Ltd".
+SEO_PAGE = re.compile(
+    # ticker prefix is case-sensitive (all caps); the page-type words are not
+    r"(^[A-Z]{2,8}\s*-?\s*(?i:Company Profile|Company Announcements|Technical Analysis|"
+    r"Stock Discussion|Financial Results\s*&\s*Fundamentals|Fundamentals|Price Target|"
+    r"Dividend History|Competitors)\b|(?i:\bCompany profile for\b)|"
+    r"(?i:\bStock Discussion and Investor Sentiment\b))"
+)
 
 _sources_cache = None
 
@@ -69,7 +79,8 @@ def credibility(outlet):
 
 
 def is_junk(headline):
-    return bool(SPORTS.search(headline or "") or PRICE_PAGE.search(headline or ""))
+    h = headline or ""
+    return bool(SPORTS.search(h) or PRICE_PAGE.search(h) or SEO_PAGE.search(h))
 
 
 def norm_headline(text):
