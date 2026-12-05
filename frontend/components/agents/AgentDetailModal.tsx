@@ -2,9 +2,9 @@
 
 import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
-import { Activity, CheckCircle2, ChartCandlestick, ExternalLink, Layers, ListChecks, ShieldAlert, X } from "lucide-react";
+import { Activity, CheckCircle2, ChartCandlestick, ExternalLink, Layers, ListChecks, X } from "lucide-react";
 import type { AgentConfig } from "@/data/agents";
-import { SIGNAL_BADGE, SIGNAL_LABEL, pct } from "@/lib/format";
+import { SIGNAL_BADGE, SIGNAL_LABEL, headline, pct } from "@/lib/format";
 import type { AgentOutput } from "@/lib/types";
 
 type Props = { agent: AgentConfig; data: AgentOutput; onClose: () => void };
@@ -60,15 +60,20 @@ export default function AgentDetailModal({ agent, data, onClose }: Props) {
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Current finding</div>
               <div className="mt-1 flex items-center gap-2 text-sm">
-                <span className={`rounded-md border px-2.5 py-0.5 text-xs font-bold ${SIGNAL_BADGE[data.signal]}`}>{SIGNAL_LABEL[data.signal]}</span>
+                <span className={`rounded-md border px-2.5 py-0.5 text-xs font-bold ${SIGNAL_BADGE[data.signal]}`}>{data.call ?? SIGNAL_LABEL[data.signal]}</span>
                 <span className="text-slate-500">
                   Weight in Regime: <b className="text-slate-800">{agent.weight}%</b>
                 </span>
               </div>
             </div>
             <div className="text-right">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{data.agent === "sentiment" || data.agent === "forensics" ? "Data quality" : "Confidence"}</div>
-              <div className="text-xl font-bold">{pct(data.confidence)}</div>
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400" title={headline(data).hint}>
+                {headline(data).label}
+              </div>
+              <div className="text-xl font-bold">{pct(headline(data).value)}</div>
+              {headline(data).trackRecord != null && (
+                <div className="text-[11px] text-slate-400">Track record vs guessing: {pct(data.confidence)}</div>
+              )}
             </div>
           </div>
 
@@ -124,11 +129,6 @@ export default function AgentDetailModal({ agent, data, onClose }: Props) {
           {data.chart && data.chart.length > 0 && (
             <Link href="/company" onClick={onClose} className="mr-auto flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100">
               <ChartCandlestick className="h-4 w-4" /> View price charts
-            </Link>
-          )}
-          {data.forensics && (
-            <Link href="/company#forensics" onClick={onClose} className="mr-auto flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100">
-              <ShieldAlert className="h-4 w-4" /> View forensic detail
             </Link>
           )}
           <button onClick={onClose} className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">

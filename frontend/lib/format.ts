@@ -1,4 +1,4 @@
-import type { Signal } from "./types";
+import type { AgentOutput, Signal } from "./types";
 
 // The approved UI says Positive / Neutral / Negative.
 export const SIGNAL_LABEL: Record<Signal, string> = {
@@ -20,3 +20,23 @@ export function confidenceBar(c: number): string {
 }
 
 export const pct = (n: number) => `${Math.round(n * 100)}%`;
+
+/** The headline number on an agent's bar.
+ * Agents with a conformal 90% range (technical, FX) show how often that range contained the real
+ * 20-day result in out-of-sample back-tests (a measured, honest high number). Their track record
+ * vs guessing (`confidence`, which the synthesis agent uses as a weight) is shown as secondary text. */
+export function headline(d: AgentOutput): { label: string; value: number; hint?: string; trackRecord?: number } {
+  if (d.range90?.coverage_measured != null) {
+    return {
+      label: "Range accuracy",
+      value: d.range90.coverage_measured,
+      hint:
+        `Share of back-tested cases where the real 20-day result vs KSE-100 fell inside the stated 90% range` +
+        (d.range90.coverage_n
+          ? ` (${d.range90.coverage_scope === "this stock" ? `${d.ticker} only` : "all stocks"}, ${d.range90.coverage_n.toLocaleString()} cases).`
+          : "."),
+      trackRecord: d.confidence,
+    };
+  }
+  return { label: d.agent === "sentiment" || d.agent === "forensics" ? "Data quality" : "Confidence", value: d.confidence };
+}

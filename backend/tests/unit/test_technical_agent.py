@@ -98,3 +98,57 @@ async def test_missing_benchmark_degrades_gracefully(data_dir, monkeypatch):
     out = await TechnicalAgent().run("TEST", "2022-05-01")
     assert "relative_strength" not in out.metrics["families_used"]
     assert any("benchmark" in w for w in out.warnings)
+
+
+# --------------------------------------------------------------------------- reference date
+@pytest.fixture
+def use_reference(monkeypatch):
+    """Set TECHNICAL_REFERENCE_DATE for one test; the cached settings are reset afterwards."""
+    from app.core import config
+
+    def _set(value):
+        monkeypatch.setenv("TECHNICAL_REFERENCE_DATE", value)
+        monkeypatch.setenv("TECHNICAL_DEMO_MODE", "false")
+        config.get_settings.cache_clear()
+
+    yield _set
+    config.get_settings.cache_clear()
+
+
+async def test_reference_date_data_end_is_dataset_snapshot(data_dir, monkeypatch, use_reference):
+    monkeypatch.setattr(prices, "UNIVERSE", ["TEST", "SHORT"])
+    use_reference("data_end")
+    out = await TechnicalAgent().run("TEST")
+    assert out.metrics["reference_date_mode"] == "data_end"
+    assert out.metrics["requested_date"] == str(prices.dataset_end_date().date())
+    assert out.metrics["quality"]["freshness"] == 1.0  # TEST ends on the snapshot date
+
+
+async def test_reference_date_fixed_and_explicit_as_of(data_dir, use_reference):
+    use_reference("2030-01-01")
+    out = await TechnicalAgent().run("TEST")
+    assert out.metrics["reference_date_mode"] == "fixed"
+    assert out.metrics["requested_date"] == "2030-01-01"
+    assert out.metrics["quality"]["freshness"] == 0.2
+    out = await TechnicalAgent().run("TEST", "2022-05-02")  # explicit as_of always wins
+    assert out.metrics["reference_date_mode"] == "requested"
+
+
+async def test_reference_date_per_stock_never_stale(data_dir, use_reference):
+    use_reference("per_stock")
+    out = await TechnicalAgent().run("TEST")
+    assert out.metrics["quality"]["freshness"] == 1.0
+
+
+def test_reference_date_setting_is_validated():
+    from app.core.config import Settings
+
+    with pytest.raises(ValueError):
+        Settings(technical_reference_date="8 Oct 2026")
+    assert Settings(technical_reference_date="2026-10-08").technical_reference_date == "2026-10-08"
+
+
+def test_regime_unknown_without_benchmark():
+    from app.agents.technical.regime import UNKNOWN, regime_at
+
+    assert regime_at(None, pd.Timestamp("2026-01-01")) == UNKNOWN
