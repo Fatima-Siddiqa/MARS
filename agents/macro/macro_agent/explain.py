@@ -53,8 +53,9 @@ def _series_text(items: list[str]) -> str:
 
 
 def build_facts(*, state: str, score: float, confidence: float, as_of: str, drivers: list[dict],
-                pillars: dict, warnings: list[str], ticker: str | None, sector: str | None) -> dict:
-    return dict(state=state, score=round(score, 2), confidence=round(confidence, 2), as_of=as_of, ticker=ticker,
+                pillars: dict, warnings: list[str], ticker: str | None, sector: str | None,
+                sector_adjusted: bool = False) -> dict:
+    return dict(sector_adjusted=sector_adjusted, state=state, score=round(score, 2), confidence=round(confidence, 2), as_of=as_of, ticker=ticker,
                 sector=sector, drivers=drivers, pillars={k: (None if v is None else round(v, 2)) for k, v in pillars.items()},
                 warnings=warnings)
 
@@ -75,8 +76,10 @@ def plain_summary(facts: dict) -> str:
         tpl = LAYMAN.get(d["feature"])
         if tpl:
             parts.append(tpl.format(v=fmt_value(d["value"], d["unit"])) + TAIL[d["direction"]])
-    if facts["ticker"] and facts.get("sector"):
+    if facts["ticker"] and facts.get("sector") and facts.get("sector_adjusted"):
         parts.append(f"For {facts['ticker']} ({facts['sector'].replace('_', ' ')}) some effects are adjusted for how this sector reacts.")
+    elif facts["ticker"] and facts.get("sector"):
+        parts.append(f"No sector-specific adjustment is applied for {facts['ticker']} ({facts['sector'].replace('_', ' ')}): the market-wide reading is used.")
     if facts["warnings"]:
         parts.append("Please note: " + " ".join(w.rstrip(".") + "." for w in facts["warnings"][:3]))
     return " ".join(parts)

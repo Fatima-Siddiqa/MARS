@@ -261,6 +261,16 @@ tickers:
   NML: textile_export
   GATM: textile_export
   ILP: textile_export
+  PTC: telecom                      # PSX symbol of PTCL
+  ABL: banks
+  AKBL: banks
+  BAFL: banks
+  MEBL: banks                       # Islamic bank
+  EFERT: fertilizer
+  INDU: autos
+  SAZEW: autos
+  NESTLE: food
+  PAKT: tobacco
 sectors:
   oil_gas_producer:
     brent_3m: -1.0                  # oil effect reversed for producers

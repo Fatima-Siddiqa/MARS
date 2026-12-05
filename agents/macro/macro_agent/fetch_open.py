@@ -42,8 +42,10 @@ PINK_PAGE = "https://www.worldbank.org/en/research/commodity-markets"
 
 # series that open sources cannot supply; their synthetic demo files are moved out of data/drop
 NO_OPEN_SOURCE = ("current_account", "remittances")
-# An SBP EasyData export of these replaces the open-source version (the IMF T-bill series ends in 2021).
-SBP_PREFERRED = ("tbill_3m", "policy_rate", "pib_5y")
+# An SBP EasyData export of these replaces the open-source version (the IMF T-bill series ends in 2021;
+# the World Bank CPI and reserves series lag by months). CPI: TS_GP_PT_CPI_M.P00011516 (CPI-YoY-National).
+# Reserves: TS_GP_EXT_PAKRES_M.Z00020 ("Total SBP Reserves").
+SBP_PREFERRED = ("tbill_3m", "policy_rate", "pib_5y", "cpi_yoy", "fx_reserves")
 MANUAL_FREQUENCY = {"policy_rate": "decision", "tbill_3m": "auction", "pib_5y": "auction"}
 
 

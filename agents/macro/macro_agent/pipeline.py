@@ -212,7 +212,8 @@ class MacroPipeline:
             warnings.append("Pillars disagree with the composite direction; treat the signal with caution.")
 
         facts = build_facts(state=state, score=score, confidence=conf, as_of=t.strftime("%Y-%m-%d"), drivers=drivers,
-                            pillars=pillars, warnings=warnings, ticker=ticker, sector=sector)
+                            pillars=pillars, warnings=warnings, ticker=ticker, sector=sector,
+                            sector_adjusted=bool(mult))
         facts["evidence"] = evidence
         summary = plain_summary(facts)
         llm_cfg = dict(cfg.llm)
