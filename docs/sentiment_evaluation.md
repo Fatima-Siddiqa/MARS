@@ -36,20 +36,20 @@ unchanged.
 |---|---|
 | Base model | ProsusAI/finbert (BERT pre-trained on financial news; 3 classes) |
 | Method | LoRA, r = 16, alpha 16, on the attention query/value layers plus the classifier; AdamW lr 2e-4; class-weighted cross-entropy; up to 8 epochs, early stopping on validation macro-F1 (patience 2); seed 1. Script: `training/scripts/finetune_finbert_labelled.py` |
-| Headlines | 1,283 PSX-related headlines (news and PSX announcements, 2018-2026) drawn from the agent's own database: `training/data/labelling_prelabelled.csv` |
+| Headlines | 1,283 PSX-related headlines (news and PSX announcements, 2018-2026) drawn from the agent's own database: `data/training/labelling_prelabelled.csv` |
 | Labels | **All produced by an LLM assistant** (`labelled_by = assistant`), not by a person. No human labels were used in training |
 | Split | Gold set (150) = the whole test set; the rest grouped so near-duplicate headlines never straddle splits: 961 train / 169 validation |
 | Training class balance | 589 neutral, 333 positive, **39 negative** (negatives are rare) |
-| Test (gold) set | 150 headlines labelled by one person (`training/data/gold.csv`): 64 neutral, 50 positive, 36 negative. No second annotator, so no inter-annotator agreement |
-| Result on gold | macro-F1 0.795 (accuracy 0.787) vs 0.670 for untouched FinBERT; 95% interval of the gain [+0.044, +0.202] (`runs/ft1/metrics.json`) |
+| Test (gold) set | 150 headlines labelled by one person (`data/training/gold.csv`): 64 neutral, 50 positive, 36 negative. No second annotator, so no inter-annotator agreement |
+| Result on gold | macro-F1 0.795 (accuracy 0.787) vs 0.670 for untouched FinBERT; 95% interval of the gain [+0.044, +0.202] (`data/models/ft1/metrics.json`) |
 
 Built but **not** used for `ft1`: `crossfit_filter.py` (flags 111 LLM labels that a
 cross-fitted model disagrees with confidently) and `build_training_set.py` (human labels
 first, then the unflagged LLM labels: `train_mix.csv`, 1,019 rows). The human sheet
-`active_sheet.csv` was never filled in. A retrain on `train_mix.csv` (`runs/ft_filtered`) scored
+`active_sheet.csv` was never filled in. A retrain on `train_mix.csv` (`data/models/ft_filtered`) scored
 macro-F1 0.770 vs 0.795 for `ft1` (95% interval of the difference [−0.070, +0.019]), so `ft1`
-stays; see `sentiment_evaluation/completion_results.md` section 3b. `runs/ft2`, `ft3` and `mix1` are earlier
-experiments with no saved metrics; they are not used.
+stays; see `sentiment_evaluation/completion_results.md` section 3b. `ft2`, `ft3` and `mix1` are earlier
+experiments with no saved metrics; they are kept only in the local `data/snapshots/old_runs` and not used.
 
 ## 2. Problems found in the live outputs and what was changed
 

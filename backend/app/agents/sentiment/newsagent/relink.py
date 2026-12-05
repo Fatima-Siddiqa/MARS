@@ -19,7 +19,7 @@ from app.agents.sentiment.newsagent.entities import link_entities
 
 
 def _snapshot(conn, db_path: Path) -> Path:
-    snap_dir = db_path.parent / "snapshots"
+    snap_dir = config.SNAPSHOT_DIR
     snap_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     target = snap_dir / f"news_before_relink_{stamp}.db"

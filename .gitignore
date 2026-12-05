@@ -47,3 +47,8 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Sentiment agent: local database backups and regenerable evaluation caches
+backend/app/agents/sentiment/data/snapshots/
+backend/app/agents/sentiment/data/evaluation/cache/
+backend/app/agents/sentiment/data/evaluation/eval_scores_cache.csv

@@ -28,7 +28,7 @@ was fixed in advance; deviations are logged at the end with the reason.
   YES (good), NO (bad) or UNKNOWN." YES = +1, NO = -1, UNKNOWN = 0.
 - S3: S2 with the company names in the headline replaced by "the company" (distraction check).
 
-**Classification test:** the 150-headline human gold set (`training/data/gold.csv`, labels per
+**Classification test:** the 150-headline human gold set (`backend/app/agents/sentiment/data/training/gold.csv`, labels per
 company). Metrics: accuracy, macro-F1; 95% bootstrap interval (2,000 resamples) of the
 macro-F1 difference S2 - S1.
 

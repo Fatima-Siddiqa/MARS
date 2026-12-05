@@ -1,28 +1,28 @@
 """STEP 4. Build the final training file: human labels first, then LLM labels, minus flagged errors.
 
     python -m app.agents.sentiment.newsagent.training.scripts.build_training_set ^
-        --llm app\\agents\\sentiment\\newsagent\\training\\data\\labelling_prelabelled.csv ^
-        --flagged app\\agents\\sentiment\\newsagent\\training\\data\\cf\\flagged.csv ^
-        --human app\\agents\\sentiment\\newsagent\\training\\data\\active_sheet.csv ^
-        --gold app\\agents\\sentiment\\newsagent\\training\\data\\gold.csv
+        --llm app\\agents\\sentiment\\data\\training\\labelling_prelabelled.csv ^
+        --flagged app\\agents\\sentiment\\data\\training\\cf\\flagged.csv ^
+        --human app\\agents\\sentiment\\data\\training\\active_sheet.csv ^
+        --gold app\\agents\\sentiment\\data\\training\\gold.csv
 Rules: a human label always replaces the LLM label for the same article; flagged LLM labels that
 no human re-labelled are dropped; gold (test) headlines are never included.
 Then:  python -m app.agents.sentiment.newsagent.training.scripts.finetune_finbert_labelled ^
-    --labels app\\agents\\sentiment\\newsagent\\training\\data\\train_mix.csv ^
-    --gold app\\agents\\sentiment\\newsagent\\training\\data\\gold.csv ^
-    --out app\\agents\\sentiment\\newsagent\\training\\runs\\mix1
+    --labels app\\agents\\sentiment\\data\\training\\train_mix.csv ^
+    --gold app\\agents\\sentiment\\data\\training\\gold.csv ^
+    --out app\\agents\\sentiment\\data\\models\\mix1
 """
 
 import argparse
 import csv
-from pathlib import Path
 
+from app.agents.sentiment.newsagent import config
 from app.agents.sentiment.newsagent.training.scripts.finetune_finbert_labelled import (
     norm,
     read_labels,
 )
 
-TRAINING_DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+TRAINING_DATA_DIR = config.TRAINING_DATA_DIR
 
 
 def main():

@@ -1,8 +1,8 @@
 """Paired comparison of two LoRA adapters on the human gold set.
 
     python -m app.agents.sentiment.newsagent.training.scripts.compare_adapters ^
-        --old app\\agents\\sentiment\\newsagent\\training\\runs\\ft1\\adapter ^
-        --new app\\agents\\sentiment\\newsagent\\training\\runs\\ft_filtered\\adapter
+        --old app\\agents\\sentiment\\data\\models\\ft1\\adapter ^
+        --new app\\agents\\sentiment\\data\\models\\ft_filtered\\adapter
 
 Both adapters score the same gold headlines with the same code; the result is each one's
 accuracy and macro-F1 plus the paired bootstrap 95% interval of macro-F1(new) - macro-F1(old)
@@ -15,10 +15,10 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 
 import numpy as np
 
+from app.agents.sentiment.newsagent import config
 from app.agents.sentiment.newsagent.scorer_eval import (
     CLASSES,
     OUT_DIR,
@@ -30,7 +30,7 @@ from app.agents.sentiment.newsagent.training.scripts.finetune_finbert_labelled i
     read_labels,
 )
 
-GOLD = Path(__file__).resolve().parents[1] / "data" / "gold.csv"
+GOLD = config.TRAINING_DATA_DIR / "gold.csv"
 BASE = "ProsusAI/finbert"
 
 

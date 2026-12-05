@@ -7,23 +7,23 @@ Gold headlines are excluded. The sheet shows ONLY ticker and headline, with an e
 so neither the LLM label nor the model's guess anchors you. Label with the same guide as before.
 
     python -m app.agents.sentiment.newsagent.training.scripts.make_active_sheet ^
-        --oof app\\agents\\sentiment\\newsagent\\training\\data\\cf\\oof.csv ^
-        --labels app\\agents\\sentiment\\newsagent\\training\\data\\labelling_prelabelled.csv ^
-        --gold app\\agents\\sentiment\\newsagent\\training\\data\\gold.csv --n 120
-Writes training/data/active_sheet.csv (give to the annotator) and
-training/data/active_key.csv (metadata; do not open until done).
+        --oof app\\agents\\sentiment\\data\\training\\cf\\oof.csv ^
+        --labels app\\agents\\sentiment\\data\\training\\labelling_prelabelled.csv ^
+        --gold app\\agents\\sentiment\\data\\training\\gold.csv --n 120
+Writes data/training/active_sheet.csv (give to the annotator) and
+data/training/active_key.csv (metadata; do not open until done).
 """
 
 import argparse
 import csv
-from pathlib import Path
 
+from app.agents.sentiment.newsagent import config
 from app.agents.sentiment.newsagent.training.scripts.finetune_finbert_labelled import (
     norm,
     read_labels,
 )
 
-TRAINING_DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+TRAINING_DATA_DIR = config.TRAINING_DATA_DIR
 
 
 def main():

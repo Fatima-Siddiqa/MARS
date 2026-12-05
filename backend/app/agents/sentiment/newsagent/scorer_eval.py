@@ -15,7 +15,6 @@ import csv
 import json
 import subprocess
 from datetime import UTC, datetime
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -24,7 +23,7 @@ from app.agents.sentiment.newsagent import config, llm_scorer
 from app.agents.sentiment.newsagent.database import create_database
 from app.core.config import REPO_ROOT
 
-GOLD = Path(__file__).resolve().parent / "training" / "data" / "gold.csv"
+GOLD = config.TRAINING_DATA_DIR / "gold.csv"
 OUT_DIR = REPO_ROOT / "docs" / "sentiment_evaluation"
 LOG = OUT_DIR / "experiments_log.csv"
 CLASSES = ("positive", "negative", "neutral")

@@ -8,8 +8,8 @@ Gold (human test) headlines and their duplicates are excluded, so nothing here t
 
 Run from the backend folder:
     python -m app.agents.sentiment.newsagent.training.scripts.crossfit_filter ^
-        --labels app\\agents\\sentiment\\newsagent\\training\\data\\labelling_prelabelled.csv ^
-        --gold app\\agents\\sentiment\\newsagent\\training\\data\\gold.csv
+        --labels app\\agents\\sentiment\\data\\training\\labelling_prelabelled.csv ^
+        --gold app\\agents\\sentiment\\data\\training\\gold.csv
 Outputs in <out>/: oof.csv (every headline with out-of-fold probabilities),
   flagged.csv (to inspect), filtered_labels.csv (LLM labels minus flagged; feed to
   finetune_finbert_labelled.py)
@@ -23,6 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
+from app.agents.sentiment.newsagent import config
 from app.agents.sentiment.newsagent.training.scripts.finetune_finbert_labelled import (
     CLASSES,
     norm,
@@ -30,7 +31,7 @@ from app.agents.sentiment.newsagent.training.scripts.finetune_finbert_labelled i
 )
 from app.agents.sentiment.newsagent.training.scripts.ft_lib import train_and_predict
 
-TRAINING_DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+TRAINING_DATA_DIR = config.TRAINING_DATA_DIR
 
 
 def main():

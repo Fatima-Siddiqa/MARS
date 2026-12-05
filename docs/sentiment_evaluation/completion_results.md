@@ -92,7 +92,7 @@ is dropped as a corporate action.
 
 ## 3b. Retraining the adapter on the filtered labels
 
-The rule was fixed beforehand (plan change log). The candidate `runs/ft_filtered` uses the same
+The rule was fixed beforehand (plan change log). The candidate `data/models/ft_filtered` uses the same
 script, base model, settings and seed as `ft1`, but is trained on `train_mix.csv`: the LLM
 labels minus the 111 that the cross-fit filter flagged (867 train / 152
 validation). Both adapters scored the same 150 gold headlines (`training/scripts/compare_adapters.py`,

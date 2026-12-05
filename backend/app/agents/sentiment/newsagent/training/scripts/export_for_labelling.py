@@ -22,7 +22,7 @@ LABELLING GUIDE (write `positive`, `negative` or `neutral` in the label column)
 
 Usage (backend folder, venv active):
     python -m app.agents.sentiment.newsagent.training.scripts.export_for_labelling ^
-        --db app\\agents\\sentiment\\newsagent\\data\\snapshots\\news_after_aliases.db
+        --db app\\agents\\sentiment\\data\\snapshots\\news_after_aliases.db
 """
 
 import argparse
@@ -30,7 +30,8 @@ import csv
 import random
 import re
 import sqlite3
-from pathlib import Path
+
+from app.agents.sentiment.newsagent import config
 
 
 def norm(s):
@@ -48,7 +49,7 @@ def main():
         help="how many distinct announcement headlines to include",
     )
     ap.add_argument("--seed", type=int, default=11)
-    training_data = Path(__file__).resolve().parents[1] / "data"
+    training_data = config.TRAINING_DATA_DIR
     ap.add_argument("--out", default=str(training_data / "labelling.csv"))
     ap.add_argument("--relabel-out", default=str(training_data / "relabel_100.csv"))
     ap.add_argument("--relabel-n", type=int, default=100)

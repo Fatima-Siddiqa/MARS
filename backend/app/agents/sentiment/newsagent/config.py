@@ -11,8 +11,20 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+# All sentiment data lives in one folder, app/agents/sentiment/data/ (see its README.md):
+#   news.db           articles, entity links, FinBERT and LLM scores (what the website reads)
+#   *.csv             companies, sectors, market keywords, sources, ticker map
+#   training/         labelled headlines and the human gold set
+#   models/           LoRA adapters with their metrics (ft1 is production)
+#   evaluation/       evaluation reports and caches
+#   snapshots/        local database backups (not in git)
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
+TRAINING_DATA_DIR = DATA_DIR / "training"
+MODELS_DIR = DATA_DIR / "models"
+EVAL_DIR = DATA_DIR / "evaluation"
+SNAPSHOT_DIR = DATA_DIR / "snapshots"
+# MARS_SENTIMENT_DB_PATH may point elsewhere for experiments; by default the shared file is used.
 DB_PATH = Path(os.getenv("MARS_SENTIMENT_DB_PATH", str(DATA_DIR / "news.db")))
 if not DB_PATH.is_absolute():
     DB_PATH = BASE_DIR / DB_PATH

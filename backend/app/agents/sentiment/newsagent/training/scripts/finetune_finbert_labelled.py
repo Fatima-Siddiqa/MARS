@@ -15,21 +15,21 @@ What it does
 Install once:  pip install peft
 Run:
     python -m app.agents.sentiment.newsagent.training.scripts.finetune_finbert_labelled ^
-        --labels app\\agents\\sentiment\\newsagent\\training\\data\\labelling.csv ^
-        --out app\\agents\\sentiment\\newsagent\\training\\runs\\ft1
+        --labels app\\agents\\sentiment\\data\\training\\labelling.csv ^
+        --out app\\agents\\sentiment\\data\\models\\ft1
 Self-consistency check of your labelling (after relabelling a week later):
     python -m app.agents.sentiment.newsagent.training.scripts.finetune_finbert_labelled ^
-        --labels app\\agents\\sentiment\\newsagent\\training\\data\\labelling.csv ^
-        --agreement app\\agents\\sentiment\\newsagent\\training\\data\\relabel_100.csv
+        --labels app\\agents\\sentiment\\data\\training\\labelling.csv ^
+        --agreement app\\agents\\sentiment\\data\\training\\relabel_100.csv
 If most training labels came from an assistant, label a random subset yourself (blind) and
 use it as the test set; the same --agreement call then gives assistant-vs-you kappa:
     python -m app.agents.sentiment.newsagent.training.scripts.finetune_finbert_labelled ^
-        --labels app\\agents\\sentiment\\newsagent\\training\\data\\labelling.csv ^
-        --agreement app\\agents\\sentiment\\newsagent\\training\\data\\gold.csv
+        --labels app\\agents\\sentiment\\data\\training\\labelling.csv ^
+        --agreement app\\agents\\sentiment\\data\\training\\gold.csv
     python -m app.agents.sentiment.newsagent.training.scripts.finetune_finbert_labelled ^
-        --labels app\\agents\\sentiment\\newsagent\\training\\data\\labelling.csv ^
-        --gold app\\agents\\sentiment\\newsagent\\training\\data\\gold.csv ^
-        --out app\\agents\\sentiment\\newsagent\\training\\runs\\ft1
+        --labels app\\agents\\sentiment\\data\\training\\labelling.csv ^
+        --gold app\\agents\\sentiment\\data\\training\\gold.csv ^
+        --out app\\agents\\sentiment\\data\\models\\ft1
 """
 
 import argparse
@@ -42,9 +42,10 @@ from pathlib import Path
 
 import numpy as np
 
+from app.agents.sentiment.newsagent import config
+
 CLASSES = ("positive", "negative", "neutral")
-TRAINING_DIR = Path(__file__).resolve().parents[1]
-TRAINING_RUNS_DIR = TRAINING_DIR / "runs"
+TRAINING_RUNS_DIR = config.MODELS_DIR
 ALIASES = {
     "positive": "positive",
     "pos": "positive",

@@ -1,7 +1,7 @@
 """Article polarity. FinBERT inference only (no training): three softmax
 probabilities per headline. tone = P(pos) - P(neg); confidence = max(P(pos), P(neg), P(neu)).
 
-The fine-tuned PSX LoRA adapter (training/runs/ft1/adapter, test macro-F1 0.79 vs 0.67 for
+The fine-tuned PSX LoRA adapter (data/models/ft1/adapter, test macro-F1 0.79 vs 0.67 for
 base FinBERT) is merged into FinBERT when available: FINBERT_ADAPTER, else the committed ft1.
 
 A tiny lexicon scorer exists ONLY so the pipeline and tests run on machines
@@ -15,7 +15,7 @@ from pathlib import Path
 from app.agents.sentiment.newsagent import config
 
 log = logging.getLogger(__name__)
-DEFAULT_ADAPTER = Path(__file__).resolve().parent / "training" / "runs" / "ft1" / "adapter"
+DEFAULT_ADAPTER = config.MODELS_DIR / "ft1" / "adapter"
 
 
 class FinBertScorer:

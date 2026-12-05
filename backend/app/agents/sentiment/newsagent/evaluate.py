@@ -206,7 +206,7 @@ def to_markdown(res: dict) -> str:
 def main():
     ap = argparse.ArgumentParser(description="Point-in-time sentiment evaluation")
     ap.add_argument("--db", default=str(config.DB_PATH))
-    ap.add_argument("--out", default=str(Path(config.DB_PATH).parent / "eval_report.md"))
+    ap.add_argument("--out", default=str(config.EVAL_DIR / "eval_report.md"))
     ap.add_argument("--no-cache", action="store_true", help="recompute the daily scores")
     a = ap.parse_args()
     cache = None if a.no_cache else Path(a.out).with_name("eval_scores_cache.csv")
