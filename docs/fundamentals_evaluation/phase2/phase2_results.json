@@ -1,0 +1,2331 @@
+{
+  "config": {
+    "lock_cutoff": "2025-05-20",
+    "levels": [
+      0.8,
+      0.9
+    ],
+    "model": "gbm",
+    "gamma": 0.005,
+    "min_calibration": 50,
+    "knn_excess": 30,
+    "horizon": 126,
+    "min_group_cases": 30,
+    "score": "absolute residual",
+    "walk_forward": "monthly",
+    "calibration_a": "out-of-sample cases observed before the test month",
+    "calibration_b": "scored cases whose exit date precedes the test month"
+  },
+  "results": {
+    "fair_value": {
+      "n_cases": 466,
+      "n_issued": 412,
+      "first_issued_month": "2024-04",
+      "overall": [
+        {
+          "group": "all",
+          "n": 412,
+          "judged": true,
+          "split_80": {
+            "covered": 320,
+            "coverage": 0.7766990291262136,
+            "wilson_lo": 0.7340341464244513,
+            "wilson_hi": 0.8142517331186725,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 370,
+            "coverage": 0.8980582524271845,
+            "wilson_lo": 0.8650683009607354,
+            "wilson_hi": 0.923693841539899,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 327,
+            "coverage": 0.7936893203883495,
+            "wilson_lo": 0.751988867017723,
+            "wilson_hi": 0.8299636893394522,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 368,
+            "coverage": 0.8932038834951457,
+            "wilson_lo": 0.8596651283391388,
+            "wilson_hi": 0.9194779636431953,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        }
+      ],
+      "by_year": [
+        {
+          "group": "2024",
+          "n": 321,
+          "judged": true,
+          "split_80": {
+            "covered": 244,
+            "coverage": 0.7601246105919003,
+            "wilson_lo": 0.7105114600732436,
+            "wilson_hi": 0.803585480034948,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 285,
+            "coverage": 0.8878504672897196,
+            "wilson_lo": 0.8486439538903587,
+            "wilson_hi": 0.9178838190853282,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 249,
+            "coverage": 0.7757009345794392,
+            "wilson_lo": 0.7269635515010856,
+            "wilson_hi": 0.8179176365177762,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 282,
+            "coverage": 0.8785046728971962,
+            "wilson_lo": 0.8382202930444518,
+            "wilson_hi": 0.9098369311848331,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "2025",
+          "n": 91,
+          "judged": true,
+          "split_80": {
+            "covered": 76,
+            "coverage": 0.8351648351648352,
+            "wilson_lo": 0.7456929440655073,
+            "wilson_hi": 0.8974856906634852,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.0340581421236648
+          },
+          "split_90": {
+            "covered": 85,
+            "coverage": 0.9340659340659341,
+            "wilson_lo": 0.8635353380058843,
+            "wilson_hi": 0.9694337135283846,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.4184205325081223
+          },
+          "aci_80": {
+            "covered": 78,
+            "coverage": 0.8571428571428571,
+            "wilson_lo": 0.7707818642734304,
+            "wilson_hi": 0.9145724186345122,
+            "under": false,
+            "over": true,
+            "infinite_radius": 0,
+            "median_radius": 1.1348588493106266
+          },
+          "aci_90": {
+            "covered": 86,
+            "coverage": 0.945054945054945,
+            "wilson_lo": 0.8777519753271708,
+            "wilson_hi": 0.9763049002965734,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.524945968503987
+          }
+        }
+      ],
+      "bank": [
+        {
+          "group": "bank",
+          "n": 19,
+          "judged": false,
+          "split_80": {
+            "covered": 18,
+            "coverage": 0.9473684210526315,
+            "wilson_lo": 0.753612688331012,
+            "wilson_hi": 0.9906480059376995,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.0520381669025554
+          },
+          "split_90": {
+            "covered": 18,
+            "coverage": 0.9473684210526315,
+            "wilson_lo": 0.753612688331012,
+            "wilson_hi": 0.9906480059376995,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.4184205325081223
+          },
+          "aci_80": {
+            "covered": 18,
+            "coverage": 0.9473684210526315,
+            "wilson_lo": 0.753612688331012,
+            "wilson_hi": 0.9906480059376995,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2090222890425144
+          },
+          "aci_90": {
+            "covered": 19,
+            "coverage": 1.0,
+            "wilson_lo": 0.8318207759473837,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.5527402213748918
+          }
+        },
+        {
+          "group": "non-bank",
+          "n": 393,
+          "judged": true,
+          "split_80": {
+            "covered": 302,
+            "coverage": 0.7684478371501272,
+            "wilson_lo": 0.7242657586302166,
+            "wilson_hi": 0.8074327202208469,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 352,
+            "coverage": 0.8956743002544529,
+            "wilson_lo": 0.8615259090044726,
+            "wilson_hi": 0.9221623702499385,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 309,
+            "coverage": 0.7862595419847328,
+            "wilson_lo": 0.7430599499985363,
+            "wilson_hi": 0.8239171009089957,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 349,
+            "coverage": 0.8880407124681934,
+            "wilson_lo": 0.8530347067603634,
+            "wilson_hi": 0.9155341844698468,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        }
+      ],
+      "sector": [
+        {
+          "group": "Apparel",
+          "n": 4,
+          "judged": false,
+          "split_80": {
+            "covered": 2,
+            "coverage": 0.5,
+            "wilson_lo": 0.15003898915214947,
+            "wilson_hi": 0.8499610108478506,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 3,
+            "coverage": 0.75,
+            "wilson_lo": 0.30064184258240184,
+            "wilson_hi": 0.9544127391902995,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 2,
+            "coverage": 0.5,
+            "wilson_lo": 0.15003898915214947,
+            "wilson_hi": 0.8499610108478506,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 3,
+            "coverage": 0.75,
+            "wilson_lo": 0.30064184258240184,
+            "wilson_hi": 0.9544127391902995,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Automobile Assembler",
+          "n": 11,
+          "judged": false,
+          "split_80": {
+            "covered": 9,
+            "coverage": 0.8181818181818182,
+            "wilson_lo": 0.523019438039156,
+            "wilson_hi": 0.9486323102539149,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 11,
+            "coverage": 1.0,
+            "wilson_lo": 0.7411670330319684,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 10,
+            "coverage": 0.9090909090909091,
+            "wilson_lo": 0.6226415635484043,
+            "wilson_hi": 0.9837678271141151,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 11,
+            "coverage": 1.0,
+            "wilson_lo": 0.7411670330319684,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Automobile Parts & Accessories",
+          "n": 10,
+          "judged": false,
+          "split_80": {
+            "covered": 9,
+            "coverage": 0.9,
+            "wilson_lo": 0.5958499732047615,
+            "wilson_hi": 0.9821237869049271,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 9,
+            "coverage": 0.9,
+            "wilson_lo": 0.5958499732047615,
+            "wilson_hi": 0.9821237869049271,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 9,
+            "coverage": 0.9,
+            "wilson_lo": 0.5958499732047615,
+            "wilson_hi": 0.9821237869049271,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 9,
+            "coverage": 0.9,
+            "wilson_lo": 0.5958499732047615,
+            "wilson_hi": 0.9821237869049271,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Cable & Electrical Goods",
+          "n": 12,
+          "judged": false,
+          "split_80": {
+            "covered": 11,
+            "coverage": 0.9166666666666666,
+            "wilson_lo": 0.646120088858883,
+            "wilson_hi": 0.9851349055950829,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9599735746986067
+          },
+          "split_90": {
+            "covered": 12,
+            "coverage": 1.0,
+            "wilson_lo": 0.7575059933447592,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.4158958942220403
+          },
+          "aci_80": {
+            "covered": 11,
+            "coverage": 0.9166666666666666,
+            "wilson_lo": 0.646120088858883,
+            "wilson_hi": 0.9851349055950829,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9599735746986067
+          },
+          "aci_90": {
+            "covered": 12,
+            "coverage": 1.0,
+            "wilson_lo": 0.7575059933447592,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.514347343703501
+          }
+        },
+        {
+          "group": "Cement",
+          "n": 16,
+          "judged": false,
+          "split_80": {
+            "covered": 11,
+            "coverage": 0.6875,
+            "wilson_lo": 0.44404355834740666,
+            "wilson_hi": 0.8583535614521796,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 13,
+            "coverage": 0.8125,
+            "wilson_lo": 0.5699111903802586,
+            "wilson_hi": 0.9340840092857187,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3310187303276826
+          },
+          "aci_80": {
+            "covered": 11,
+            "coverage": 0.6875,
+            "wilson_lo": 0.44404355834740666,
+            "wilson_hi": 0.8583535614521796,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 12,
+            "coverage": 0.75,
+            "wilson_lo": 0.5050168346449122,
+            "wilson_hi": 0.8981793250878696,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.289514796370709
+          }
+        },
+        {
+          "group": "Chemical",
+          "n": 18,
+          "judged": false,
+          "split_80": {
+            "covered": 14,
+            "coverage": 0.7777777777777778,
+            "wilson_lo": 0.5478541568378739,
+            "wilson_hi": 0.9099907189139831,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 17,
+            "coverage": 0.9444444444444444,
+            "wilson_lo": 0.7424269921812741,
+            "wilson_hi": 0.990124809021697,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 14,
+            "coverage": 0.7777777777777778,
+            "wilson_lo": 0.5478541568378739,
+            "wilson_hi": 0.9099907189139831,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 16,
+            "coverage": 0.8888888888888888,
+            "wilson_lo": 0.672002348698212,
+            "wilson_hi": 0.9689804773543876,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Commercial Banks",
+          "n": 19,
+          "judged": false,
+          "split_80": {
+            "covered": 18,
+            "coverage": 0.9473684210526315,
+            "wilson_lo": 0.753612688331012,
+            "wilson_hi": 0.9906480059376995,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.0520381669025554
+          },
+          "split_90": {
+            "covered": 18,
+            "coverage": 0.9473684210526315,
+            "wilson_lo": 0.753612688331012,
+            "wilson_hi": 0.9906480059376995,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.4184205325081223
+          },
+          "aci_80": {
+            "covered": 18,
+            "coverage": 0.9473684210526315,
+            "wilson_lo": 0.753612688331012,
+            "wilson_hi": 0.9906480059376995,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2090222890425144
+          },
+          "aci_90": {
+            "covered": 19,
+            "coverage": 1.0,
+            "wilson_lo": 0.8318207759473837,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.5527402213748918
+          }
+        },
+        {
+          "group": "Engineering",
+          "n": 14,
+          "judged": false,
+          "split_80": {
+            "covered": 11,
+            "coverage": 0.7857142857142857,
+            "wilson_lo": 0.524107694133997,
+            "wilson_hi": 0.9242861328730683,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 11,
+            "coverage": 0.7857142857142857,
+            "wilson_lo": 0.524107694133997,
+            "wilson_hi": 0.9242861328730683,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 11,
+            "coverage": 0.7857142857142857,
+            "wilson_lo": 0.524107694133997,
+            "wilson_hi": 0.9242861328730683,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 12,
+            "coverage": 0.8571428571428571,
+            "wilson_lo": 0.6005862050302965,
+            "wilson_hi": 0.9599060787285351,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Fertilizer",
+          "n": 7,
+          "judged": false,
+          "split_80": {
+            "covered": 5,
+            "coverage": 0.7142857142857143,
+            "wilson_lo": 0.35893445183261935,
+            "wilson_hi": 0.9177810759959433,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.0340581421236648
+          },
+          "split_90": {
+            "covered": 5,
+            "coverage": 0.7142857142857143,
+            "wilson_lo": 0.35893445183261935,
+            "wilson_hi": 0.9177810759959433,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.4208480193971393
+          },
+          "aci_80": {
+            "covered": 5,
+            "coverage": 0.7142857142857143,
+            "wilson_lo": 0.35893445183261935,
+            "wilson_hi": 0.9177810759959433,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.1348588493106266
+          },
+          "aci_90": {
+            "covered": 5,
+            "coverage": 0.7142857142857143,
+            "wilson_lo": 0.35893445183261935,
+            "wilson_hi": 0.9177810759959433,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.5527402213748918
+          }
+        },
+        {
+          "group": "Food & Personal Care Products",
+          "n": 20,
+          "judged": false,
+          "split_80": {
+            "covered": 16,
+            "coverage": 0.8,
+            "wilson_lo": 0.5839825677481064,
+            "wilson_hi": 0.919342337420202,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9499283331707433
+          },
+          "split_90": {
+            "covered": 18,
+            "coverage": 0.9,
+            "wilson_lo": 0.6989663547715128,
+            "wilson_hi": 0.9721335187862319,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3872584023563426
+          },
+          "aci_80": {
+            "covered": 17,
+            "coverage": 0.85,
+            "wilson_lo": 0.6395811352592431,
+            "wilson_hi": 0.9476312541037835,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9441333882151142
+          },
+          "aci_90": {
+            "covered": 18,
+            "coverage": 0.9,
+            "wilson_lo": 0.6989663547715128,
+            "wilson_hi": 0.9721335187862319,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.4061872131541504
+          }
+        },
+        {
+          "group": "Glass & Ceramics",
+          "n": 8,
+          "judged": false,
+          "split_80": {
+            "covered": 7,
+            "coverage": 0.875,
+            "wilson_lo": 0.5291118177871464,
+            "wilson_hi": 0.9775825085499433,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 8,
+            "coverage": 1.0,
+            "wilson_lo": 0.6755924351161198,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 7,
+            "coverage": 0.875,
+            "wilson_lo": 0.5291118177871464,
+            "wilson_hi": 0.9775825085499433,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 8,
+            "coverage": 1.0,
+            "wilson_lo": 0.6755924351161198,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Insurance",
+          "n": 30,
+          "judged": true,
+          "split_80": {
+            "covered": 28,
+            "coverage": 0.9333333333333333,
+            "wilson_lo": 0.7867654163738308,
+            "wilson_hi": 0.9815229762087295,
+            "under": false,
+            "over": true,
+            "infinite_radius": 0,
+            "median_radius": 0.9599735746986067
+          },
+          "split_90": {
+            "covered": 29,
+            "coverage": 0.9666666666666667,
+            "wilson_lo": 0.8332960900859082,
+            "wilson_hi": 0.9940914096183874,
+            "under": false,
+            "over": true,
+            "infinite_radius": 0,
+            "median_radius": 1.4158958942220403
+          },
+          "aci_80": {
+            "covered": 28,
+            "coverage": 0.9333333333333333,
+            "wilson_lo": 0.7867654163738308,
+            "wilson_hi": 0.9815229762087295,
+            "under": false,
+            "over": true,
+            "infinite_radius": 0,
+            "median_radius": 0.9599735746986067
+          },
+          "aci_90": {
+            "covered": 29,
+            "coverage": 0.9666666666666667,
+            "wilson_lo": 0.8332960900859082,
+            "wilson_hi": 0.9940914096183874,
+            "under": false,
+            "over": true,
+            "infinite_radius": 0,
+            "median_radius": 1.514347343703501
+          }
+        },
+        {
+          "group": "Inv. Banks / Inv. Cos. / Securities Cos.",
+          "n": 25,
+          "judged": false,
+          "split_80": {
+            "covered": 17,
+            "coverage": 0.68,
+            "wilson_lo": 0.48410269273102247,
+            "wilson_hi": 0.8279480969309202,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9418248194697512
+          },
+          "split_90": {
+            "covered": 22,
+            "coverage": 0.88,
+            "wilson_lo": 0.7004420607907267,
+            "wilson_hi": 0.9583318284955964,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 18,
+            "coverage": 0.72,
+            "wilson_lo": 0.5242339480963842,
+            "wilson_hi": 0.8571614614904344,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "aci_90": {
+            "covered": 22,
+            "coverage": 0.88,
+            "wilson_lo": 0.7004420607907267,
+            "wilson_hi": 0.9583318284955964,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Leasing Companies",
+          "n": 1,
+          "judged": false,
+          "split_80": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Leather & Tanneries",
+          "n": 6,
+          "judged": false,
+          "split_80": {
+            "covered": 4,
+            "coverage": 0.6666666666666666,
+            "wilson_lo": 0.299993315138392,
+            "wilson_hi": 0.9032285888942195,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9418248194697512
+          },
+          "split_90": {
+            "covered": 5,
+            "coverage": 0.8333333333333334,
+            "wilson_lo": 0.43649717781352987,
+            "wilson_hi": 0.9699466302516935,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 4,
+            "coverage": 0.6666666666666666,
+            "wilson_lo": 0.299993315138392,
+            "wilson_hi": 0.9032285888942195,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "aci_90": {
+            "covered": 5,
+            "coverage": 0.8333333333333334,
+            "wilson_lo": 0.43649717781352987,
+            "wilson_hi": 0.9699466302516935,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Miscellaneous",
+          "n": 16,
+          "judged": false,
+          "split_80": {
+            "covered": 13,
+            "coverage": 0.8125,
+            "wilson_lo": 0.5699111903802586,
+            "wilson_hi": 0.9340840092857187,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 14,
+            "coverage": 0.875,
+            "wilson_lo": 0.639771727342413,
+            "wilson_hi": 0.9650225122567595,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 13,
+            "coverage": 0.8125,
+            "wilson_lo": 0.5699111903802586,
+            "wilson_hi": 0.9340840092857187,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 14,
+            "coverage": 0.875,
+            "wilson_lo": 0.639771727342413,
+            "wilson_hi": 0.9650225122567595,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Oil & Gas Exploration Companies",
+          "n": 4,
+          "judged": false,
+          "split_80": {
+            "covered": 3,
+            "coverage": 0.75,
+            "wilson_lo": 0.30064184258240184,
+            "wilson_hi": 0.9544127391902995,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9340881466872508
+          },
+          "split_90": {
+            "covered": 3,
+            "coverage": 0.75,
+            "wilson_lo": 0.30064184258240184,
+            "wilson_hi": 0.9544127391902995,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3310187303276826
+          },
+          "aci_80": {
+            "covered": 3,
+            "coverage": 0.75,
+            "wilson_lo": 0.30064184258240184,
+            "wilson_hi": 0.9544127391902995,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9001762464828351
+          },
+          "aci_90": {
+            "covered": 3,
+            "coverage": 0.75,
+            "wilson_lo": 0.30064184258240184,
+            "wilson_hi": 0.9544127391902995,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.289514796370709
+          }
+        },
+        {
+          "group": "Oil & Gas Marketing Companies",
+          "n": 9,
+          "judged": false,
+          "split_80": {
+            "covered": 7,
+            "coverage": 0.7777777777777778,
+            "wilson_lo": 0.45258896910698887,
+            "wilson_hi": 0.9367748928821533,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 9,
+            "coverage": 1.0,
+            "wilson_lo": 0.7008549515804559,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 8,
+            "coverage": 0.8888888888888888,
+            "wilson_lo": 0.5650002944233439,
+            "wilson_hi": 0.9801091123614551,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 9,
+            "coverage": 1.0,
+            "wilson_lo": 0.7008549515804559,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Paper, Board & Packaging",
+          "n": 9,
+          "judged": false,
+          "split_80": {
+            "covered": 7,
+            "coverage": 0.7777777777777778,
+            "wilson_lo": 0.45258896910698887,
+            "wilson_hi": 0.9367748928821533,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 9,
+            "coverage": 1.0,
+            "wilson_lo": 0.7008549515804559,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 7,
+            "coverage": 0.7777777777777778,
+            "wilson_lo": 0.45258896910698887,
+            "wilson_hi": 0.9367748928821533,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 9,
+            "coverage": 1.0,
+            "wilson_lo": 0.7008549515804559,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Pharmaceuticals",
+          "n": 17,
+          "judged": false,
+          "split_80": {
+            "covered": 16,
+            "coverage": 0.9411764705882353,
+            "wilson_lo": 0.7301796936242461,
+            "wilson_hi": 0.9895395990150025,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9418248194697512
+          },
+          "split_90": {
+            "covered": 17,
+            "coverage": 1.0,
+            "wilson_lo": 0.8156818649911483,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 16,
+            "coverage": 0.9411764705882353,
+            "wilson_lo": 0.7301796936242461,
+            "wilson_hi": 0.9895395990150025,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "aci_90": {
+            "covered": 17,
+            "coverage": 1.0,
+            "wilson_lo": 0.8156818649911483,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Power Generation & Distribution",
+          "n": 15,
+          "judged": false,
+          "split_80": {
+            "covered": 10,
+            "coverage": 0.6666666666666666,
+            "wilson_lo": 0.41713547738519774,
+            "wilson_hi": 0.8482367556028526,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 12,
+            "coverage": 0.8,
+            "wilson_lo": 0.5481455128483065,
+            "wilson_hi": 0.9295245065301844,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 10,
+            "coverage": 0.6666666666666666,
+            "wilson_lo": 0.41713547738519774,
+            "wilson_hi": 0.8482367556028526,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 12,
+            "coverage": 0.8,
+            "wilson_lo": 0.5481455128483065,
+            "wilson_hi": 0.9295245065301844,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Property",
+          "n": 4,
+          "judged": false,
+          "split_80": {
+            "covered": 4,
+            "coverage": 1.0,
+            "wilson_lo": 0.5101091635454027,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 4,
+            "coverage": 1.0,
+            "wilson_lo": 0.5101091635454027,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 4,
+            "coverage": 1.0,
+            "wilson_lo": 0.5101091635454027,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 4,
+            "coverage": 1.0,
+            "wilson_lo": 0.5101091635454027,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Refinery",
+          "n": 4,
+          "judged": false,
+          "split_80": {
+            "covered": 3,
+            "coverage": 0.75,
+            "wilson_lo": 0.30064184258240184,
+            "wilson_hi": 0.9544127391902995,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "split_90": {
+            "covered": 4,
+            "coverage": 1.0,
+            "wilson_lo": 0.5101091635454027,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3034165501647204
+          },
+          "aci_80": {
+            "covered": 3,
+            "coverage": 0.75,
+            "wilson_lo": 0.30064184258240184,
+            "wilson_hi": 0.9544127391902995,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.8720592912340486
+          },
+          "aci_90": {
+            "covered": 4,
+            "coverage": 1.0,
+            "wilson_lo": 0.5101091635454027,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2810025101366183
+          }
+        },
+        {
+          "group": "Sugar & Allied Industries",
+          "n": 25,
+          "judged": false,
+          "split_80": {
+            "covered": 17,
+            "coverage": 0.68,
+            "wilson_lo": 0.48410269273102247,
+            "wilson_hi": 0.8279480969309202,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.0466137852904431
+          },
+          "split_90": {
+            "covered": 24,
+            "coverage": 0.96,
+            "wilson_lo": 0.8045593626380625,
+            "wilson_hi": 0.9929037664980127,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.443132895019894
+          },
+          "aci_80": {
+            "covered": 17,
+            "coverage": 0.68,
+            "wilson_lo": 0.48410269273102247,
+            "wilson_hi": 0.8279480969309202,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.195082383613534
+          },
+          "aci_90": {
+            "covered": 24,
+            "coverage": 0.96,
+            "wilson_lo": 0.8045593626380625,
+            "wilson_hi": 0.9929037664980127,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.6582553328685155
+          }
+        },
+        {
+          "group": "Synthetic & Rayon",
+          "n": 6,
+          "judged": false,
+          "split_80": {
+            "covered": 2,
+            "coverage": 0.3333333333333333,
+            "wilson_lo": 0.09677141110578041,
+            "wilson_hi": 0.700006684861608,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 3,
+            "coverage": 0.5,
+            "wilson_lo": 0.1876163064826506,
+            "wilson_hi": 0.8123836935173494,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 2,
+            "coverage": 0.3333333333333333,
+            "wilson_lo": 0.09677141110578041,
+            "wilson_hi": 0.700006684861608,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 3,
+            "coverage": 0.5,
+            "wilson_lo": 0.1876163064826506,
+            "wilson_hi": 0.8123836935173494,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Technology & Communication",
+          "n": 17,
+          "judged": false,
+          "split_80": {
+            "covered": 13,
+            "coverage": 0.7647058823529411,
+            "wilson_lo": 0.5273820188043501,
+            "wilson_hi": 0.9044495567791988,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9599735746986067
+          },
+          "split_90": {
+            "covered": 14,
+            "coverage": 0.8235294117647058,
+            "wilson_lo": 0.5897054143116588,
+            "wilson_hi": 0.9380887336237901,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.4158958942220403
+          },
+          "aci_80": {
+            "covered": 13,
+            "coverage": 0.7647058823529411,
+            "wilson_lo": 0.5273820188043501,
+            "wilson_hi": 0.9044495567791988,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9599735746986067
+          },
+          "aci_90": {
+            "covered": 14,
+            "coverage": 0.8235294117647058,
+            "wilson_lo": 0.5897054143116588,
+            "wilson_hi": 0.9380887336237901,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.514347343703501
+          }
+        },
+        {
+          "group": "Textile Composite",
+          "n": 31,
+          "judged": true,
+          "split_80": {
+            "covered": 20,
+            "coverage": 0.6451612903225806,
+            "wilson_lo": 0.46947954064368874,
+            "wilson_hi": 0.788833409061346,
+            "under": true,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 27,
+            "coverage": 0.8709677419354839,
+            "wilson_lo": 0.7114759374369357,
+            "wilson_hi": 0.9486571562537085,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 21,
+            "coverage": 0.6774193548387096,
+            "wilson_lo": 0.5014100930808565,
+            "wilson_hi": 0.8143057343364082,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 27,
+            "coverage": 0.8709677419354839,
+            "wilson_lo": 0.7114759374369357,
+            "wilson_hi": 0.9486571562537085,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Textile Spinning",
+          "n": 37,
+          "judged": true,
+          "split_80": {
+            "covered": 27,
+            "coverage": 0.7297297297297297,
+            "wilson_lo": 0.5702183167528573,
+            "wilson_hi": 0.8460253848895091,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 32,
+            "coverage": 0.8648648648648649,
+            "wilson_lo": 0.7202258821599021,
+            "wilson_hi": 0.9408670557426799,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 29,
+            "coverage": 0.7837837837837838,
+            "wilson_lo": 0.6280485160803084,
+            "wilson_hi": 0.8861348800661442,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 30,
+            "coverage": 0.8108108108108109,
+            "wilson_lo": 0.6579530307016159,
+            "wilson_hi": 0.9052002126968799,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Textile Weaving",
+          "n": 5,
+          "judged": false,
+          "split_80": {
+            "covered": 5,
+            "coverage": 1.0,
+            "wilson_lo": 0.5655175352168251,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 5,
+            "coverage": 1.0,
+            "wilson_lo": 0.5655175352168251,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 5,
+            "coverage": 1.0,
+            "wilson_lo": 0.5655175352168251,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 5,
+            "coverage": 1.0,
+            "wilson_lo": 0.5655175352168251,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        },
+        {
+          "group": "Tobacco",
+          "n": 3,
+          "judged": false,
+          "split_80": {
+            "covered": 3,
+            "coverage": 1.0,
+            "wilson_lo": 0.4385029682449546,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.977419231240483
+          },
+          "split_90": {
+            "covered": 3,
+            "coverage": 1.0,
+            "wilson_lo": 0.4385029682449546,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.4366894682690519
+          },
+          "aci_80": {
+            "covered": 3,
+            "coverage": 1.0,
+            "wilson_lo": 0.4385029682449546,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.1348588493106266
+          },
+          "aci_90": {
+            "covered": 3,
+            "coverage": 1.0,
+            "wilson_lo": 0.4385029682449546,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.5527402213748918
+          }
+        },
+        {
+          "group": "Transport",
+          "n": 6,
+          "judged": false,
+          "split_80": {
+            "covered": 6,
+            "coverage": 1.0,
+            "wilson_lo": 0.6096657120978346,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 6,
+            "coverage": 1.0,
+            "wilson_lo": 0.6096657120978346,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.4171582133650813
+          },
+          "aci_80": {
+            "covered": 6,
+            "coverage": 1.0,
+            "wilson_lo": 0.6096657120978346,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 6,
+            "coverage": 1.0,
+            "wilson_lo": 0.6096657120978346,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3768618204611478
+          }
+        },
+        {
+          "group": "Vanaspati & Allied Industries",
+          "n": 2,
+          "judged": false,
+          "split_80": {
+            "covered": 1,
+            "coverage": 0.5,
+            "wilson_lo": 0.09453120573423074,
+            "wilson_hi": 0.9054687942657693,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9586511614416815
+          },
+          "split_90": {
+            "covered": 1,
+            "coverage": 0.5,
+            "wilson_lo": 0.09453120573423074,
+            "wilson_hi": 0.9054687942657693,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3976551893798483
+          },
+          "aci_80": {
+            "covered": 1,
+            "coverage": 0.5,
+            "wilson_lo": 0.09453120573423074,
+            "wilson_hi": 0.9054687942657693,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.0607275512103738
+          },
+          "aci_90": {
+            "covered": 1,
+            "coverage": 0.5,
+            "wilson_lo": 0.09453120573423074,
+            "wilson_hi": 0.9054687942657693,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.4907109364759423
+          }
+        },
+        {
+          "group": "Woollen",
+          "n": 1,
+          "judged": false,
+          "split_80": {
+            "covered": 0,
+            "coverage": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.7934506856227626,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.93988309164288
+          },
+          "split_90": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.3586209104906448
+          },
+          "aci_80": {
+            "covered": 0,
+            "coverage": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.7934506856227626,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.9282932017316217
+          },
+          "aci_90": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 1.2980270826047997
+          }
+        }
+      ]
+    },
+    "excess_return": {
+      "n_cases": 461,
+      "n_issued": 10,
+      "first_issued_month": "2025-05",
+      "overall": [
+        {
+          "group": "all",
+          "n": 10,
+          "judged": false,
+          "split_80": {
+            "covered": 9,
+            "coverage": 0.9,
+            "wilson_lo": 0.5958499732047615,
+            "wilson_hi": 0.9821237869049271,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "split_90": {
+            "covered": 9,
+            "coverage": 0.9,
+            "wilson_lo": 0.5958499732047615,
+            "wilson_hi": 0.9821237869049271,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          },
+          "aci_80": {
+            "covered": 9,
+            "coverage": 0.9,
+            "wilson_lo": 0.5958499732047615,
+            "wilson_hi": 0.9821237869049271,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "aci_90": {
+            "covered": 9,
+            "coverage": 0.9,
+            "wilson_lo": 0.5958499732047615,
+            "wilson_hi": 0.9821237869049271,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          }
+        }
+      ],
+      "by_year": [
+        {
+          "group": "2025",
+          "n": 10,
+          "judged": false,
+          "split_80": {
+            "covered": 9,
+            "coverage": 0.9,
+            "wilson_lo": 0.5958499732047615,
+            "wilson_hi": 0.9821237869049271,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "split_90": {
+            "covered": 9,
+            "coverage": 0.9,
+            "wilson_lo": 0.5958499732047615,
+            "wilson_hi": 0.9821237869049271,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          },
+          "aci_80": {
+            "covered": 9,
+            "coverage": 0.9,
+            "wilson_lo": 0.5958499732047615,
+            "wilson_hi": 0.9821237869049271,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "aci_90": {
+            "covered": 9,
+            "coverage": 0.9,
+            "wilson_lo": 0.5958499732047615,
+            "wilson_hi": 0.9821237869049271,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          }
+        }
+      ],
+      "bank": [
+        {
+          "group": "non-bank",
+          "n": 10,
+          "judged": false,
+          "split_80": {
+            "covered": 9,
+            "coverage": 0.9,
+            "wilson_lo": 0.5958499732047615,
+            "wilson_hi": 0.9821237869049271,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "split_90": {
+            "covered": 9,
+            "coverage": 0.9,
+            "wilson_lo": 0.5958499732047615,
+            "wilson_hi": 0.9821237869049271,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          },
+          "aci_80": {
+            "covered": 9,
+            "coverage": 0.9,
+            "wilson_lo": 0.5958499732047615,
+            "wilson_hi": 0.9821237869049271,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "aci_90": {
+            "covered": 9,
+            "coverage": 0.9,
+            "wilson_lo": 0.5958499732047615,
+            "wilson_hi": 0.9821237869049271,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          }
+        }
+      ],
+      "sector": [
+        {
+          "group": "Chemical",
+          "n": 1,
+          "judged": false,
+          "split_80": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "split_90": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          },
+          "aci_80": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "aci_90": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          }
+        },
+        {
+          "group": "Food & Personal Care Products",
+          "n": 1,
+          "judged": false,
+          "split_80": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "split_90": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          },
+          "aci_80": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "aci_90": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          }
+        },
+        {
+          "group": "Insurance",
+          "n": 1,
+          "judged": false,
+          "split_80": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "split_90": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          },
+          "aci_80": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "aci_90": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          }
+        },
+        {
+          "group": "Inv. Banks / Inv. Cos. / Securities Cos.",
+          "n": 2,
+          "judged": false,
+          "split_80": {
+            "covered": 2,
+            "coverage": 1.0,
+            "wilson_lo": 0.34238022750665303,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "split_90": {
+            "covered": 2,
+            "coverage": 1.0,
+            "wilson_lo": 0.34238022750665303,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          },
+          "aci_80": {
+            "covered": 2,
+            "coverage": 1.0,
+            "wilson_lo": 0.34238022750665303,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "aci_90": {
+            "covered": 2,
+            "coverage": 1.0,
+            "wilson_lo": 0.34238022750665303,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          }
+        },
+        {
+          "group": "Oil & Gas Marketing Companies",
+          "n": 1,
+          "judged": false,
+          "split_80": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "split_90": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          },
+          "aci_80": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "aci_90": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          }
+        },
+        {
+          "group": "Technology & Communication",
+          "n": 2,
+          "judged": false,
+          "split_80": {
+            "covered": 1,
+            "coverage": 0.5,
+            "wilson_lo": 0.09453120573423074,
+            "wilson_hi": 0.9054687942657693,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "split_90": {
+            "covered": 1,
+            "coverage": 0.5,
+            "wilson_lo": 0.09453120573423074,
+            "wilson_hi": 0.9054687942657693,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          },
+          "aci_80": {
+            "covered": 1,
+            "coverage": 0.5,
+            "wilson_lo": 0.09453120573423074,
+            "wilson_hi": 0.9054687942657693,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "aci_90": {
+            "covered": 1,
+            "coverage": 0.5,
+            "wilson_lo": 0.09453120573423074,
+            "wilson_hi": 0.9054687942657693,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          }
+        },
+        {
+          "group": "Textile Weaving",
+          "n": 1,
+          "judged": false,
+          "split_80": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "split_90": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          },
+          "aci_80": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "aci_90": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          }
+        },
+        {
+          "group": "Transport",
+          "n": 1,
+          "judged": false,
+          "split_80": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "split_90": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          },
+          "aci_80": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.4293536076589728
+          },
+          "aci_90": {
+            "covered": 1,
+            "coverage": 1.0,
+            "wilson_lo": 0.20654931437723745,
+            "wilson_hi": 1.0,
+            "under": false,
+            "over": false,
+            "infinite_radius": 0,
+            "median_radius": 0.5969168584288193
+          }
+        }
+      ],
+      "n_with_point_prediction": 302
+    }
+  },
+  "flags": [
+    "OVER-COVERAGE (> nominal + 5pp, investigate): fair_value / by_year 2025 / aci 80%: 85.7%",
+    "OVER-COVERAGE (> nominal + 5pp, investigate): fair_value / sector Insurance / split 80%: 93.3%",
+    "OVER-COVERAGE (> nominal + 5pp, investigate): fair_value / sector Insurance / split 90%: 96.7%",
+    "OVER-COVERAGE (> nominal + 5pp, investigate): fair_value / sector Insurance / aci 80%: 93.3%",
+    "OVER-COVERAGE (> nominal + 5pp, investigate): fair_value / sector Insurance / aci 90%: 96.7%",
+    "UNDER-COVERAGE: fair_value / sector Textile Composite / split 80%: 64.5% (Wilson upper 78.9%)"
+  ],
+  "production": {
+    "method": "split conformal, absolute log residual of the valuation model",
+    "calibration_cases": 466,
+    "calibrated_through": "2025-05-20",
+    "first_obs": "2023-11-02 00:00:00",
+    "last_obs": "2025-05-12 00:00:00",
+    "fair_value": {
+      "80": {
+        "radius_log": 1.0164465370025901,
+        "coverage": 0.7766990291262136,
+        "wilson_lo": 0.7340341464244513,
+        "wilson_hi": 0.8142517331186725,
+        "n": 412
+      },
+      "90": {
+        "radius_log": 1.4158958942220403,
+        "coverage": 0.8980582524271845,
+        "wilson_lo": 0.8650683009607354,
+        "wilson_hi": 0.923693841539899,
+        "n": 412
+      }
+    },
+    "fair_value_by_sector": {
+      "Insurance": {
+        "80": 0.9333333333333333,
+        "90": 0.9666666666666667,
+        "n": 30,
+        "under": false
+      },
+      "Textile Composite": {
+        "80": 0.6451612903225806,
+        "90": 0.8709677419354839,
+        "n": 31,
+        "under": true
+      },
+      "Textile Spinning": {
+        "80": 0.7297297297297297,
+        "90": 0.8648648648648649,
+        "n": 37,
+        "under": false
+      }
+    },
+    "excess_return": {
+      "available": false,
+      "n_tested": 10,
+      "reason": "coverage measured on only 10 cases in the development period (< 30)"
+    }
+  },
+  "diagnostics": {
+    "median_score_all": 0.5273714390519073,
+    "sectors": {
+      "Insurance": {
+        "median_score": 0.4204043775001254,
+        "tickers": 22,
+        "max_cases_per_ticker": 2
+      },
+      "Textile Composite": {
+        "median_score": 0.5680782241447044,
+        "tickers": 31,
+        "max_cases_per_ticker": 1
+      },
+      "Textile Spinning": {
+        "median_score": 0.6529451061580058,
+        "tickers": 37,
+        "max_cases_per_ticker": 1
+      }
+    }
+  },
+  "excess_cases_total": 466,
+  "excess_cases_with_outcome": 461
+}

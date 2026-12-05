@@ -2,7 +2,7 @@
 
 import { ArrowRight, RotateCw } from "lucide-react";
 import type { AgentConfig } from "@/data/agents";
-import { SIGNAL_BADGE, SIGNAL_LABEL, confidenceBar, pct } from "@/lib/format";
+import { SIGNAL_BADGE, SIGNAL_LABEL, confidenceBar, headline, pct } from "@/lib/format";
 import type { AgentState } from "@/lib/types";
 
 type Props = {
@@ -18,6 +18,7 @@ const skeleton = "animate-pulse rounded bg-slate-200";
 export default function AgentCard({ agent, state, onRetry, onOpen }: Props) {
   const Icon = agent.icon;
   const data = state.status === "success" ? state.data : null;
+  const hl = data ? headline(data) : null;
 
   return (
     <article
@@ -48,7 +49,7 @@ export default function AgentCard({ agent, state, onRetry, onOpen }: Props) {
           )}
           {data && (
             <span className={`${pill} ${SIGNAL_BADGE[data.signal]}`}>
-              {SIGNAL_LABEL[data.signal]}
+              {data.call ?? SIGNAL_LABEL[data.signal]}
             </span>
           )}
           <span className="font-mono text-[10px] text-slate-400">
@@ -106,30 +107,50 @@ export default function AgentCard({ agent, state, onRetry, onOpen }: Props) {
 
         <div className="mt-4 border-t border-slate-100 pt-4">
           <div className="mb-1.5 flex justify-between text-xs">
-            <span className="text-slate-500">{data?.agent === "sentiment" ? "Data quality" : "Confidence"}</span>
+            <span className="text-slate-500" title={hl?.hint}>
+              {hl?.label ?? "Confidence"}
+            </span>
             {state.status === "loading" ? (
               <span className={`${skeleton} h-3 w-8`} />
             ) : (
               <span className="font-bold">
-                {data ? pct(data.confidence) : "—"}
+                {hl ? pct(hl.value) : "—"}
               </span>
             )}
           </div>
           <div
             className="h-1.5 rounded-full bg-slate-100"
             role="meter"
-            aria-label="Confidence"
+            aria-label={hl?.label ?? "Confidence"}
             aria-valuemin={0}
             aria-valuemax={1}
-            aria-valuenow={data?.confidence}
+            aria-valuenow={hl?.value}
           >
-            {data && (
+            {hl && (
               <div
-                className={`h-1.5 rounded-full ${confidenceBar(data.confidence)}`}
-                style={{ width: pct(data.confidence) }}
+                className={`h-1.5 rounded-full ${confidenceBar(hl.value)}`}
+                style={{ width: pct(hl.value) }}
               />
             )}
           </div>
+          {data?.range90 && (
+            <p className="mt-2 text-[11px] text-slate-500">
+              {data.range90.label}:{" "}
+              <span className="font-semibold text-slate-700">
+                {data.range90.low_pct > 0 ? "+" : ""}
+                {data.range90.low_pct.toFixed(1)}% to {data.range90.high_pct > 0 ? "+" : ""}
+                {data.range90.high_pct.toFixed(1)}%
+              </span>
+            </p>
+          )}
+          {hl?.trackRecord != null && (
+            <p
+              className="mt-1 text-[11px] text-slate-400"
+              title="How much better than guessing this agent's calls have been in back-tests (0% = guessing, 100% = perfect). The synthesis agent uses it to weight agents."
+            >
+              Track record vs guessing: {pct(hl.trackRecord)}
+            </p>
+          )}
         </div>
 
         <button

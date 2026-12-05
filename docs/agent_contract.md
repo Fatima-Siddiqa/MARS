@@ -22,5 +22,6 @@ Changing the contract affects all agents, synthesis and the frontend. Bump `SCHE
 update this file, and get approval from all three members.
 
 ## Endpoints
-`GET /agents/{technical|sentiment|macro}/{ticker}`, `GET /recommendation/{ticker}`, `GET /tickers`.
-Add new routes for fx / fundamentals / forensics in `api/routes/agents/` in Iteration 2.
+`GET /agents/{technical|sentiment|macro|fx}/{ticker}`, `GET /recommendation/{ticker}`, `GET /tickers`.
+FX: also `?as_of=&report=` and `GET /agents/fx/_meta/status` (see docs/fx_agent.md).
+Add new routes for fundamentals / forensics in `api/routes/agents/` in Iteration 2.
