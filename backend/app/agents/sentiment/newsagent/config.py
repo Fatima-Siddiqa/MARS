@@ -99,8 +99,11 @@ class Params:
     # docs/sentiment_completion_plan.md: company-news tone from FinBERT ("finbert") or from
     # the target-aware LLM labels ("llm", FinBERT where no LLM label exists), and the stock
     # signal from z-scored features ("zscore") or the recency-weighted tone itself ("raw_tone").
+    # Decided by the plan's rules (docs/sentiment_evaluation/completion_results.md): the LLM
+    # did not beat FinBERT+LoRA on the human gold set, so tone stays FinBERT; raw tone beat
+    # the z-score aggregation in-sample (2021-2023), so the stock signal is the raw tone.
     tone_source: str = "finbert"
-    aggregation: str = "zscore"
+    aggregation: str = "raw_tone"
     llm_prompt_version: str = "lt2025-v1"
 
     def key(self) -> str:

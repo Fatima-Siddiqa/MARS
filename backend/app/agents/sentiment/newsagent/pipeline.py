@@ -118,6 +118,8 @@ LLM_LOOKBACK_DAYS = 60
 
 def llm_score_recent(conn, as_of):
     """Target-aware LLM labels for recently linked news; skipped (not failed) without a key."""
+    if config.DEFAULT_PARAMS.tone_source != "llm":
+        return {"skipped": "LLM scorer not adopted (did not beat FinBERT on the gold set)"}
     if not llm_scorer.available():
         return {"skipped": "GROQ_API_KEY not set: FinBERT tone used for company news"}
     since = (as_of - timedelta(days=LLM_LOOKBACK_DAYS)).isoformat()
