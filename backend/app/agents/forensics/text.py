@@ -174,7 +174,7 @@ async def llm_flags(text: str) -> list[tuple[str, str]]:
 def read_document(path: Path) -> str:
     if path.suffix.lower() == ".txt":
         return path.read_text(encoding="utf-8", errors="replace")
-    from pypdf import PdfReader  # optional dependency
+    from pypdf import PdfReader  # in pyproject.toml; a missing install gives a warning, not a crash
     return "\n".join(p.extract_text() or "" for p in PdfReader(str(path)).pages)
 
 
