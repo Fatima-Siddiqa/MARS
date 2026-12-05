@@ -15,19 +15,17 @@ What it does
 Install once:  pip install peft
 Run:
     python -m app.agents.sentiment.newsagent.training.scripts.finetune_finbert_labelled ^
-        --labels app\\agents\\sentiment\\data\\training\\labelling.csv ^
+        --labels app\\agents\\sentiment\\data\\training\\labelling_prelabelled.csv ^
         --out app\\agents\\sentiment\\data\\models\\ft1
-Self-consistency check of your labelling (after relabelling a week later):
-    python -m app.agents.sentiment.newsagent.training.scripts.finetune_finbert_labelled ^
-        --labels app\\agents\\sentiment\\data\\training\\labelling.csv ^
-        --agreement app\\agents\\sentiment\\data\\training\\relabel_100.csv
+Self-consistency check of your labelling: relabel a subset (export_for_labelling.py writes
+relabel_100.csv) a week later and pass it with --agreement.
 If most training labels came from an assistant, label a random subset yourself (blind) and
 use it as the test set; the same --agreement call then gives assistant-vs-you kappa:
     python -m app.agents.sentiment.newsagent.training.scripts.finetune_finbert_labelled ^
-        --labels app\\agents\\sentiment\\data\\training\\labelling.csv ^
+        --labels app\\agents\\sentiment\\data\\training\\labelling_prelabelled.csv ^
         --agreement app\\agents\\sentiment\\data\\training\\gold.csv
     python -m app.agents.sentiment.newsagent.training.scripts.finetune_finbert_labelled ^
-        --labels app\\agents\\sentiment\\data\\training\\labelling.csv ^
+        --labels app\\agents\\sentiment\\data\\training\\labelling_prelabelled.csv ^
         --gold app\\agents\\sentiment\\data\\training\\gold.csv ^
         --out app\\agents\\sentiment\\data\\models\\ft1
 """

@@ -32,7 +32,6 @@ COMPANIES_CSV = DATA_DIR / "companies.csv"
 SECTORS_CSV = DATA_DIR / "sectors.csv"
 MARKET_CSV = DATA_DIR / "market_keywords.csv"
 SOURCES_CSV = DATA_DIR / "sources.csv"
-TICKER_MAP_CSV = DATA_DIR / "ticker_map.csv"
 
 # Publisher feeds. Run `python -m app.check_sources` to see which are alive:
 # feed URLs change and a few below could not be verified when this was built.
@@ -71,11 +70,9 @@ USER_AGENT = (
     "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
 )
 
-# Polarity model (inference only, no fine-tuning)
+# Polarity model: FinBERT plus the PSX LoRA adapter in data/models/ft1 (see polarity.py)
 FINBERT_MODEL = os.getenv("FINBERT_MODEL", "ProsusAI/finbert")
 FINBERT_TEMPERATURE = float(os.getenv("FINBERT_TEMPERATURE", "1.0"))
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1")
 
 AGENT_NAME = "sentiment_news"
 MODEL_VERSION = "sentiment-news-1.0"

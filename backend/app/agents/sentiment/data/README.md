@@ -7,10 +7,10 @@ All data for the Sentiment & News agent is in this folder. The code finds it thr
 | Path | What it is | Used by |
 |---|---|---|
 | `news.db` | SQLite database: articles (2018 to the last refresh), entity links, FinBERT + LoRA scores per article, LLM labels, refresh log | The website / API (the agent reads it on every request), the daily refresh, evaluations |
-| `companies.csv`, `sectors.csv`, `market_keywords.csv`, `sources.csv`, `ticker_map.csv` | The 10 tracked companies and their aliases, sectors, market keywords, news sources and their credibility, PSX ticker map | Entity linking, scoring |
+| `companies.csv`, `sectors.csv`, `market_keywords.csv`, `sources.csv` | The 10 tracked companies and their aliases, sectors, market keywords, news sources and their credibility | Entity linking, scoring |
 | `training/` | Labelled headlines for fine-tuning (`labelling_prelabelled.csv`, LLM-labelled), the 150-headline human gold set (`gold.csv`), the filtered training set (`train_mix.csv`, `cf/`) | Training and evaluation scripts |
 | `models/ft1/` | **Production** LoRA adapter for ProsusAI/finbert, with its test metrics and train/val/test split | Scoring new news (`newsagent/polarity.py`) |
-| `models/ft_filtered/` | Adapter retrained on the filtered labels; it did not beat `ft1` and is kept for the record | Comparison only |
+| `models/ft_filtered/` | Test metrics and split of the adapter retrained on the filtered labels (it did not beat `ft1`; its weights were deleted, retrain with `finetune_finbert_labelled.py --labels training/train_mix.csv`) | Comparison only |
 | `evaluation/` | Point-in-time evaluation report (`eval_report.md` / `.json`); `cache/` and `eval_scores_cache.csv` are regenerable caches (git-ignored) | `newsagent/evaluate.py`, `newsagent/completion_eval.py` |
 | `snapshots/` | Local database backups and old experiments (git-ignored, not needed to run anything) | `newsagent/relink.py` writes backups here |
 

@@ -46,7 +46,7 @@ unchanged.
 Built but **not** used for `ft1`: `crossfit_filter.py` (flags 111 LLM labels that a
 cross-fitted model disagrees with confidently) and `build_training_set.py` (human labels
 first, then the unflagged LLM labels: `train_mix.csv`, 1,019 rows). The human sheet
-`active_sheet.csv` was never filled in. A retrain on `train_mix.csv` (`data/models/ft_filtered`) scored
+`active_sheet.csv` was generated but never filled in, and has been deleted. A retrain on `train_mix.csv` (`data/models/ft_filtered`) scored
 macro-F1 0.770 vs 0.795 for `ft1` (95% interval of the difference [−0.070, +0.019]), so `ft1`
 stays; see `sentiment_evaluation/completion_results.md` section 3b. `ft2`, `ft3` and `mix1` are earlier
 experiments with no saved metrics; they are kept only in the local `data/snapshots/old_runs` and not used.
