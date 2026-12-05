@@ -6,15 +6,15 @@ price of the named company in the short term? YES = +1, NO = -1, UNKNOWN = 0. Ju
 sentiment for a specific company follows the 2025 target-level results (Muhammad & Rospocher,
 Algorithms 18(1):46; SILC-EFSA, COLING 2025).
 
-Look-ahead: the default model (Llama-3.3-70B) was trained on data up to December 2023, so only
-news from 2024 on is scored out of its training window (Sarkar & Vafa, ICML 2025; He et al.,
+Look-ahead: the model (gpt-oss-120b, knowledge cutoff June 2024) is judged only on news from
+July 2024 on, which is outside its training window (Sarkar & Vafa, ICML 2025; He et al.,
 2025). `masked=True` replaces the company's names with "the company" (distraction check,
 Glasserman & Lin 2023; Gao, Jiang & Yan 2025).
 
 All calls go through app/llm/client.py. Answers are cached in article_target_scores, so a
 headline is never sent twice for the same model and prompt version.
 
-    python -m app.agents.sentiment.newsagent.llm_scorer --since 2024-01-01 [--limit N]
+    python -m app.agents.sentiment.newsagent.llm_scorer --since 2024-07-01 [--limit N]
 """
 
 from __future__ import annotations
@@ -42,12 +42,21 @@ TEMPLATE = ("Forget all your previous instructions. Pretend you are a financial 
             "\"UNKNOWN\" if uncertain. Is this headline good or bad for the stock price of "
             "{company} in the short term?\n\nHeadline: {headline}")
 TONE = {"YES": 1.0, "NO": -1.0, "UNKNOWN": 0.0, "INVALID": 0.0}
-MAX_CONCURRENCY = 4
+# Fixed for the scorer (not GROQ_MODEL): its training cutoff defines which news is testable.
+MODEL = "openai/gpt-oss-120b"  # knowledge cutoff June 2024
+TRAINING_CUTOFF = "2024-06-30"
+REASONING = {"reasoning_effort": "low", "include_reasoning": False}
+MAX_TOKENS = 300  # the reasoning tokens count here; the answer itself is one word
+MAX_CONCURRENCY = 2
 MAX_RETRIES = 6
 
 
+class RateLimited(RuntimeError):
+    """Daily request limit reached: the run stops; scored pairs are already saved."""
+
+
 def model_name() -> str:
-    return get_settings().groq_model
+    return MODEL
 
 
 def available() -> bool:
@@ -94,14 +103,14 @@ async def _ask(headline: str, ticker: str, masked: bool, sem: asyncio.Semaphore)
             try:
                 raw = await complete(prompt(headline, ticker, masked), system=SYSTEM,
                                      temperature=0.0, provider="groq", model=model_name(),
-                                     max_tokens=5)
+                                     max_tokens=MAX_TOKENS, extra=REASONING)
                 return parse(raw), raw
             except httpx.HTTPStatusError as exc:
                 if exc.response.status_code not in (429, 500, 502, 503):
                     raise
                 wait = float(exc.response.headers.get("retry-after") or 2 ** attempt)
                 await asyncio.sleep(min(wait, 60))
-        raise RuntimeError("LLM rate limit: retries exhausted")
+        raise RateLimited("LLM rate limit: retries exhausted (daily limit reached?)")
 
 
 async def score_pairs(pairs: list[tuple[str, str]], masked: bool = False) -> list[tuple]:
@@ -134,9 +143,14 @@ def score_database(conn: sqlite3.Connection, since: str | None = None, masked: b
     pv = MASKED_PROMPT_VERSION if masked else PROMPT_VERSION
     rows = pending(conn, since, masked, limit)
     done, labels, t0 = 0, {}, time.time()
+    stopped = None
     for i in range(0, len(rows), batch):
         chunk = rows[i:i + batch]
-        res = asyncio.run(score_pairs([(r["headline"], r["ticker"]) for r in chunk], masked))
+        try:
+            res = asyncio.run(score_pairs([(r["headline"], r["ticker"]) for r in chunk], masked))
+        except RateLimited as exc:
+            stopped = str(exc)  # resume on the next run: everything scored so far is saved
+            break
         conn.executemany(
             "INSERT OR REPLACE INTO article_target_scores "
             "(article_id, ticker, model, prompt_version, label, tone, raw) "
@@ -147,14 +161,14 @@ def score_database(conn: sqlite3.Connection, since: str | None = None, masked: b
         done += len(chunk)
         for lab, _ in res:
             labels[lab] = labels.get(lab, 0) + 1
-    return {"scored": done, "pending_before": len(rows), "labels": labels,
+    return {"scored": done, "pending_before": len(rows), "labels": labels, "stopped": stopped,
             "model": model_name(), "prompt_version": pv, "seconds": round(time.time() - t0)}
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Target-aware LLM scoring of linked news")
-    ap.add_argument("--since", default="2024-01-01",
-                    help="only news on/after this date (model trained to Dec 2023)")
+    ap.add_argument("--since", default="2024-07-01",
+                    help="only news on/after this date (model knowledge cutoff June 2024)")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--masked", action="store_true")
     a = ap.parse_args()

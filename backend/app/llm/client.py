@@ -18,6 +18,7 @@ async def complete(
     provider: str | None = None,
     model: str | None = None,
     max_tokens: int | None = None,
+    extra: dict | None = None,
 ) -> str:
     """provider / model override the LLM_PROVIDER / *_MODEL settings for one call."""
     s = get_settings()
@@ -33,6 +34,7 @@ async def complete(
                     "temperature": temperature}
             if max_tokens:
                 body["max_tokens"] = max_tokens
+            body.update(extra or {})
             r = await client.post(
                 "https://api.groq.com/openai/v1/chat/completions",
                 headers={"Authorization": f"Bearer {s.groq_api_key}"},

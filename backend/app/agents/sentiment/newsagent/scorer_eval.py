@@ -5,7 +5,7 @@
 S1 = production FinBERT + PSX LoRA scores stored in article_scores; S2 = target-aware LLM;
 S3 = S2 with the company names masked. Gold labels are per (article, company). Metrics:
 accuracy, macro-F1, and a 2,000-resample bootstrap 95% interval of macro-F1(S2) - macro-F1(S1).
-Also split by headline date (before 2024 = inside the LLM's training window). Every run is
+Also split by headline date (before July 2024 = inside the LLM's training window). Every run is
 appended to docs/sentiment_evaluation/experiments_log.csv.
 """
 
@@ -104,11 +104,11 @@ def run() -> dict:
     res["diff_s2_minus_s1_ci95"] = boot_diff(g["label"], g["s2"], g["s1"])
     res["diff_s3_minus_s1_ci95"] = boot_diff(g["label"], g["s3"], g["s1"])
     res["agreement_s2_s3"] = float((g["s2"] == g["s3"]).mean())
-    post = g["date"].fillna("") >= "2024-01-01"
+    post = g["date"].fillna("") >= "2024-07-01"
     res["by_period"] = {
         label: {n: metrics(g.loc[m, "label"], g.loc[m, n]) for n in ("s1", "s2", "s3")}
-        for label, m in (("before 2024 (inside LLM training window)", ~post),
-                         ("2024 on (after LLM training cutoff)", post)) if m.sum()}
+        for label, m in (("before 2024-07 (inside LLM training window)", ~post),
+                         ("2024-07 on (after LLM training cutoff)", post)) if m.sum()}
     res["decision"] = ("S2 primary" if res["diff_s2_minus_s1_ci95"][0] > 0
                        else "S1 stays primary")
     OUT_DIR.mkdir(parents=True, exist_ok=True)

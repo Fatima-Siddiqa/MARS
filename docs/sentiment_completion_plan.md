@@ -74,4 +74,5 @@ before being reported.
 | Date | Change | Reason |
 |---|---|---|
 | 5 Dec 2026 | Plan written | - |
+| 5 Dec 2026 (before any LLM result) | LLM = Groq `openai/gpt-oss-120b` (reasoning effort low, temperature 0) instead of `llama-3.3-70b-versatile`; Test A starts **2024-07-01** instead of 2024-01-01; the gold comparison reports headlines before / after 2024-07-01 separately | Llama-3.3-70B is no longer offered by Groq (404 for this key). gpt-oss-120b is the largest model available and has a published knowledge cutoff (June 2024), so only news from July 2024 is outside its training data |
 | 5 Dec 2026 (before any result) | Test A and Hold-out B returns come from official PSX daily opens and closes (`data/raw/psx_eod/symbols`); windows with a one-day move above 40% are dropped as corporate actions. In-sample keeps the FYP price files + KSE-100 | The FYP price files on this branch end 14 Jul 2026 and the KSE-100 file on 7 Oct 2026, so neither covers Hold-out B |

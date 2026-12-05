@@ -31,7 +31,7 @@ from app.core.config import REPO_ROOT
 EOD_DIR = REPO_ROOT / "data" / "raw" / "psx_eod" / "symbols"
 CACHE = config.DB_PATH.parent / "eval_cache"  # git-ignored; regenerated on demand
 INSAMPLE = (date(2021, 1, 1), date(2023, 12, 31))
-TEST_A = (date(2024, 1, 1), date(2026, 10, 7))
+TEST_A = (date(2024, 7, 1), date(2026, 10, 7))  # after the LLM knowledge cutoff
 HOLDOUT_START = date(2026, 10, 8)
 CORPORATE_ACTION_MOVE = 0.40
 BASE = replace(config.DEFAULT_PARAMS, tone_source="finbert", aggregation="zscore")
