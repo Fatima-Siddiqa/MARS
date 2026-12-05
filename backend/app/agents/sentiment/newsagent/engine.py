@@ -71,6 +71,7 @@ class Engine:
                     "p_neg": r["p_neg"],
                     "p_neu": r["p_neu"],
                     "model_version": r["model_version"],
+                    "p_neg": r["p_neg"],
                     "title": r["headline"],
                     "outlet": r["outlet"],
                     "url": r["url"],

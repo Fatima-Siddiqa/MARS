@@ -189,10 +189,8 @@ export async function fetchAgent(agent: AgentId, ticker: string, signal?: AbortS
     return mockOutput(agent, ticker);
   }
 
-  const res = await fetch(`${API_BASE}/agents/sentiment/${encodeURIComponent(ticker)}`, { signal });
-  if (!res.ok) {
-    const detail = await res.text().catch(() => "");
-    throw new Error(`Sentiment API request failed (${res.status})${detail ? `: ${detail}` : ""}`);
-  }
-  return adaptSentiment((await res.json()) as BackendAgentOutput);
+  // Confirm the exact URL/params with Fatima's FastAPI skeleton.
+  const res = await fetch(`${API_BASE}/agents/${agent}?ticker=${encodeURIComponent(ticker)}`, { signal });
+  if (!res.ok) throw new Error(`Request failed (${res.status})`);
+  return (await res.json()) as AgentOutput;
 }

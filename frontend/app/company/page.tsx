@@ -13,4 +13,6 @@ export default function Company() {
       <FundamentalsPanel key={`fund-${ticker}`} ticker={ticker} />
     </div>
   );
+  // key restarts the view (and its loading state) whenever the selected ticker changes
+  return <CompanyTechnicalView key={ticker} ticker={ticker} />;
 }

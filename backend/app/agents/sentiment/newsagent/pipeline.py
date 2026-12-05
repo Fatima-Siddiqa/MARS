@@ -100,6 +100,7 @@ def score_pending(conn, scorer, batch=256):
                     pu,
                     tone,
                     polarity.confidence_from_probs(pp, pn, pu),
+                    polarity.confidence_from_probs(pu),
                     ",".join(tags),
                     adj,
                     polarity.clip(tone + adj),

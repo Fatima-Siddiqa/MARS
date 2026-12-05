@@ -28,6 +28,7 @@ def test_sentiment_output_maps_to_shared_contract():
                 "model_confidence": 0.81,
                 "scored_with": ["ProsusAI/finbert+lora@T=1.0"],
             },
+            "context": {"articles_in_window": 4, "effective_articles": 3.5, "window_days": 14},
             "flags": [],
             "scorer": ["finbert"],
             "model_version": "sentiment-news-1.0",
