@@ -14,9 +14,17 @@ def test_tickers_lookup():
     assert client.get("/tickers/NOPE").status_code == 404
 
 
-def test_recommendation_degrades_gracefully_with_stub_agents():
-    # MEBL has real price data (technical and FX agents run); the other agents are still stubs.
-    # Graceful = one output per agent, no agent crashes the request, and a valid call comes back.
+def test_recommendation_degrades_gracefully_with_stub_agents(tmp_path, monkeypatch):
+    # Hide locally refreshed official PSX prices and fundamentals. Locally MEBL may still have a
+    # raw price file (technical and FX then run); in CI there is none. Either way the stub
+    # agents stay unavailable, and the request must not crash.
+    from app.agents.fundamentals.data import loader
+    from app.ingestion import psx_eod
+
+    monkeypatch.setattr(psx_eod, "EOD_DIR", tmp_path)
+    monkeypatch.setattr(loader, "KEYED_CSV", tmp_path / "none.csv")
+    monkeypatch.setattr(loader, "STATEMENTS_CSV", tmp_path / "none.csv")
+    monkeypatch.setattr(loader, "UNIVERSE_CSV", tmp_path / "none.csv")
     body = client.get("/recommendation/MEBL").json()
     assert body["call"] in ("BUY", "HOLD", "AVOID")
     assert len(body["agent_outputs"]) == 6

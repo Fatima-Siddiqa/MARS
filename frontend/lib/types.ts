@@ -177,6 +177,8 @@ export type AgentOutput = {
     coverage_n?: number | null;
     coverage_scope?: "this stock" | "all stocks";
   };
+  /** Fundamentals agent: BUY / HOLD / AVOID, or NO CALL when no valuation is possible. */
+  call?: "BUY" | "HOLD" | "AVOID" | "NO CALL";
 };
 
 export type AgentState =

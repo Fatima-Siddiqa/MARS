@@ -1,0 +1,58 @@
+{
+  "dispersion": {
+    "median_abs_excess_dev": 0.20498277362446146,
+    "median_abs_excess_test": 0.16486755824658028,
+    "median_tau_test": 0.20014628985119898,
+    "all_test_cases_within_tau": {
+      "n": 394,
+      "k": 236,
+      "rate": 0.5989847715736041,
+      "wilson95": [
+        0.5498600795914241,
+        0.646197918564958
+      ]
+    },
+    "hold_calls": {
+      "n": 374,
+      "k": 227,
+      "rate": 0.606951871657754,
+      "p_above_all_case_rate": 0.3980809874662233
+    }
+  },
+  "excess_interval": {
+    "median_score_dev_scored": 0.22861708061761338,
+    "median_score_test": 0.17147228611107462,
+    "median_radius_90_test": 0.5969168584288193,
+    "n_calibration_range": [
+      144,
+      555
+    ]
+  },
+  "fair_value": {
+    "median_score_dev": 0.5273714390519073,
+    "median_score_test": 0.44797746330093746,
+    "median_score_test_by_year": {
+      "2025": 0.5004662874976669,
+      "2026": 0.4124913100845917
+    }
+  },
+  "monthly_ic": {
+    "values": [
+      0.07146057103323258,
+      0.1264439526651133,
+      0.1384615384615385,
+      0.1564529856231684,
+      0.045501208051053184,
+      0.03684956544451676,
+      0.13756718788575892
+    ],
+    "positive": 7,
+    "months": 7,
+    "sign_test_p": 0.0078125
+  },
+  "leakage_checks": {
+    "excess_calibration_rule": "scores enter calibration only when exit_date < test month",
+    "test_obs_after_cutoff": true,
+    "dev_cases_before_cutoff": true
+  }
+}
