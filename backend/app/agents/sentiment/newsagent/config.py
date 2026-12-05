@@ -96,6 +96,12 @@ class Params:
     horizon_days: int = 20
     decision_hour_utc: int = 11          # after the PSX close (15:30 PKT = 10:30 UTC)
     date_only_delay_days: int = 1        # date-only timestamps count from next day
+    # docs/sentiment_completion_plan.md: company-news tone from FinBERT ("finbert") or from
+    # the target-aware LLM labels ("llm", FinBERT where no LLM label exists), and the stock
+    # signal from z-scored features ("zscore") or the recency-weighted tone itself ("raw_tone").
+    tone_source: str = "finbert"
+    aggregation: str = "zscore"
+    llm_prompt_version: str = "lt2025-v1"
 
     def key(self) -> str:
         blob = json.dumps(asdict(self), sort_keys=True).encode()

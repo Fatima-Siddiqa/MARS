@@ -7,17 +7,36 @@ import httpx
 from app.core.config import get_settings
 
 
-async def complete(prompt: str, system: str | None = None, temperature: float = 0.2) -> str:
+class LLMUnavailable(RuntimeError):
+    """The requested provider is not configured (e.g. no API key)."""
+
+
+async def complete(
+    prompt: str,
+    system: str | None = None,
+    temperature: float = 0.2,
+    provider: str | None = None,
+    model: str | None = None,
+    max_tokens: int | None = None,
+) -> str:
+    """provider / model override the LLM_PROVIDER / *_MODEL settings for one call."""
     s = get_settings()
+    provider = provider or s.llm_provider
     messages = ([{"role": "system", "content": system}] if system else []) + [
         {"role": "user", "content": prompt}
     ]
     async with httpx.AsyncClient(timeout=120) as client:
-        if s.llm_provider == "groq":
+        if provider == "groq":
+            if not s.groq_api_key:
+                raise LLMUnavailable("GROQ_API_KEY is not set")
+            body = {"model": model or s.groq_model, "messages": messages,
+                    "temperature": temperature}
+            if max_tokens:
+                body["max_tokens"] = max_tokens
             r = await client.post(
                 "https://api.groq.com/openai/v1/chat/completions",
                 headers={"Authorization": f"Bearer {s.groq_api_key}"},
-                json={"model": s.groq_model, "messages": messages, "temperature": temperature},
+                json=body,
             )
             r.raise_for_status()
             return r.json()["choices"][0]["message"]["content"]
@@ -25,7 +44,7 @@ async def complete(prompt: str, system: str | None = None, temperature: float = 
         r = await client.post(
             f"{s.ollama_base_url}/api/chat",
             json={
-                "model": s.ollama_model,
+                "model": model or s.ollama_model,
                 "messages": messages,
                 "stream": False,
                 "options": {"temperature": temperature},

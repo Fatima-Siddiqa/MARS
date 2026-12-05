@@ -33,9 +33,37 @@ def _compute_raw(ticker: str) -> dict:
     try:
         # The database already contains FinBERT inference scores. The API request
         # computes the aggregate and does not load/download FinBERT itself.
-        return Engine(conn).output(ticker, _decision_date())
+        raw = Engine(conn).output(ticker, _decision_date())
+        raw["data_as_of"] = _data_as_of(conn)
+        return raw
     finally:
         conn.close()
+
+
+STALE_REFRESH_DAYS = 2
+
+
+def _data_as_of(conn) -> dict:
+    """When the news pipeline last completed and the newest stored article."""
+    def one(sql):
+        try:
+            r = conn.execute(sql).fetchone()
+            return r[0] if r else None
+        except sqlite3.Error:
+            return None
+    return {"last_refresh": one("SELECT done_at FROM backfill_progress "
+                                "WHERE key = 'pipeline_run'"),
+            "newest_article": one("SELECT MAX(effective_at) FROM articles")}
+
+
+def _refresh_age_days(data_as_of: dict) -> float | None:
+    last = (data_as_of or {}).get("last_refresh")
+    if not last:
+        return None
+    ts = datetime.fromisoformat(str(last).replace(" ", "T"))
+    if ts.tzinfo is None:
+        ts = ts.replace(tzinfo=UTC)  # SQLite CURRENT_TIMESTAMP is UTC
+    return (datetime.now(UTC) - ts).total_seconds() / 86400
 
 
 def _map_output(raw: dict, requested_ticker: str) -> AgentOutput:
@@ -46,8 +74,19 @@ def _map_output(raw: dict, requested_ticker: str) -> AgentOutput:
     flags = list(raw.get("flags") or [])
     scorers = list(raw.get("scorer") or [])
     warnings = [f"Sentiment flag: {flag}" for flag in flags]
-    if any(s != "finbert" for s in scorers):
+    if any(s not in ("finbert", "llm") for s in scorers):
         warnings.append(f"Non-FinBERT scorer reported: {', '.join(scorers)}")
+    if context.get("tone_source") == "llm":
+        n_llm = int(context.get("llm_labelled_articles") or 0)
+        n_all = int(context.get("articles_in_window") or 0)
+        if n_all and n_llm < n_all:
+            warnings.append(f"{n_all - n_llm} of {n_all} articles have no LLM label "
+                            "(FinBERT tone used for them).")
+    age = _refresh_age_days(raw.get("data_as_of") or {})
+    stale = age is None or age > STALE_REFRESH_DAYS
+    if stale:
+        warnings.append("News data is stale: last pipeline refresh "
+                        + ("unknown" if age is None else f"{age:.1f} days ago") + ".")
     if quality < 0.30:
         warnings.append("Few or weakly relevant articles; interpret the score cautiously.")
     scored_with = list(context.get("scored_with") or [])
@@ -92,6 +131,8 @@ def _map_output(raw: dict, requested_ticker: str) -> AgentOutput:
         tags = item.get("event_tags") or []
         tone = item.get("tone")
         excerpt_parts = []
+        if item.get("llm_label"):
+            excerpt_parts.append(f"LLM: {item['llm_label']} for {requested_ticker}'s stock")
         if tone is not None:
             excerpt_parts.append(f"Adjusted article tone: {tone}")
         if tags:
@@ -107,7 +148,7 @@ def _map_output(raw: dict, requested_ticker: str) -> AgentOutput:
     degraded_flags = {"no_recent_news", "low_coverage", "insufficient_history"}
     status = (
         AgentStatus.DEGRADED
-        if any(f in degraded_flags for f in flags) or quality < 0.30
+        if any(f in degraded_flags for f in flags) or quality < 0.30 or stale
         else AgentStatus.OK
     )
     metrics = {
@@ -122,6 +163,10 @@ def _map_output(raw: dict, requested_ticker: str) -> AgentOutput:
         "parent_score": context.get("parent_score"),
         "model_version": raw.get("model_version"),
         "scored_with": scored_with,
+        "tone_source": context.get("tone_source"),
+        "aggregation": context.get("aggregation"),
+        "llm_labelled_articles": context.get("llm_labelled_articles"),
+        "data_as_of": raw.get("data_as_of"),
         "model_confidence": context.get("model_confidence"),
         "scorer": scorers,
         "drivers": raw.get("drivers") or [],
@@ -142,7 +187,7 @@ def _map_output(raw: dict, requested_ticker: str) -> AgentOutput:
         summary=summary,
         key_findings=findings,
         risks=[w for w in warnings if "interpret the score cautiously" in w or "Non-FinBERT" in w
-               or "LoRA" in w],
+               or "LoRA" in w or "stale" in w],
         evidence=evidence,
         metrics=metrics,
         warnings=warnings,
