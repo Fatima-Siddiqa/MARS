@@ -20,8 +20,19 @@ const TECH_MOCK = process.env.NEXT_PUBLIC_USE_MOCK_TECHNICAL === "true";
 // Raw price files end in mid-2026; set e.g. 2026-07-14 to analyse as of a past date (optional).
 const TECH_AS_OF = process.env.NEXT_PUBLIC_TECH_AS_OF;
 
-async function fetchTechnical(ticker: string, signal?: AbortSignal): Promise<AgentOutput> {
-  const q = TECH_AS_OF ? `?as_of=${encodeURIComponent(TECH_AS_OF)}` : "";
+/**
+ * report: omitted/"auto" = backend answers at once (cached LLM report if it exists, else template text);
+ * "llm" = wait for the local LLM to write the report; "refresh" = regenerate it, ignoring the cache.
+ */
+async function fetchTechnical(
+  ticker: string,
+  signal?: AbortSignal,
+  report?: "auto" | "llm" | "refresh",
+): Promise<AgentOutput> {
+  const params = new URLSearchParams();
+  if (TECH_AS_OF) params.set("as_of", TECH_AS_OF);
+  if (report) params.set("report", report);
+  const q = params.size ? `?${params.toString()}` : "";
   const res = await fetch(`${API_BASE}/agents/technical/${encodeURIComponent(ticker)}${q}`, { signal });
   if (!res.ok) throw new Error(`Request failed (${res.status})`);
   const body = (await res.json()) as BackendTechnical;
@@ -29,6 +40,11 @@ async function fetchTechnical(ticker: string, signal?: AbortSignal): Promise<Age
     throw new Error(body.warnings?.[0] ?? `Technical agent ${body.status}`);
   }
   return adaptTechnical(body);
+}
+
+/** Technical company page: ask the local LLM to write (or re-write) the report. Can take a minute. */
+export function fetchTechnicalReport(ticker: string, signal?: AbortSignal, refresh = false): Promise<AgentOutput> {
+  return fetchTechnical(ticker, signal, refresh ? "refresh" : "llm");
 }
 
 type BackendEvidence = {
@@ -95,30 +111,121 @@ function adaptSentiment(raw: BackendAgentOutput): AgentOutput {
   };
 }
 
-// Macro adapter (from Mariam's 52fa21e, lost in merge 4341b86). Needs the macro service running
-// (`macro-agent serve --port 8010`); otherwise the card shows the backend's "not reachable" warning.
-function adaptMacro(raw: BackendAgentOutput): AgentOutput {
+// The FX Impact agent is wired to the real backend. Set NEXT_PUBLIC_USE_MOCK_FX=true to mock it.
+const FX_MOCK = process.env.NEXT_PUBLIC_USE_MOCK_FX === "true";
+
+function adaptFx(raw: BackendAgentOutput): AgentOutput {
   if (raw.status !== "ok" && raw.status !== "degraded") {
-    throw new Error(raw.warnings?.[0] ?? `Macro agent ${raw.status}`);
+    throw new Error((raw.warnings ?? []).join("; ") || `FX agent status: ${raw.status}`);
   }
-  const rationale = [...(raw.key_findings ?? []), ...(raw.risks ?? []).map((r) => `Risk: ${r}`)].join("\n");
-  const indicators = (raw.metrics as { indicators?: Indicator[] } | undefined)?.indicators;
+  const m = raw.metrics ?? {};
+  const indicators = Array.isArray(m.indicators) ? (m.indicators as Indicator[]) : [];
+  // 90% conformal range IF the rupee weakens 5% over the next 20 trading days (backend scoring.scenario_ranges)
+  const r9 = m.range_90 as
+    | {
+        coverage_target: number;
+        coverage_measured?: number | null;
+        coverage_n?: number | null;
+        coverage_scope?: "this stock" | "all stocks";
+        scenarios: { pkr_move_pct: number; low_pct: number; high_pct: number }[] }
+    | null
+    | undefined;
+  const weak5 = r9?.scenarios.find((s) => s.pkr_move_pct === 5);
   return {
-    agent: "macro",
+    agent: "fx",
+    range90:
+      r9 && weak5
+        ? {
+            label: `${Math.round(r9.coverage_target * 100)}% range, 20 days vs KSE-100, if PKR weakens 5%`,
+            low_pct: weak5.low_pct,
+            high_pct: weak5.high_pct,
+            coverage_measured: r9.coverage_measured,
+            coverage_n: r9.coverage_n,
+            coverage_scope: r9.coverage_scope,
+          }
+        : undefined,
+    ticker: raw.ticker,
+    signal: raw.stance,
+    score: raw.score,
+    // Measured out-of-sample reliability x exposure certainty x data quality (see docs/fx_agent.md).
+    confidence: raw.confidence,
+    summary: raw.summary ?? "No FX summary returned.",
+    rationale: [...(raw.key_findings ?? []), ...(raw.risks ?? []).map((r) => `Risk: ${r}`)].join(" ") || raw.summary,
+    indicators,
+    evidence: (raw.evidence ?? []).map((ev) => ({
+      title: ev.claim,
+      source: ev.source_name,
+      ...(ev.source_url ? { url: ev.source_url } : {}),
+    })),
+    generated_at: raw.as_of,
+  };
+}
+
+async function fetchFx(ticker: string, signal?: AbortSignal): Promise<AgentOutput> {
+  const q = TECH_AS_OF ? `?as_of=${encodeURIComponent(TECH_AS_OF)}` : "";
+  const res = await fetch(`${API_BASE}/agents/fx/${encodeURIComponent(ticker)}${q}`, { signal });
+  if (!res.ok) throw new Error(`FX API request failed (${res.status})`);
+  return adaptFx((await res.json()) as BackendAgentOutput);
+}
+
+// Shape the backend actually returns (the team's agent contract). Used by the macro agent.
+type BackendOutput = {
+  agent: AgentId;
+  ticker: string;
+  as_of?: string;
+  status?: "ok" | "degraded" | "unavailable" | "error";
+  stance: Signal;
+  score: number;
+  confidence: number;
+  summary?: string;
+  key_findings?: string[];
+  risks?: string[];
+  evidence?: {
+    claim: string;
+    source_name?: string;
+    source_url?: string | null;
+    retrieved_at?: string;
+  }[];
+  metrics?: { indicators?: { label: string; value: string }[] };
+  warnings?: string[];
+};
+
+function toAgentOutput(raw: BackendOutput): AgentOutput {
+  const rationale = [
+    ...(raw.key_findings ?? []),
+    ...(raw.risks ?? []).map((r) => `Risk: ${r}`),
+  ].join("\n");
+  return {
+    agent: raw.agent,
     ticker: raw.ticker,
     signal: raw.stance,
     score: raw.score,
     confidence: raw.confidence,
     summary: raw.summary,
     rationale: rationale || undefined,
-    indicators,
+    indicators: raw.metrics?.indicators,
     evidence: (raw.evidence ?? []).map((e) => ({
       title: e.claim,
-      source: e.source_name,
       ...(e.source_url ? { url: e.source_url } : {}),
+      source: e.source_name,
+      date: e.retrieved_at?.slice(0, 10),
     })),
     generated_at: raw.as_of,
   };
+}
+
+// The macro agent is wired to the real backend (which calls Mariam's macro service on :8010).
+// Set NEXT_PUBLIC_USE_MOCK_MACRO=true to mock it.
+const MACRO_MOCK = process.env.NEXT_PUBLIC_USE_MOCK_MACRO === "true";
+
+async function fetchMacro(ticker: string, signal?: AbortSignal): Promise<AgentOutput> {
+  const res = await fetch(`${API_BASE}/agents/macro/${encodeURIComponent(ticker)}`, { signal });
+  if (!res.ok) throw new Error(`Macro API request failed (${res.status})`);
+  const body = (await res.json()) as BackendOutput;
+  if (body.status === "unavailable" || body.status === "error") {
+    throw new Error(body.warnings?.[0] ?? `Macro agent ${body.status}`);
+  }
+  return toAgentOutput(body);
 }
 
 const fmtPct = (v: unknown) => (typeof v === "number" ? `${(v * 100).toFixed(1)}%` : undefined);
@@ -175,12 +282,9 @@ export async function fetchFundamentals(ticker: string, signal?: AbortSignal): P
 export async function fetchAgent(agent: AgentId, ticker: string, signal?: AbortSignal): Promise<AgentOutput> {
   // The technical agent is wired to the real backend.
   if (agent === "technical" && !TECH_MOCK) return fetchTechnical(ticker, signal);
+  if (agent === "fx" && !FX_MOCK) return fetchFx(ticker, signal);
+  if (agent === "macro" && !MACRO_MOCK) return fetchMacro(ticker, signal);
   if (agent === "fundamentals" && !USE_MOCK) return fetchFundamentals(ticker, signal);
-  if (agent === "macro" && !USE_MOCK) {
-    const res = await fetch(`${API_BASE}/agents/macro/${encodeURIComponent(ticker)}`, { signal });
-    if (!res.ok) throw new Error(`Macro API request failed (${res.status})`);
-    return adaptMacro((await res.json()) as BackendAgentOutput);
-  }
   // The sentiment agent is live; other specialist agents remain on demo data until implemented.
   if (USE_MOCK || agent !== "sentiment" || !LIVE_SENTIMENT) {
     await sleep(800 + Math.random() * 1400, signal);
@@ -189,8 +293,10 @@ export async function fetchAgent(agent: AgentId, ticker: string, signal?: AbortS
     return mockOutput(agent, ticker);
   }
 
-  // Confirm the exact URL/params with Fatima's FastAPI skeleton.
-  const res = await fetch(`${API_BASE}/agents/${agent}?ticker=${encodeURIComponent(ticker)}`, { signal });
-  if (!res.ok) throw new Error(`Request failed (${res.status})`);
-  return (await res.json()) as AgentOutput;
+  const res = await fetch(`${API_BASE}/agents/sentiment/${encodeURIComponent(ticker)}`, { signal });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new Error(`Sentiment API request failed (${res.status})${detail ? `: ${detail}` : ""}`);
+  }
+  return adaptSentiment((await res.json()) as BackendAgentOutput);
 }

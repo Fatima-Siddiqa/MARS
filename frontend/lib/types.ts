@@ -33,6 +33,113 @@ export type ChartPoint = {
   macd_hist: number | null;
 };
 
+/** Conformal range for the 20-trading-day return vs KSE-100 (backend technical/conformal.py). */
+export type Range90 = {
+  coverage_target: number;
+  horizon_days: number;
+  low_pct: number;
+  high_pct: number;
+  centre_pct: number;
+  vol_20d_pct: number;
+  /** Share of out-of-sample outcomes that fell inside ranges built this way (this stock if available). */
+  coverage_measured?: number | null;
+  coverage_n?: number | null;
+  coverage_scope?: "this stock" | "all stocks";
+};
+
+/** Technical agent: trained-model details (absent for rule-based fallback and mock mode). */
+export type TechnicalFact = { id: string; text: string; kind: string };
+
+export type TechnicalModel = {
+  name: string;
+  trained_through: string;
+  calibrated_on: string;
+  /** Calibrated P(AVOID/HOLD/BUY) for the next ~20 trading days vs KSE-100. */
+  probabilities: { AVOID: number; HOLD: number; BUY: number };
+  base_rates: { AVOID: number; HOLD: number; BUY: number };
+  /** 1 - P(HOLD): the part of the model with measured out-of-sample skill. */
+  p_big_move: number;
+  p_big_move_typical?: number | null;
+  /** 90% range for the next ~20 trading days vs KSE-100 (absent for older model files). */
+  range_90?: Range90 | null;
+  /** Only for the legacy "threshold" decision rule; null when the stance is the model's argmax class. */
+  thresholds: { bearish_below: number; bullish_above: number } | null;
+  /** "argmax": stance = the model's most likely class; "threshold": legacy calibrated-score cut-offs. */
+  decision_rule?: "argmax" | "threshold";
+  /** Top class probability minus the second one (per-call conviction). */
+  margin?: number;
+  drivers_score: TechnicalDriver[];
+  drivers_move: TechnicalDriver[];
+};
+
+/** Occlusion attribution: how the output moves if this one indicator were neutral. */
+export type TechnicalDriver = { feature: string; reading: string; raw: string; value: number; effect: number };
+
+export type TechnicalReliability = {
+  oos_period: string;
+  n_oos: number;
+  n_folds: number;
+  skill_index: number;
+  bal_acc: { value: number; ci: [number, number]; chance: number; beats_random: boolean };
+  tail: { auc: number; ci: [number, number]; atr_only_auc: number; tail_base_rate: number };
+  direction: { auc: number; ci: [number, number] };
+  calls: {
+    buy: { n: number; hit: number | null; base: number | null };
+    avoid: { n: number; hit: number | null; base: number | null };
+  };
+  by_fold: { fold: string; bal_acc: number | null; tail_auc: number | null; direction_auc: number | null }[];
+  conformal?: {
+    target_coverage: number;
+    coverage: number;
+    coverage_ci: [number, number];
+    mean_width_z: number;
+    mean_width_z_no_model: number;
+    median_width_pct: number;
+  };
+  verdict: {
+    beats_random: boolean;
+    big_move_signal_established: boolean;
+    direction_signal_established: boolean;
+  };
+};
+
+export type TechnicalReport = {
+  /** "ollama" / "llm" = written by the LLM and verified; "template" = deterministic text. */
+  source: "ollama" | "llm" | "template";
+  llm_model?: string | null;
+  verified: boolean;
+  /** True: an LLM report can still be requested (none cached yet). */
+  pending: boolean;
+  cached: boolean;
+  attempts: number;
+  notes: string[];
+  generated_at?: string;
+  what_would_change?: string;
+  citations?: { key_findings?: string[][]; risks?: string[][] };
+  facts: TechnicalFact[];
+};
+
+/** confidence = model_reliability x data_quality (see backend scoring.model_confidence). */
+export type ConfidenceParts = {
+  model_reliability: number;
+  data_quality: number;
+  reliability_source?: string;
+  /** Current KSE regime. Context only: it does not change the confidence. */
+  regime?: string;
+  /** Skill measured in the current regime (context; regime weighting is the synthesis agent's job). */
+  regime_skill?: { value: number; n?: number; used_in_confidence: boolean } | null;
+  conviction?: "strong" | "weak" | null;
+  overall_skill_index?: number;
+};
+
+export type TechnicalDetail = {
+  model: TechnicalModel;
+  reliability?: TechnicalReliability;
+  report: TechnicalReport;
+  findings: string[];
+  confidenceParts?: ConfidenceParts;
+};
+
 export type AgentOutput = {
   agent: AgentId;
   ticker: string;
@@ -58,6 +165,18 @@ export type AgentOutput = {
   families?: Record<string, number | null>;
   risks?: string[];
   warnings?: string[];
+  /** Technical agent: trained-model estimate, reliability evidence and the written report. */
+  technical?: TechnicalDetail;
+  /** 90% conformal range shown under the confidence bar (technical and FX agents). */
+  range90?: {
+    label: string;
+    low_pct: number;
+    high_pct: number;
+    coverage_measured?: number | null;
+    /** Back-tested cases behind coverage_measured, and whether they are this stock's own. */
+    coverage_n?: number | null;
+    coverage_scope?: "this stock" | "all stocks";
+  };
   /** Fundamentals agent: BUY / HOLD / AVOID, or NO CALL when no valuation is possible. */
   call?: "BUY" | "HOLD" | "AVOID" | "NO CALL";
 };

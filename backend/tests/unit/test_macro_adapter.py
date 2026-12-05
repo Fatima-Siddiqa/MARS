@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 from app.agents.macro.agent import MacroAgent, map_macro_output
 from app.schemas.agent_output import AgentName, AgentOutput, AgentStatus, Stance
 
