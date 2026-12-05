@@ -82,7 +82,10 @@ def run() -> dict:
     try:
         ids = [int(i) for i in gold["article_id"]]
         s1, dates = _s1(conn, ids), _dates(conn, ids)
-        heads = list(zip(gold["headline"], gold["ticker"], strict=True))
+        # One gold row names two companies ("OGDCL,PPL") with one label for both: ask about
+        # the first.
+        heads = [(h, t.split(",")[0]) for h, t in zip(gold["headline"], gold["ticker"],
+                                                       strict=True)]
         s2 = llm_scorer.asyncio.run(llm_scorer.score_pairs(heads, masked=False))
         s3 = llm_scorer.asyncio.run(llm_scorer.score_pairs(heads, masked=True))
     finally:
