@@ -46,20 +46,91 @@ _NEGATION = re.compile(
     r"should .* exist|may cast|conclude on|responsib", re.I)
 
 
+# PDF ligatures: "qualiﬁed" (U+FB01) or, from some PDF fonts, "quali/f_ied" would not match the
+# patterns (seen in 2025 reports of HUBC, MCB, Bank Alfalah and others).
+_LIGATURES = str.maketrans({"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl",
+                            "’": "'", "‘": "'", "“": '"', "”": '"'})
+
+
 def normalise(s: str) -> str:
-    return re.sub(r"\s+", " ", s.replace("’", "'").replace("“", '"').replace("”", '"')).strip()
+    return re.sub(r"\s+", " ", s.translate(_LIGATURES).replace("/f_", "f")).strip()
 
 
 def sentences(text: str) -> list[str]:
     return [s.strip() for s in re.split(r"(?<=[.!?;])\s+", normalise(text)) if len(s) > 15]
 
 
+# Findings about the audit opinion count only inside the independent auditor's report. An annual
+# report also describes subsidiaries and associates, and their going-concern notes are not a
+# finding about the company itself (seen in Searle's 2026 report: a subsidiary's going-concern
+# doubt in the notes, while Searle's own opinion is unmodified).
+AUDIT_ONLY = {"adverse_opinion", "going_concern", "qualified_opinion", "emphasis"}
+# "Independent Auditor's Report", "Independent Auditors' Review Report", "Auditors' Report to the
+# Members" (PPL, Meezan Bank)
+_AUDITOR_HEAD = re.compile(r"independent auditor'?s'? (?:review )?report|"
+                           r"auditor'?s'? report to the members", re.I)
+_AUDITOR_END = re.compile(r"engagement partner", re.I)
+MAX_REPORT_CHARS = 25_000
+
+
+def _auditor_spans(doc: str) -> list[tuple[int, int]]:
+    """(start, end) of each auditor's report in normalised text. A section runs from the heading
+    to the 'engagement partner' line that closes a Pakistani audit report. That closing line itself
+    names "this independent auditor's report", so it does not open a new section. Mentions without
+    a closing line within MAX_REPORT_CHARS (contents pages, the directors' report) are not a
+    report. If no heading survived PDF extraction (seen in PTCL's 2025 report) but closing lines
+    did, the MAX_REPORT_CHARS before each closing line are used."""
+    complete = []
+    for m in _AUDITOR_HEAD.finditer(doc):
+        if re.search(r"engagement partner|resulting in this", doc[max(0, m.start() - 80):m.start()],
+                     re.I):
+            continue
+        end = _AUDITOR_END.search(doc, m.end(), m.end() + MAX_REPORT_CHARS)
+        if end:
+            complete.append((m.start(), end.end()))
+    if complete:
+        return complete
+    return [(max(0, e.start() - MAX_REPORT_CHARS), e.end()) for e in _AUDITOR_END.finditer(doc)]
+
+
+def auditor_sections(text: str) -> str | None:
+    """Text of the auditor's report(s). None if the text never mentions an auditor's report (a
+    short extract of the report itself: the whole text is used). "" if the report is mentioned,
+    e.g. on the contents page, but its text is not there: some PSX annual-report files leave the
+    financial statements to a separate file or hold them as scanned images (2025: Mari, Meezan
+    Bank, PPL, Sazgar). Opinion checks are then not run and a warning says so."""
+    doc = normalise(text)
+    spans = _auditor_spans(doc)
+    if spans:
+        return " ".join(doc[a:b] for a, b in spans)
+    return "" if _AUDITOR_HEAD.search(doc) else None
+
+
+def financial_part(text: str) -> str:
+    """The financial statements and notes: the text from the first auditor's report onwards. In an
+    annual report they follow the auditor's report, while the sustainability section, which also
+    "restates" figures (FFC 2025: packaging and water-use figures), comes before it. Whole text if
+    no auditor's report is found."""
+    doc = normalise(text)
+    spans = _auditor_spans(doc)
+    return doc[min(a for a, _ in spans):] if spans else doc
+
+
 def pattern_flags(text: str) -> list[tuple[str, str]]:
     """(code, quoted sentence). Standard audit wording ("we conclude on whether a material
-    uncertainty exists") and negated statements are skipped."""
+    uncertainty exists") and negated statements are skipped. Opinion-type codes (AUDIT_ONLY) are
+    searched only in the auditor's report; if the text has no auditor's-report heading (a short
+    extract of the report itself), the whole text is used."""
     hits: dict[str, str] = {}
+    audit_text = auditor_sections(text)
+    audit_sents = set(sentences(audit_text)) if audit_text is not None else None
+    fin_sents = set(sentences(financial_part(text))) if audit_text is not None else None
     for s in sentences(text):
         for code, (_, _, _, pat) in KINDS.items():
+            if code in AUDIT_ONLY and audit_sents is not None and s not in audit_sents:
+                continue
+            if code == "restatement" and fin_sents is not None and s not in fin_sents:
+                continue
             m = re.search(pat, s, re.I)
             if code in hits or not m:
                 continue
@@ -132,6 +203,9 @@ async def text_flags(ticker: str, as_of: pd.Timestamp) -> tuple[list[Flag], list
         except Exception as exc:  # noqa: BLE001  unreadable file or pypdf missing
             warnings.append(f"Could not read {p.name}: {type(exc).__name__}")
             continue
+        if auditor_sections(text) == "":
+            warnings.append(f"{p.name}: the auditor's report text is not in this file (separate "
+                            "file or scanned pages): audit-opinion checks were not run on it")
         hits = pattern_flags(text)
         if os.environ.get("FORENSICS_LLM") == "1":
             try:

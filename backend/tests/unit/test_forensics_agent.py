@@ -322,6 +322,59 @@ def test_standard_audit_wording_is_not_a_flag():
     assert T.pattern_flags(clean) == []
 
 
+def test_subsidiary_going_concern_in_notes_is_not_a_flag():
+    # Searle 2026: the auditor's opinion is clean; a subsidiary's going-concern doubt sits in a note
+    report = ("Independent Auditor's Report To the members. In our opinion the statements give a "
+              "true and fair view. The engagement partner on the audit resulting in this "
+              "independent auditor's report is Mr. X. "
+              "Notes to the financial statements. MyCart reported a net loss and its current "
+              "liabilities exceeded its current assets. These indicators raise significant doubt "
+              "about the Company's ability to continue as a going concern.")
+    assert T.pattern_flags(report) == []
+    in_report = report.replace("The engagement partner", "We draw attention to note 2. These "
+                               "conditions raise significant doubt about the Company's ability "
+                               "to continue as a going concern. The engagement partner")
+    assert [c for c, _ in T.pattern_flags(in_report)] == ["going_concern"]
+
+
+def test_real_report_layouts_from_2025_filings():
+    # PDF ligatures must not hide a finding
+    for word in ("qualiﬁed", "quali/f_ied"):
+        rep = (f"Auditors' Report to the Members. Basis for {word} opinion. We were unable to "
+               "obtain the records. The engagement partner on the audit is Mr. X.")
+        assert [c for c, _ in T.pattern_flags(rep)] == ["qualified_opinion"]
+    # sustainability figures restated before the auditor's report are not a financial restatement
+    esg = ("Sustainability. Liner and thread figures for 2024 restated to correct calculation "
+           "error. Independent Auditor's Report. In our opinion the statements give a true and "
+           "fair view. The engagement partner on the audit is Mr. X. Notes. Figures are "
+           "unchanged from last year in all material respects.")
+    assert T.pattern_flags(esg) == []
+    assert [c for c, _ in T.pattern_flags(esg.replace("Figures are unchanged", "Comparatives "
+            "were restated to correct a prior period error. Figures are unchanged"))] == [
+        "restatement"]
+    # no heading survived extraction (PTCL 2025): text before the closing line is the report
+    no_head = ("Directors' report in Urdu: Emphasis of Matter. " + "x " * 13000 +
+               "In our opinion the statements give a true and fair view. The engagement partner "
+               "on the audit resulting in this independent auditor's report is Mr. X.")
+    assert T.pattern_flags(no_head) == []
+    # report listed on the contents page only (Mari, PPL 2025): opinion checks are not run on the
+    # rest of the book, and the caller is told
+    contents_only = ("Contents. Independent Auditors' Report 284. Chairman's review. A material "
+                     "uncertainty exists that casts significant doubt on the customer's ability to "
+                     "continue as a going concern.")
+    assert T.auditor_sections(contents_only) == "" and T.pattern_flags(contents_only) == []
+
+
+async def test_missing_auditor_report_is_a_warning(tmp_path, monkeypatch):
+    monkeypatch.setattr(T, "FILINGS_DIR", tmp_path)
+    (tmp_path / "MARI").mkdir()
+    (tmp_path / "MARI" / "2025-10-28_annual.txt").write_text(
+        "Contents. Independent Auditors' Report 284. Statement of Financial Position 286.",
+        encoding="utf-8")
+    flags, _, warn = await T.text_flags("MARI", pd.Timestamp("2025-11-01"))
+    assert flags == [] and "not in this file" in warn[0]
+
+
 def test_invented_llm_quotes_are_rejected():
     items = [{"code": "going_concern", "quote": "The company will certainly go bankrupt soon."},
              {"code": "made_up", "quote": "These conditions indicate the existence of a material"},
