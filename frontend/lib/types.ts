@@ -58,6 +58,8 @@ export type AgentOutput = {
   families?: Record<string, number | null>;
   risks?: string[];
   warnings?: string[];
+  /** Fundamentals agent: BUY / HOLD / AVOID, or NO CALL when no valuation is possible. */
+  call?: "BUY" | "HOLD" | "AVOID" | "NO CALL";
 };
 
 export type AgentState =

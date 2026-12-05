@@ -1,7 +1,10 @@
-"""MacroAgent: adapter between the standalone macro_agent service and the shared AgentOutput contract.
+"""MacroAgent: adapter between the standalone macro_agent service
+and the shared AgentOutput contract.
 
-Owner: Mariam. The scoring logic lives in agents/macro (run with `macro-agent serve --port 8010`).
-This file only calls that service and maps its JSON to `AgentOutput`; it does not change the contract.
+Owner: Mariam. The scoring logic lives in agents/macro
+(run with `macro-agent serve --port 8010`).
+This file only calls that service and maps its JSON to `AgentOutput`;
+it does not change the contract.
 Set MACRO_AGENT_URL if the service is not on http://localhost:8010.
 """
 import os
@@ -57,7 +60,10 @@ def map_macro_output(p: dict, ticker: str) -> AgentOutput:
                                + (f" ({d['direction']})" if d.get("direction") else "")})
     evidence = [
         Evidence(
-            claim=f"{_pretty(e['series_key'])}: {e['value']:.4g} {e.get('unit', '')} as of {e['date']}".strip(),
+            claim=(
+                f"{_pretty(e['series_key'])}: "
+                f"{e['value']:.4g} {e.get('unit', '')} as of {e['date']}"
+            ).strip(),
             source_name=_source_name(e.get("source_url")),
             source_url=e.get("source_url"),
             source_type="macro_feed",
@@ -100,9 +106,20 @@ class MacroAgent(BaseAgent):
             async with httpx.AsyncClient(timeout=TIMEOUT_S) as client:
                 r = await client.get(f"{MACRO_URL}/agents/macro", params={"ticker": ticker})
         except httpx.HTTPError as exc:
-            return AgentOutput(agent=self.name, ticker=ticker, status=AgentStatus.UNAVAILABLE,
-                               warnings=[f"Macro service not reachable at {MACRO_URL}: {type(exc).__name__}"])
+            return AgentOutput(
+                agent=self.name,
+                ticker=ticker,
+                status=AgentStatus.UNAVAILABLE,
+                warnings=[
+                    f"Macro service not reachable at {MACRO_URL}: "
+                    f"{type(exc).__name__}"
+                ],
+            )
         if r.status_code != 200:
-            return AgentOutput(agent=self.name, ticker=ticker, status=AgentStatus.UNAVAILABLE,
-                               warnings=[f"Macro service returned {r.status_code}: {r.text[:200]}"])
+            return AgentOutput(
+                agent=self.name,
+                ticker=ticker,
+                status=AgentStatus.UNAVAILABLE,
+                warnings=[f"Macro service returned {r.status_code}: {r.text[:200]}"]
+            )
         return map_macro_output(r.json(), ticker)

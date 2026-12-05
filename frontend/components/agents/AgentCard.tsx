@@ -48,7 +48,7 @@ export default function AgentCard({ agent, state, onRetry, onOpen }: Props) {
           )}
           {data && (
             <span className={`${pill} ${SIGNAL_BADGE[data.signal]}`}>
-              {SIGNAL_LABEL[data.signal]}
+              {data.call ?? SIGNAL_LABEL[data.signal]}
             </span>
           )}
           <span className="font-mono text-[10px] text-slate-400">
@@ -106,7 +106,7 @@ export default function AgentCard({ agent, state, onRetry, onOpen }: Props) {
 
         <div className="mt-4 border-t border-slate-100 pt-4">
           <div className="mb-1.5 flex justify-between text-xs">
-            <span className="text-slate-500">{data?.agent === "sentiment" ? "Data quality" : "Confidence"}</span>
+            <span className="text-slate-500">Confidence</span>
             {state.status === "loading" ? (
               <span className={`${skeleton} h-3 w-8`} />
             ) : (
