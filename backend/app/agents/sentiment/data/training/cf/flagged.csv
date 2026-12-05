@@ -1,0 +1,112 @@
+﻿article_id,headline,kind,date,llm_label,oof_pred,p_positive,p_negative,p_neutral,p_max,entropy,flagged
+1195,Searle Pakistan looks to raise Rs3.24bn through IPO,news,2022-12-16,neutral,positive,0.8359,0.0072,0.1569,0.8359,0.476,1
+280,Oil Mafia Pakistan Petroleum Crisis | Shocking Claims - Aaj Pakistan News - News InSight,news,2026-07-25,negative,neutral,0.0289,0.1032,0.8679,0.8679,0.4598,1
+344,Telenor-PTCL merger may lead to 300-500 layoffs: report,news,2026-07-07,neutral,negative,0.0062,0.9743,0.0195,0.9743,0.1335,1
+1099,Pakistan's Jugnu raises $3.2m from Systems Limited,news,2021-06-16,neutral,positive,0.9393,0.0144,0.0463,0.9393,0.2622,1
+5887,Mari Petroleum Overtakes OGDC as Most Valuable Company on PSX,news,2024-12-14,negative,positive,0.8108,0.0067,0.1825,0.8108,0.5142,1
+82,HBL to Back Mari Energies’ Project to Turn Polluting Gas into Profitable LNG,news,2026-04-01,neutral,positive,0.8305,0.0061,0.1634,0.8305,0.4814,1
+377,Systems Limited to acquire Confiz Pakistan through merger,news,2025-12-12,positive,neutral,0.148,0.0112,0.8408,0.8408,0.4788,1
+1092,PTCL achieved Tier III Certification from Uptime Institute for its Commercial Data Center in Lahore,news,2021-11-26,neutral,positive,0.8163,0.0064,0.1774,0.8163,0.5046,1
+45,PTCL Flash Fiber Wins Top Ookla Awards for Internet Performance in Pakistan,news,2026-10-09,neutral,positive,0.9224,0.0144,0.0633,0.9224,0.31,1
+272,Pakistan petroleum prices February 16 likely to rise by up to Rs6.55,news,2026-02-15,neutral,positive,0.9448,0.0162,0.039,0.9448,0.2469,1
+2048,Second Buy-Back of Shares of Lucky Cement Limited Cancellation of Shares,announcement,2023-11-30,neutral,negative,0.0174,0.9029,0.0797,0.9029,0.3644,1
+378,Systems Ltd will acquire Confiz,news,2025-12-16,positive,neutral,0.0805,0.0137,0.9058,0.9058,0.3512,1
+5531,Engro Corporation to sell rice processing subsidiary to MAP Rice Mills in Rs2.4bn deal,news,2025-01-30,neutral,positive,0.8879,0.0085,0.1036,0.8879,0.3808,1
+5559,HBL Partners With NCCPL To Boost Capital Markets,news,2025-08-09,neutral,positive,0.8264,0.0079,0.1657,0.8264,0.4937,1
+5226,OGDCL’s receivables swell to Rs1tr,news,2023-03-30,negative,positive,0.9417,0.04,0.0183,0.9417,0.2585,1
+339,Internet disruption ahead as PTCL plans submarine cable repair,news,2026-05-11,neutral,negative,0.0105,0.9074,0.0821,0.9074,0.3411,1
+5653,Pakistan Petroleum Limited thwarts cyberattack on its IT infrastructure,news,2025-08-10,neutral,negative,0.012,0.909,0.079,0.909,0.3402,1
+3001,"Successful Water Shut-Off Execution at Shahdad X-1, Gambat South Block",announcement,2025-01-23,neutral,positive,0.9594,0.0146,0.026,0.9594,0.1962,1
+5820,UBL to Shut Down Its Subsidiary in Switzerland,news,2021-06-16,neutral,negative,0.0077,0.92,0.0722,0.92,0.3041,1
+273,Pakistan Petroleum Invests Additional Rs. 14 Billion in Reko Diq,news,2026-02-21,neutral,positive,0.8717,0.0051,0.1232,0.8717,0.4046,1
+3875,Notice of Declaration of Dividend and Bonus Shares for 2018-19,announcement,2019-09-25,positive,neutral,0.0344,0.0217,0.9439,0.9439,0.2536,1
+367,VPBank Modernizes Core Banking with Temenos and Systems Limited on Red Hat OpenShift,news,2025-11-11,positive,neutral,0.1286,0.0103,0.8611,0.8611,0.4397,1
+4691,Sale of Shares by Chief Executive Officer,announcement,2018-10-05,negative,neutral,0.0345,0.0319,0.9336,0.9336,0.2902,1
+131,"Lucky Cement Considers 2.5M Ton Cement Plant in Khoms, Libya",news,2026-07-07,neutral,positive,0.8559,0.0088,0.1353,0.8559,0.4454,1
+185,"OGDC profit shrinks 11% in 9MFY26, dividend at Rs3.25",news,2026-04-30,neutral,negative,0.0045,0.9814,0.014,0.9814,0.1027,1
+381,"Bank ABC’s ila Bank Goes Live with Temenos Core on AWS, Implemented by Systems Limited",news,2026-02-06,positive,neutral,0.078,0.0119,0.9101,0.9101,0.3376,1
+5583,Hubco seeks extension of coal plant guarantees,news,2025-07-18,neutral,positive,0.8509,0.0054,0.1437,0.8509,0.4443,1
+5507,UBL Currency Exchange acquires Wall Street Exchange assets,news,2024-07-06,positive,neutral,0.1562,0.0121,0.8318,0.8318,0.4965,1
+290,Internet services restored across Pakistan after submarine cable repair: PTCL,news,2025-10-16,neutral,positive,0.9326,0.0192,0.0482,0.9326,0.2873,1
+312,Ishaq Dar visits Dubai to seek resolution of $799 million PTCL dispute with Etisalat,news,2026-01-25,neutral,negative,0.0246,0.8347,0.1408,0.8347,0.5179,1
+169,OGDC continues funding in Reko Diq with $25m quarterly investment,news,2026-02-25,neutral,positive,0.8867,0.0057,0.1076,0.8867,0.376,1
+5514,Silkbank’s board grants in-principle approval for UBL merger,news,2024-11-07,positive,neutral,0.0554,0.0169,0.9277,0.9277,0.2989,1
+5426,OGDCL signs agreement with China to develop Pakistan’s unconventional gas potential,news,2024-10-09,neutral,positive,0.9186,0.0086,0.0727,0.9186,0.3096,1
+278,Pakistan petroleum demand falls amid energy curbs,news,2026-06-25,neutral,negative,0.0078,0.9731,0.0192,0.9731,0.1401,1
+5363,PM says 5 IPPs to revisit contracts as Hub Power’s govt deal ends prematurely,news,2024-10-11,negative,neutral,0.0515,0.0991,0.8494,0.8494,0.5205,1
+5642,Supreme Court declares pension a constitutional right in landmark OGDCL verdict,news,2025-10-07,negative,neutral,0.0505,0.0346,0.9149,0.9149,0.3487,1
+1138,Meezan Bank Becomes Pakistan’s Most Profitable Bank After Overtaking HBL and UBL,news,2022-08-13,negative,positive,0.9363,0.0076,0.0561,0.9363,0.2602,1
+5888,PPL approves funding for Lead-Zinc processing plant in Balochistan,news,2024-02-07,neutral,positive,0.9102,0.007,0.0828,0.9102,0.3266,1
+5520,UBL board approves Silkbank merger,news,2024-12-05,positive,neutral,0.0342,0.0637,0.9022,0.9022,0.3836,1
+5847,"KSE 100 recovers with tea maker buy-back, UBL financials",news,2022-02-24,neutral,positive,0.9277,0.0374,0.0349,0.9277,0.3097,1
+5667,PTCL issues update on internet disruption nationwide,news,2025-01-17,neutral,negative,0.0149,0.8076,0.1775,0.8076,0.542,1
+168,Why OGDC is Pakistan's best energy bet,news,2026-02-21,positive,neutral,0.1621,0.0102,0.8276,0.8276,0.4983,1
+5461,PTCL confirms internet disruption across country,news,2024-08-01,neutral,negative,0.0123,0.9344,0.0533,0.9344,0.2738,1
+267,Pakistan Petroleum Limited to drill first offshore oil well in March 2026,news,2025-11-23,neutral,positive,0.8425,0.007,0.1504,0.8425,0.4642,1
+1133,Injection of Rs1.4bn in HBL Asset Management Co approved,news,2022-05-27,neutral,positive,0.8844,0.0098,0.1058,0.8844,0.3917,1
+5716,Internet may slow down due to submarine cable maintenance: PTCL,news,2025-10-14,neutral,negative,0.0109,0.8851,0.104,0.8851,0.3927,1
+5712,PTCL Secures CCP Approval for Telenor Pakistan Acquisition,news,2025-10-03,neutral,positive,0.8352,0.0084,0.1564,0.8352,0.4809,1
+284,Petrol Price Hike | Diesel Price | Pakistan Petroleum Prices | OGRA Notification,news,2026-08-20,neutral,negative,0.0558,0.889,0.0552,0.889,0.4254,1
+1199,Pakistan’s Systems Limited Expands to Saudi Arabia,news,2022-01-07,neutral,positive,0.8739,0.0068,0.1193,0.8739,0.4053,1
+5608,From cement to copper: Lucky Cement ramps up mining investment in Balochistan,news,2025-08-12,neutral,positive,0.9564,0.0082,0.0354,0.9564,0.2001,1
+568,Engro Corporation Limited & Hilal Foods win SAP Quality Awards,news,2020-04-30,neutral,positive,0.8677,0.0125,0.1198,0.8677,0.4321,1
+5541,"Engro Holdings posts H1 2025 results amid restructuring, acquisitions",news,2025-08-30,neutral,positive,0.9223,0.042,0.0357,0.9223,0.3269,1
+5362,HUBCO reaches ‘negotiated settlement’ with govt for early termination of power agreements,news,2024-10-11,neutral,negative,0.0291,0.8224,0.1485,0.8224,0.5469,1
+107,Hub Power Records 99.8% Total Collapse in Profits From BYD Stake in One Year,news,2026-05-01,negative,positive,0.8835,0.0886,0.0279,0.8835,0.424,1
+5320,Engro Corporation welcomes much awaited Accountability Court decision,news,2024-05-02,positive,neutral,0.1152,0.0674,0.8174,0.8174,0.5956,1
+5480,Systems Limited earns D&B Business Rating Report,news,2024-02-24,neutral,positive,0.8489,0.0204,0.1307,0.8489,0.4845,1
+353,PTCL tower collapses amid rainstorm in Kharian,news,2026-08-05,neutral,negative,0.0071,0.9608,0.0321,0.9608,0.1838,1
+375,Systems Limited Moves to Merge with Confiz Pakistan,news,2025-12-12,positive,neutral,0.0441,0.0377,0.9182,0.9182,0.3395,1
+277,Pakistan petroleum imports top 16.1m tonnes in 11 months,news,2026-07-02,neutral,positive,0.9502,0.0153,0.0345,0.9502,0.2286,1
+103,"HUBCO’s Gharo plant set to come online in second half of 2026, eyes 25,000 vehicles annually",news,2026-02-27,neutral,positive,0.8353,0.0071,0.1576,0.8353,0.4766,1
+5747,SBP approves Silk Bank’s merger with United Bank Limited,news,2025-03-12,positive,neutral,0.1448,0.011,0.8442,0.8442,0.4725,1
+388,LHC greenlights Systems Limited’s amalgamation with Confiz,news,2026-05-30,positive,neutral,0.052,0.0514,0.8966,0.8966,0.4041,1
+231,Govt overhauls PPL and OGDC boards,news,2026-08-21,neutral,negative,0.0119,0.8993,0.0888,0.8993,0.3631,1
+5519,UBL board approves merger with Silk Bank through share swap arrangement,news,2024-12-05,positive,neutral,0.0797,0.0148,0.9055,0.9055,0.3539,1
+5668,PTCL says teams working to resolve internet disruptions caused by subsea cable fault,news,2025-01-04,neutral,negative,0.0099,0.9152,0.0749,0.9152,0.321,1
+5592,Pakistan's Hub Power plans major energy expansion with new oil terminal and EV network,news,2025-10-09,neutral,positive,0.9097,0.0053,0.085,0.9097,0.3235,1
+2162,Resignation of a Director - Shahbaz Tahir Nadeem,announcement,2023-11-20,neutral,negative,0.0115,0.849,0.1396,0.849,0.4651,1
+5197,HBL’s Nepalese Subsidiary Acquires Civil Bank Limited,news,2023-05-09,positive,neutral,0.1889,0.0109,0.8002,0.8002,0.5424,1
+5319,"NAB withdraws LNG Terminal reference, clearing Engro Corporation's Chairman, Shahid Khaqan Abbasi",news,2024-05-02,positive,negative,0.011,0.8894,0.0997,0.8894,0.3836,1
+1209,Systems Limited’s OneLoad Secures $11 Million in Funding,news,2022-08-02,neutral,positive,0.8756,0.0083,0.1161,0.8756,0.406,1
+2180,Notice of Declaration of Final Dividend 2022-23 to the Shareholders,announcement,2023-09-20,positive,neutral,0.0385,0.0205,0.941,0.941,0.2623,1
+5717,"Meta services will suffer slow performance for 36 hours, says PTCL",news,2025-12-12,neutral,negative,0.007,0.9635,0.0294,0.9635,0.1745,1
+1069,OGDCL spending Rs 10.22m in Lakki Marwat under CSR initiative,news,2021-02-26,neutral,positive,0.9006,0.0129,0.0865,0.9006,0.3621,1
+5699,PTCL initiates pensioners' data verification after Supreme Court upholds liability,news,2025-07-17,negative,neutral,0.0433,0.0723,0.8844,0.8844,0.4345,1
+5247,"Pakistan petroleum prices shatter records, jump to Rs330 a liter",news,2023-09-17,neutral,positive,0.8904,0.058,0.0516,0.8904,0.4215,1
+1103,Pakistani company Systems Ltd makes it to Forbes 'under $1bn' list for second year in a row,news,2021-09-29,neutral,positive,0.8106,0.1009,0.0884,0.8106,0.6161,1
+1541,Resignation of a Director - Capt. Retd. Muhammad Anwar-ul-Haq,announcement,2022-12-15,neutral,negative,0.0123,0.8076,0.18,0.8076,0.5355,1
+5237,OGDCL installs water filtration plant in Gorsian village of Gujjar Khan,news,2023-12-28,neutral,positive,0.8017,0.0069,0.1914,0.8017,0.5279,1
+5621,OGDC raises funding for Reko Diq project,news,2025-03-27,neutral,positive,0.9024,0.0128,0.0847,0.9024,0.3578,1
+5518,Silkbank Receives Board Approval for Merger with UBL,news,2024-11-07,positive,neutral,0.1396,0.0141,0.8463,0.8463,0.4761,1
+1272,Declaration of Interim Cash Dividend,announcement,2022-01-18,positive,neutral,0.1535,0.0174,0.8291,0.8291,0.5137,1
+5878,OGDC strikes gas at Nur West in Sindh,news,2024-04-09,positive,negative,0.0886,0.8197,0.0917,0.8197,0.5968,1
+5683,Pakistan Telecommunication Company (PTCL) Targeted by Bitter APT During Heightened Regional Conflict,news,2025-05-29,neutral,negative,0.0221,0.9126,0.0653,0.9126,0.3459,1
+79,Pakistan's Habib Bank officially exits from Himalayan Bank,news,2025-11-03,neutral,negative,0.012,0.8485,0.1395,0.8485,0.4672,1
+376,Systems Limited sets stage for Confiz takeover,news,2025-12-12,positive,neutral,0.0397,0.0262,0.9341,0.9341,0.2873,1
+5526,"Economic revival efforts: UBL arranges $300m loan via UAE, Bahrain branches",news,2025-01-01,neutral,positive,0.9252,0.0117,0.0631,0.9252,0.2984,1
+1492,Purchase (Buy-Back) by Lucky Cement Limited of its own shares 0n 14.10.2022,announcement,2022-10-17,positive,neutral,0.1242,0.0122,0.8636,0.8636,0.4396,1
+10,HBL PMI: Weaker New Orders Weigh on Manufacturing Activity,news,2026-10-01,neutral,negative,0.0227,0.9589,0.0184,0.9589,0.1997,1
+288,"PTCL restores submarine cable, Karachi still faces slow internet",news,2025-10-16,neutral,negative,0.0663,0.901,0.0327,0.901,0.3857,1
+5730,Systems Limited Suspends Trading on PSX Due to Stock Split,news,2025-05-24,neutral,negative,0.0075,0.9228,0.0697,0.9228,0.2966,1
+5750,Silkbank is now UBL as SBP Approves Merger,news,2025-03-12,positive,neutral,0.0375,0.0223,0.9402,0.9402,0.2659,1
+4705,Sale of Shares by Chairman's Spouse,announcement,2018-01-17,negative,neutral,0.0486,0.0205,0.9309,0.9309,0.2934,1
+241,Baker Hughes wins contract from Pakistan's OGDC to maximize existing well production (BKR:NASDAQ),news,2026-09-04,neutral,positive,0.9631,0.0073,0.0296,0.9631,0.1762,1
+5869,Engro Corp gets in-principle board approval for restructuring,news,2024-05-07,neutral,positive,0.805,0.0098,0.1851,0.805,0.5323,1
+5436,Pakistan petroleum dealers strike over new taxes,news,2024-07-06,neutral,negative,0.013,0.9033,0.0838,0.9033,0.3559,1
+337,Internet users may face 'degraded' connectivity: PTCL,news,2026-05-11,neutral,negative,0.0112,0.8338,0.155,0.8338,0.491,1
+5605,Powering progress: ABB’s Is-limiters enhance Lucky Cement’s production,news,2025-06-24,neutral,positive,0.9041,0.0055,0.0904,0.9041,0.337,1
+334,PTCL users may face internet disruption during evening hours from May 11-18,news,2026-05-11,neutral,negative,0.0066,0.9312,0.0622,0.9312,0.2721,1
+1171,OGDCL headquarter remains closed in protest,news,2022-07-05,neutral,negative,0.0118,0.8881,0.1001,0.8881,0.3882,1
+5522,UBL Gets Board Approval to Merge With Silkbank,news,2024-12-04,positive,neutral,0.091,0.018,0.891,0.891,0.3932,1
+5873,Pakistan’s largest conglomerate Engro Corp. eyes tower sharing expansion with Veon tie-up,news,2024-12-11,neutral,positive,0.8777,0.0081,0.1142,0.8777,0.4011,1
+5700,Nationwide Internet Outage Hits PTCL and Other ISPs,news,2025-08-23,neutral,negative,0.0109,0.9137,0.0754,0.9137,0.3265,1
+383,Pakistan’s Systems Limited eyes aggressive acquisitions despite global volatility,news,2026-04-09,neutral,positive,0.8332,0.0081,0.1587,0.8332,0.483,1
+254,"PINSTECH, OGDC Sign Contract for Lithium Analysis",news,2026-09-30,neutral,positive,0.8385,0.0114,0.1502,0.8385,0.4833,1
+291,Countrywide internet slow downs expected as PTCL schedules maintenance,news,2025-10-14,neutral,negative,0.0074,0.9545,0.0381,0.9545,0.2053,1
+5202,Chenab Limited Rises With HBL’s Support,news,2023-11-09,neutral,positive,0.9195,0.0343,0.0462,0.9195,0.3349,1
+336,PTCL says internet services may slow during evenings from May 11 to 18,news,2026-05-11,neutral,negative,0.0081,0.9039,0.0879,0.9039,0.3442,1
+5484,Temenos & Systems Ltd collaborate with Meethaq Islamic Banking,news,2024-06-05,positive,neutral,0.091,0.0123,0.8967,0.8967,0.3701,1
+5874,$563mn deal: Engro Corp to acquire mobile phone towers from Jazz,news,2024-12-07,neutral,positive,0.8311,0.0073,0.1616,0.8311,0.4843,1
+5378,Hub Power Holdings partners with Mega Conglomerate to strengthen BYD alliance,news,2024-12-06,neutral,positive,0.9044,0.0082,0.0874,0.9044,0.3431,1
+5266,"PTCL achieves seamless go-live of SAP S/4HANA for enhanced efficiency, growth",news,2023-09-14,neutral,positive,0.8565,0.0059,0.1376,0.8565,0.4357,1

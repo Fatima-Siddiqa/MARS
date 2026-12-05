@@ -1,0 +1,227 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "lt2025-v1",
+  "n_gold": 150,
+  "n_scored_by_s1": 150,
+  "s1_models": {
+    "ProsusAI/finbert+lora@T=1.0": 150
+  },
+  "invalid_answers": {
+    "s2": 0,
+    "s3": 0
+  },
+  "s1": {
+    "n": 150,
+    "accuracy": 0.7866666666666666,
+    "macro_f1": 0.7949052144082079,
+    "confusion": {
+      "positive": {
+        "positive": 32,
+        "negative": 0,
+        "neutral": 18
+      },
+      "negative": {
+        "positive": 1,
+        "negative": 33,
+        "neutral": 2
+      },
+      "neutral": {
+        "positive": 6,
+        "negative": 5,
+        "neutral": 53
+      }
+    }
+  },
+  "s2": {
+    "n": 150,
+    "accuracy": 0.7266666666666667,
+    "macro_f1": 0.7351173000027963,
+    "confusion": {
+      "positive": {
+        "positive": 48,
+        "negative": 0,
+        "neutral": 2
+      },
+      "negative": {
+        "positive": 0,
+        "negative": 36,
+        "neutral": 0
+      },
+      "neutral": {
+        "positive": 33,
+        "negative": 6,
+        "neutral": 25
+      }
+    }
+  },
+  "s3": {
+    "n": 150,
+    "accuracy": 0.7,
+    "macro_f1": 0.6951597070150268,
+    "confusion": {
+      "positive": {
+        "positive": 49,
+        "negative": 0,
+        "neutral": 1
+      },
+      "negative": {
+        "positive": 0,
+        "negative": 36,
+        "neutral": 0
+      },
+      "neutral": {
+        "positive": 34,
+        "negative": 10,
+        "neutral": 20
+      }
+    }
+  },
+  "diff_s2_minus_s1_ci95": [
+    -0.1409959359666627,
+    0.01956209982485718
+  ],
+  "diff_s3_minus_s1_ci95": [
+    -0.1947581024530063,
+    -0.013523865503282995
+  ],
+  "agreement_s2_s3": 0.8933333333333333,
+  "by_period": {
+    "before 2024-07 (inside LLM training window)": {
+      "s1": {
+        "n": 47,
+        "accuracy": 0.7872340425531915,
+        "macro_f1": 0.7912837649679755,
+        "confusion": {
+          "positive": {
+            "positive": 9,
+            "negative": 0,
+            "neutral": 8
+          },
+          "negative": {
+            "positive": 1,
+            "negative": 4,
+            "neutral": 0
+          },
+          "neutral": {
+            "positive": 1,
+            "negative": 0,
+            "neutral": 24
+          }
+        }
+      },
+      "s2": {
+        "n": 47,
+        "accuracy": 0.7872340425531915,
+        "macro_f1": 0.7984126984126984,
+        "confusion": {
+          "positive": {
+            "positive": 16,
+            "negative": 0,
+            "neutral": 1
+          },
+          "negative": {
+            "positive": 0,
+            "negative": 5,
+            "neutral": 0
+          },
+          "neutral": {
+            "positive": 7,
+            "negative": 2,
+            "neutral": 16
+          }
+        }
+      },
+      "s3": {
+        "n": 47,
+        "accuracy": 0.6595744680851063,
+        "macro_f1": 0.6474867724867724,
+        "confusion": {
+          "positive": {
+            "positive": 16,
+            "negative": 0,
+            "neutral": 1
+          },
+          "negative": {
+            "positive": 0,
+            "negative": 5,
+            "neutral": 0
+          },
+          "neutral": {
+            "positive": 9,
+            "negative": 6,
+            "neutral": 10
+          }
+        }
+      }
+    },
+    "2024-07 on (after LLM training cutoff)": {
+      "s1": {
+        "n": 103,
+        "accuracy": 0.7864077669902912,
+        "macro_f1": 0.7904686843211434,
+        "confusion": {
+          "positive": {
+            "positive": 23,
+            "negative": 0,
+            "neutral": 10
+          },
+          "negative": {
+            "positive": 0,
+            "negative": 29,
+            "neutral": 2
+          },
+          "neutral": {
+            "positive": 5,
+            "negative": 5,
+            "neutral": 29
+          }
+        }
+      },
+      "s2": {
+        "n": 103,
+        "accuracy": 0.6990291262135923,
+        "macro_f1": 0.6700125271553844,
+        "confusion": {
+          "positive": {
+            "positive": 32,
+            "negative": 0,
+            "neutral": 1
+          },
+          "negative": {
+            "positive": 0,
+            "negative": 31,
+            "neutral": 0
+          },
+          "neutral": {
+            "positive": 26,
+            "negative": 4,
+            "neutral": 9
+          }
+        }
+      },
+      "s3": {
+        "n": 103,
+        "accuracy": 0.7184466019417476,
+        "macro_f1": 0.6909439766582625,
+        "confusion": {
+          "positive": {
+            "positive": 33,
+            "negative": 0,
+            "neutral": 0
+          },
+          "negative": {
+            "positive": 0,
+            "negative": 31,
+            "neutral": 0
+          },
+          "neutral": {
+            "positive": 25,
+            "negative": 4,
+            "neutral": 10
+          }
+        }
+      }
+    }
+  },
+  "decision": "S1 stays primary"
+}

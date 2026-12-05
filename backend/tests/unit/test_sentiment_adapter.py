@@ -1,5 +1,9 @@
+from datetime import UTC, datetime, timedelta
+
 from app.agents.sentiment.agent import _map_output
 from app.schemas.agent_output import AgentStatus, Stance
+
+FRESH = {"last_refresh": datetime.now(UTC).isoformat(), "newest_article": "2026-10-15"}
 
 
 def test_sentiment_output_maps_to_shared_contract():
@@ -31,6 +35,7 @@ def test_sentiment_output_maps_to_shared_contract():
             "flags": [],
             "scorer": ["finbert"],
             "model_version": "sentiment-news-1.0",
+            "data_as_of": FRESH,
         },
         "UBL",
     )
@@ -83,3 +88,29 @@ def test_scores_without_lora_adapter_are_flagged():
         "HBL",
     )
     assert any("LoRA" in w for w in out.warnings) and any("LoRA" in r for r in out.risks)
+
+
+def test_stale_news_data_degrades_output():
+    old = (datetime.now(UTC) - timedelta(days=5)).isoformat()
+    base = {"ticker": "UBL", "as_of": "2026-10-15", "score": 0.3, "state": "Bullish",
+            "quality": 0.8, "context": {"articles_in_window": 4}, "flags": [],
+            "scorer": ["finbert"]}
+    stale = _map_output({**base, "data_as_of": {"last_refresh": old}}, "UBL")
+    assert stale.status == AgentStatus.DEGRADED
+    assert any("stale" in w for w in stale.warnings)
+    fresh = _map_output({**base, "data_as_of": FRESH}, "UBL")
+    assert fresh.status == AgentStatus.OK
+    assert fresh.metrics["data_as_of"] == FRESH
+
+
+def test_llm_label_shown_in_evidence_and_missing_labels_warned():
+    raw = {"ticker": "UBL", "as_of": "2026-10-15", "score": 0.3, "state": "Bullish",
+           "quality": 0.8, "flags": [], "scorer": ["finbert", "llm"], "data_as_of": FRESH,
+           "context": {"articles_in_window": 3, "tone_source": "llm",
+                       "llm_labelled_articles": 2},
+           "evidence": [{"title": "UBL profit up 20%", "outlet": "Dawn", "url": "https://x",
+                         "tone": 1.0, "llm_label": "YES", "kind": "news"}]}
+    out = _map_output(raw, "UBL")
+    assert "LLM: YES for UBL's stock" in out.evidence[0].excerpt
+    assert any("1 of 3 articles have no LLM label" in w for w in out.warnings)
+    assert not any("Non-FinBERT" in w for w in out.warnings)

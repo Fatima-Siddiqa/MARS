@@ -11,8 +11,20 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+# All sentiment data lives in one folder, app/agents/sentiment/data/ (see its README.md):
+#   news.db           articles, entity links, FinBERT and LLM scores (what the website reads)
+#   *.csv             companies, sectors, market keywords, sources, ticker map
+#   training/         labelled headlines and the human gold set
+#   models/           LoRA adapters with their metrics (ft1 is production)
+#   evaluation/       evaluation reports and caches
+#   snapshots/        local database backups (not in git)
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
+TRAINING_DATA_DIR = DATA_DIR / "training"
+MODELS_DIR = DATA_DIR / "models"
+EVAL_DIR = DATA_DIR / "evaluation"
+SNAPSHOT_DIR = DATA_DIR / "snapshots"
+# MARS_SENTIMENT_DB_PATH may point elsewhere for experiments; by default the shared file is used.
 DB_PATH = Path(os.getenv("MARS_SENTIMENT_DB_PATH", str(DATA_DIR / "news.db")))
 if not DB_PATH.is_absolute():
     DB_PATH = BASE_DIR / DB_PATH
@@ -20,7 +32,6 @@ COMPANIES_CSV = DATA_DIR / "companies.csv"
 SECTORS_CSV = DATA_DIR / "sectors.csv"
 MARKET_CSV = DATA_DIR / "market_keywords.csv"
 SOURCES_CSV = DATA_DIR / "sources.csv"
-TICKER_MAP_CSV = DATA_DIR / "ticker_map.csv"
 
 # Publisher feeds. Run `python -m app.check_sources` to see which are alive:
 # feed URLs change and a few below could not be verified when this was built.
@@ -59,11 +70,9 @@ USER_AGENT = (
     "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
 )
 
-# Polarity model (inference only, no fine-tuning)
+# Polarity model: FinBERT plus the PSX LoRA adapter in data/models/ft1 (see polarity.py)
 FINBERT_MODEL = os.getenv("FINBERT_MODEL", "ProsusAI/finbert")
 FINBERT_TEMPERATURE = float(os.getenv("FINBERT_TEMPERATURE", "1.0"))
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1")
 
 AGENT_NAME = "sentiment_news"
 MODEL_VERSION = "sentiment-news-1.0"
@@ -86,11 +95,25 @@ class Params:
     min_baseline_obs: int = 5
     min_z_obs: int = 36                  # expanding z needs this many points
     z_clip: float = 3.0
+    # Floor on the robust z-score scale. Most days carry no clear news, so the MAD of
+    # tone / negative-share is often ~0 and tiny moves became |z| = 3 (e.g. HBL tone
+    # +0.06 -> z = +3). 0.15 is ~0.7 sd of a typical ticker's daily tone.
+    z_scale_floor: float = 0.15
     state_threshold: float = 0.20        # Bullish > +0.20, Bearish < -0.20
+    min_quality_for_state: float = 0.30  # below this quality the stance is Neutral
     direction_band: float = 0.10         # |tone| above this counts for agreement
     horizon_days: int = 20
     decision_hour_utc: int = 11          # after the PSX close (15:30 PKT = 10:30 UTC)
     date_only_delay_days: int = 1        # date-only timestamps count from next day
+    # docs/sentiment_completion_plan.md: company-news tone from FinBERT ("finbert") or from
+    # the target-aware LLM labels ("llm", FinBERT where no LLM label exists), and the stock
+    # signal from z-scored features ("zscore") or the recency-weighted tone itself ("raw_tone").
+    # Decided by the plan's rules (docs/sentiment_evaluation/completion_results.md): the LLM
+    # did not beat FinBERT+LoRA on the human gold set, so tone stays FinBERT; raw tone beat
+    # the z-score aggregation in-sample (2021-2023), so the stock signal is the raw tone.
+    tone_source: str = "finbert"
+    aggregation: str = "raw_tone"
+    llm_prompt_version: str = "lt2025-v1"
 
     def key(self) -> str:
         blob = json.dumps(asdict(self), sort_keys=True).encode()

@@ -47,6 +47,7 @@ class Engine:
             ORDER BY a.effective_at, a.id
             """
         )
+        llm = self._llm_tones(conn) if self.params.tone_source == "llm" else {}
         seen_cluster = set()
         for r in cur:
             ts = datetime.fromisoformat(r["effective_at"])
@@ -58,7 +59,8 @@ class Engine:
             primary = (key, cid) not in seen_cluster
             seen_cluster.add((key, cid))
             cred, _ = credibility(r["outlet"])
-            self.scorers.add(r["scorer"])
+            lt = llm.get((r["id"], r["entity_id"])) if r["entity_type"] == "ticker" else None
+            self.scorers.add("llm" if lt is not None else r["scorer"])
             self.rows[key].append(
                 {
                     "id": r["id"],
@@ -66,7 +68,8 @@ class Engine:
                     "primary": primary,
                     "cred": cred,
                     "rel": r["relevance"],
-                    "tone": r["tone_adj"],
+                    "tone": lt[0] if lt is not None else r["tone_adj"],
+                    "llm_label": lt[1] if lt is not None else None,
                     "p_pos": r["p_pos"],
                     "p_neg": r["p_neg"],
                     "p_neu": r["p_neu"],
@@ -82,6 +85,16 @@ class Engine:
             )
         for key, lst in self.rows.items():
             self.times[key] = [x["ts"] for x in lst]
+
+    def _llm_tones(self, conn):
+        """(article_id, ticker) -> (tone, label) from the target-aware LLM scorer."""
+        try:
+            rows = conn.execute(
+                "SELECT article_id, ticker, tone, label FROM article_target_scores "
+                "WHERE prompt_version = ?", (self.params.llm_prompt_version,)).fetchall()
+        except Exception:  # table not created yet: no LLM labels
+            return {}
+        return {(r[0], r[1]): (float(r[2]), r[3]) for r in rows}
 
     # -------------------------------------------------------------- features
     def _window(self, key, cutoff):
@@ -105,7 +118,10 @@ class Engine:
             w = r["cred"] * r["rel"] * math.exp(-ln2 * age / p.half_life_days)
             if r["kind"] == "announcement":
                 w *= p.announcement_tone_weight
-            is_neg = r["p_neg"] is not None and r["p_neg"] > p.neg_threshold
+            if r.get("llm_label") is not None:
+                is_neg = r["llm_label"] == "NO"
+            else:
+                is_neg = r["p_neg"] is not None and r["p_neg"] > p.neg_threshold
             m = p.neg_multiplier if is_neg else 1.0
             sw += w
             swt += w * r["tone"]
@@ -140,12 +156,7 @@ class Engine:
         arr = np.asarray(hist, dtype=float)
         med = float(np.median(arr))
         mad = float(np.median(np.abs(arr - med)))
-        scale = 1.4826 * mad
-        if scale <= 0:
-            # MAD-equivalent fallback
-            scale = 1.2533 * float(np.mean(np.abs(arr - med)))
-        if scale <= 0:
-            return 0.0
+        scale = max(1.4826 * mad, self.params.z_scale_floor)
         z = (v - med) / scale
         c = self.params.z_clip
         return max(-c, min(c, z))
@@ -170,7 +181,11 @@ class Engine:
                 )
                 row = {**f, "tone_change": tc}
                 past.append((d, f["net_tone"]))
-                if d in eval_set:
+                if d in eval_set and p.aggregation == "raw_tone":
+                    # Plan A1: the recency-weighted tone itself is the stock signal.
+                    row["n_sub"] = 3
+                    row["raw_score"] = max(-1.0, min(1.0, f["net_tone"]))
+                elif d in eval_set:
                     row["z_net_tone"] = self._z(hist["net_tone"] + [f["net_tone"]], f["net_tone"])
                     row["z_tone_change"] = self._z(
                         hist["tone_change"] + ([tc] if not _isnan(tc) else []),
@@ -223,17 +238,19 @@ class Engine:
         elif market_row and market_row.get("raw_score") is not None:
             parent_name, parent_val = "market", market_row["raw_score"]
 
-        if s_stock is not None and n >= k:
-            score = s_stock
-        elif not srow and parent_val is None:
+        if not srow and parent_val is None:
             # nothing at any level (methodology 4.5.3)
             score = 0.0
             flags.append("no_recent_news")
         else:
+            # Continuous shrinkage: the stock's own signal gets weight n/(n+k), so a
+            # handful of articles can never produce a full +/-1 on their own. (Before,
+            # n >= k switched shrinkage off entirely: 4 articles gave SYSTEMS -1.0.)
             w = n / (n + k) if (s_stock is not None and n > 0) else 0.0
             pv = parent_val if parent_val is not None else 0.0
             score = w * (s_stock if s_stock is not None else 0.0) + (1 - w) * pv
-            flags.append(f"shrunk_to_{parent_name or 'neutral'}")
+            if w < 0.5:
+                flags.append(f"shrunk_to_{parent_name or 'neutral'}")
             if not srow:
                 flags.append("no_recent_news")
             else:
@@ -254,6 +271,10 @@ class Engine:
         q = max(0.0, min(1.0, q))
         t = p.state_threshold
         state = "Bullish" if score > t else "Bearish" if score < -t else "Neutral"
+        if state != "Neutral" and q < p.min_quality_for_state:
+            # Too little / stale / conflicting evidence to call a direction.
+            state = "Neutral"
+            flags.append("low_quality_neutral")
         return {
             "score": score,
             "quality": q,
@@ -321,7 +342,19 @@ class Engine:
         cutoff = cutoff_for(as_of, p)
 
         drivers = []
-        if srow and srow.get("n_sub", 0):
+        if srow and p.aggregation == "raw_tone" and not _isnan(srow.get("net_tone")):
+            # The score is the recency-weighted net tone itself: it is the only driver.
+            # The negative share is shown for context and does not enter the score.
+            t = float(srow["net_tone"])
+            drivers.append({"name": "net_tone", "value": round(t, 4), "z": None,
+                            "contribution": round(t, 3),
+                            "direction": ("bullish" if t > 0.02 else "bearish" if t < -0.02
+                                          else "neutral")})
+            if not _isnan(srow.get("neg_share")):
+                drivers.append({"name": "negative_share",
+                                "value": round(float(srow["neg_share"]), 4), "z": None,
+                                "contribution": 0.0, "direction": "context"})
+        elif srow and srow.get("n_sub", 0):
             for name, rawk, zk, sign in (("net_tone", "net_tone", "z_net_tone", 1),
                                          ("tone_change", "tone_change", "z_tone_change", 1),
                                          ("negative_share", "neg_share", "z_neg_share", -1)):
@@ -375,6 +408,7 @@ class Engine:
                     "url": r["doc_url"] or r["url"],
                     "published_at": r["published_at"],
                     "tone": round(float(r["tone"]), 3),
+                    "llm_label": r.get("llm_label"),
                     "event_tags": [t for t in r["tags"].split(",") if t],
                     "kind": r["kind"]
                 }
@@ -386,6 +420,7 @@ class Engine:
         wsum = sum(w for w, _ in probs)
         model_conf = sum(w * c for w, c in probs) / wsum if wsum > 0 else None
         scored_with = sorted({r["model_version"] for r in window if r.get("model_version")})
+        n_llm = sum(1 for r in window if r.get("llm_label") is not None)
         return {
             "agent": config.AGENT_NAME,
             "ticker": ticker,
@@ -399,6 +434,9 @@ class Engine:
             "context": {
                 "model_confidence": None if model_conf is None else round(model_conf, 3),
                 "scored_with": scored_with,
+                "tone_source": p.tone_source,
+                "aggregation": p.aggregation,
+                "llm_labelled_articles": n_llm,
                 "articles_in_window": srow["n_articles"] if srow else 0,
                 "effective_articles": round(srow["n_eff"], 2) if srow else 0.0,
                 "window_days": p.window_days,

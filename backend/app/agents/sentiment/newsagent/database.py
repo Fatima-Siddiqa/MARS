@@ -89,6 +89,19 @@ CREATE TABLE IF NOT EXISTS labelled_headlines (
     annotator_1 TEXT, annotator_2 TEXT, consensus TEXT
 );
 
+-- Target-aware LLM labels: one row per (article, company, model, prompt version).
+CREATE TABLE IF NOT EXISTS article_target_scores (
+    article_id INTEGER REFERENCES articles(id) ON DELETE CASCADE,
+    ticker TEXT NOT NULL,
+    model TEXT NOT NULL,
+    prompt_version TEXT NOT NULL,
+    label TEXT NOT NULL,          -- YES | NO | UNKNOWN | INVALID
+    tone REAL NOT NULL,           -- +1 / -1 / 0
+    raw TEXT,
+    scored_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (article_id, ticker, model, prompt_version)
+);
+
 CREATE TABLE IF NOT EXISTS backfill_progress (
     key TEXT PRIMARY KEY,
     done_at TEXT DEFAULT CURRENT_TIMESTAMP,

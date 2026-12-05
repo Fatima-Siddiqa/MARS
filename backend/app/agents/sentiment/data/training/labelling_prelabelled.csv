@@ -1,0 +1,1284 @@
+﻿article_id,kind,ticker,outlet,date,headline,label,notes,labelled_by
+215,news,OGDCL,UrduPoint,2026-07-01,"OGDC Completes Chak 63-05 Development Well In Sanghar, Sindh",positive,,assistant
+18,news,LUCKY,ProPakistani,2026-10-07,"Lucky Cement, Hubco, Kohat Cement Form Consortium to Acquire GEPCO",neutral,"assistant: bid stage, outcome open",assistant
+265,news,PPL,Arab News PK,2025-11-25,Pakistan Petroleum restores gas output at Adam West X-1 well after six-year shutdown,positive,,assistant
+1195,news,SEARL,Business Recorder,2022-12-16,Searle Pakistan looks to raise Rs3.24bn through IPO,neutral,,assistant
+5358,news,HUBC,Daily Ausaf,2024-06-22,BYD & HUB Power to launch electric cars in Pakistan,positive,,assistant
+478,news,ENGROH,Investify,2026-10-12,"Engro Holdings reports purchase of 705,000 shares under its buyback",positive,,assistant
+5644,news,OGDCL,Aaj English TV,2025-10-02,OGDCL strikes new oil and gas reserves in Sindh’s Khairpur district,positive,,assistant
+5696,news,PTCL,The Nation (Pakistan ),2025-07-02,Sindh Bank selects PTCL to improve bank’s digital connectivity infrastructure,positive,,assistant
+196,news,OGDCL,ProPakistani,2026-04-17,OGDC Officially Starts Production At New Oil Well in Khyber Pakhtunkhwa,positive,,assistant
+280,news,PPL,Aaj English TV,2026-07-25,Oil Mafia Pakistan Petroleum Crisis | Shocking Claims - Aaj Pakistan News - News InSight,negative,assistant: clickbait headline; unsure,assistant
+344,news,PTCL,Profit by Pakistan Today,2026-07-07,Telenor-PTCL merger may lead to 300-500 layoffs: report,neutral,assistant: merger layoffs vs synergies,assistant
+5416,news,OGDCL,The Express Tribune,2024-08-14,OGDCL launches first-ever commercial tight gas project,positive,,assistant
+747,announcement,OGDCL,PSX,2026-06-19,COMPLETION OF FARM-IN TRANSACTION FOR ADDITIONAL WORKING INTEREST IN QADIRPUR D AND PL,positive,,assistant
+223,news,OGDCL,Profit by Pakistan Today,2026-07-26,"OGDC finds geothermal lithium in Sindh formation water, a first for Pakistan",positive,,assistant
+345,news,PTCL,ProPakistani,2026-07-03,"Telenor Pakistan, Ufone Merge Into PTML as PTCL Splits From MergeCo",neutral,,assistant
+124,news,LUCKY,Mettis Global,2026-03-04,Lucky Cement rated ‘AA+’ on strong liquidity,positive,,assistant
+5723,news,SEARL,Trade Chronicle,2025-06-20,Searle Company plans to launch Semaglutide in all forms,positive,,assistant
+316,news,PTCL,Business Recorder,2026-02-26,PTCL achieves strong financial results with significant YoY growth during 2025,positive,,assistant
+257,news,OGDCL,Yahoo Finance,2026-09-08,Baker Hughes (BKR) Lands Multi-Year Contract with Pakistan’s OGDC,neutral,"assistant: about Baker Hughes, not OGDC itself",assistant
+5793,news,HBL,The Fintech Times,2021-06-01,HBL Invests in Pakistan’s Top Digital Sme Lender Finja,neutral,,assistant
+5850,news,ENGROH,Mettis Global,2023-06-24,PACRA maintains entity ratings of ENGRO Corp,neutral,,assistant
+1118,news,ENGROH,Arab News PK,2022-03-01,Subsidiary of Pakistani conglomerate Engro Corporation starts UAE operations,neutral,,assistant
+130,news,LUCKY,Business Recorder,2026-07-02,"Lucky Cement boosts Karachi plant capacity, enhances total capacity to 15.6mn tons",positive,,assistant
+48,news,SEARL,Mettis Global,2026-10-02,VIS reaffirms The Searle Company's long-term rating at 'AA-',neutral,,assistant
+5399,news,LUCKY,Profit by Pakistan Today,2024-10-23,Lucky Cement commissions 28.8 MW wind power project at Karachi plant,positive,,assistant
+5619,news,OGDCL,The Express Tribune,2025-02-02,OGDCL starts production from Bettani-2 well,positive,,assistant
+5795,news,HBL,ProPakistani,2021-10-02,HBL Mobile and Internet Banking Down Yet Again,negative,,assistant
+1386,announcement,UBL,PSX,2022-02-23,Financial Results for the Year Ended 31 December 2021 - United Bank Limited,neutral,,assistant
+395,news,UBL,The Nation (Pakistan ),2026-01-23,UBL executes Pakistan’s largest ever interest rate swap of Rs75b with Jazz,neutral,,assistant
+198,news,OGDCL,ProPakistani,2026-04-24,"OGDC Revives Jand-1 Gas Well, Triples Output in Attock",positive,,assistant
+5921,news,PPL,Dawn,2025-04-08,Gas exploration planned as PPL prepares to put out Korangi blaze,neutral,assistant: fire at Korangi; unclear whose,assistant
+2184,announcement,PPL,PSX,2023-09-05,Appointment of a Director - Mr Momin Agha,neutral,,assistant
+5304,news,UBL,Business Recorder,2023-08-17,Dollar East Exchange Co and UBL sign strategic partnership,neutral,,assistant
+5694,news,PTCL,The Express Tribune,2025-07-17,PTCL to present $1b investment plan at hearing,neutral,,assistant
+16,news,HUBC,ProPakistani,2026-09-26,Hub Power Reports Results From BYD Investment,neutral,,assistant
+5207,news,HUBC,Independent News Pakistan,2023-08-09,Hub Power Company posts 50% profit in 9MFY23-INP,positive,,assistant
+5785,news,UBL,Pakistan Observer,2025-11-30,UBL Debit Cards new annual and issuance fees from January 2026,neutral,,assistant
+1099,news,SYSTEMS,Business Recorder,2021-06-16,Pakistan's Jugnu raises $3.2m from Systems Limited,neutral,assistant: investment outflow,assistant
+141,news,OGDCL,| Associated Press Of Pakistan,2025-12-11,"OGDC announces major oil, gas discovery at Nashpa Block in Kohat",positive,,assistant
+1083,news,PPL,ProPakistani,2021-12-23,Pakistan Petroleum Awaits Confirmation to Make More Gas,neutral,,assistant
+5276,news,SEARL,ProPakistani,2023-05-26,Searle Pakistan to Buy Searle IV Solutions and Stellar Ventures for Rs. 7.25 Billion,neutral,assistant: related-party deal,assistant
+1183,news,PTCL,The Express Tribune,2022-02-12,‘Evaluation of PTCL assets’ to be completed soon,neutral,,assistant
+5412,news,OGDCL,The Express Tribune,2024-07-02,OGDCL to boost local oil and gas production,positive,,assistant
+5533,news,ENGROH,Profit by Pakistan Today,2025-01-15,"PSX announces delisting of Engro Corporation, effective January 14",neutral,,assistant
+5704,news,PTCL,ProPakistani,2025-08-29,PTCL Group Continues to Achieve Double Digit Growth,positive,,assistant
+3930,announcement,UBL,PSX,2019-11-13,Disbursement of Third Interim Cash Dividend (D-41),neutral,,assistant
+167,news,OGDCL,Digital Pakistan,2026-02-27,OGDC Invests $25m in Reko Diq,neutral,assistant: investment outflow vs growth,assistant
+5906,news,HUBC,Business Recorder,2025-10-02,HUBC – transitioning beyond power,neutral,,assistant
+2512,announcement,UBL,PSX,2024-04-23,Advertisement regarding Book Closure for First Interim Cash Dividend (D-57) of UBL (Prior to Publication),neutral,,assistant
+5616,news,OGDCL,MM News,2025-01-21,OGDCL discovers new oil and gas reserves in Sindh and Punjab,positive,,assistant
+98,news,HUBC,Profit by Pakistan Today,2025-10-14,Hubco reaffirms 2026 date for BYD assembly in Pakistan,neutral,,assistant
+5225,news,LUCKY,Saur Energy,2023-12-19,Lucky Cement Gets Pakistan's First n-Type Solar Plant,positive,,assistant
+279,news,PPL,Daily Independent,2026-07-23,Pakistan Petroleum Dealers Announce Nationwide Fuel Station Shutdown After Talks with Government Fail,neutral,"assistant: fuel dealers association, not the company",assistant
+27,news,OGDCL,The Nation (Pakistan ),2026-09-25,Babar Azam joins OGDCL for President’s Trophy third round,neutral,,assistant
+1097,news,SYSTEMS,Dawn,2021-01-26,Systems Ltd: leading the tech wave - Newspaper,neutral,,assistant
+36,news,PPL,ProPakistani,2026-09-15,Pakistan Petroleum Awards Record Dividend to Shareholders After Big Year,positive,,assistant
+1395,announcement,HBL,PSX,2022-11-21,Newspaper Advertisement for Credit of Third Interim Cash Dividend D-2022(III),neutral,,assistant
+5676,news,PTCL,TechJuice,2025-02-21,PTCL & Ufone Secure USF Subsidy to Expand Fiber Access,positive,,assistant
+5451,news,PTCL,ProPakistani,2024-05-01,PTCL Board to Review and Approve Revised Group Consolidated Accounts for 2023,neutral,,assistant
+126,news,LUCKY,CemNet.com,2026-03-31,Lucky Cement reports higher profit despite revenue decline in 2025,positive,,assistant
+77,news,ENGROH,TradingView,2026-10-01,Engro Corporation Completes Acquisition Of Remaining Shares In Engro Asia Private,neutral,,assistant
+5191,news,ENGROH,Biz Today,2023-12-16,Engro Corporation and its listed subsidiaries recognized among top 10 recipients at PSX awards,neutral,,assistant
+2662,announcement,PPL,PSX,2024-10-29,PPL Corporate Analyst Briefing 2024,neutral,,assistant
+5630,news,OGDCL,| Associated Press Of Pakistan,2025-05-16,OGDCL’s free medical camp facilitates over 160 residents of remote area,neutral,,assistant
+1066,news,LUCKY,Business Recorder,2021-11-03,Lucky Cement Limited,neutral,,assistant
+5877,news,OGDCL,ProPakistani,2024-03-27,OGDC Discovers Gas And Condensate in Khyber Pakhtunkhwa,positive,,assistant
+1085,news,PTCL,Dawn,2021-02-13,Download speeds hit 1.685 GB/s as PTCL tests 5G,neutral,,assistant
+5116,announcement,ENGROH,PSX,2024-08-29,"Transmission of Quarterly Report for the Six Months ended June 30, 2024 - Engro Corporation Limited",neutral,,assistant
+14,news,HBL,ProPakistani,2026-10-09,foodpanda and HBL Expand Strategic Partnership for Greater Digital Payment Adoption,neutral,,assistant
+5709,news,PTCL,Dawn,2025-09-04,"PTCL, Link Dot pay fines in ICH ruling",negative,,assistant
+2924,announcement,LUCKY,PSX,2025-06-20,DISCLOSURE IN RESPONSE TO A RUMOR,neutral,,assistant
+4353,announcement,HBL,PSX,2023-03-07,Notice of 81st Annual General Meeting of Habib Bank Limited - Prior to Publication,neutral,,assistant
+5876,news,HUBC,Mettis Global,2024-08-27,HUBC declares Rs8.5 dividend as profit rises,positive,,assistant
+5731,news,SYSTEMS,Business Recorder,2025-07-31,Pakistan’s Systems Limited acquires British American Tobacco’s IT arm,positive,,assistant
+5650,news,PPL,The Express Tribune,2025-01-11,Pakistan Petroleum announces gas production from Kotri North Block,positive,,assistant
+1144,news,HBL,The Economic Times,2022-10-01,"Habib Bank, Pakistan's largest private lender, comes under scanner in US for 'aiding al-Qaeda'",negative,,assistant
+5887,news,OGDCL,ProPakistani,2024-12-14,Mari Petroleum Overtakes OGDC as Most Valuable Company on PSX,negative,assistant: market-cap rank loss,assistant
+110,news,HUBC,Profit by Pakistan Today,2026-09-01,"Hubco, Lucky, Kohat consortium pre-qualified for Fesco due d",neutral,,assistant
+5841,news,PTCL,ProPakistani,2022-03-17,PTCL Group Concludes Month-Long Campaign on Gender Equality,neutral,,assistant
+5884,news,OGDCL,Profit by Pakistan Today,2024-08-13,OGDCL commences tight gas production from Nur West Well-1 in Sindh,positive,,assistant
+5913,news,OGDCL,Profit by Pakistan Today,2025-08-30,OGDCL revamps its corporate identity,neutral,,assistant
+123,news,LUCKY,ProPakistani,2026-01-29,Lucky Cement Posts Rs. 48 Billion Profit for First Half of FY26,positive,,assistant
+210,news,OGDCL,Pakistan Today,2026-06-04,OGDC reports oil and gas discovery at Bobi Deep-1 in Sanghar,positive,,assistant
+61,news,ENGROH,Mettis Global,2026-02-28,Engro Holdings profit rockets 146% in CY25,positive,,assistant
+826,announcement,PPL,PSX,2026-04-22,FINAL NOTICE UNCLAIMED SHARES AND DIVIDENDS,neutral,,assistant
+1068,news,OGDCL,The News International,2021-01-30,OGDCL plans study to classify shale reservoirs in Indus basin,neutral,,assistant
+5515,news,UBL,Mettis Global,2024-11-01,"UBL goes extra mile, hitting 50% ADR target",positive,,assistant
+5910,news,OGDCL,ProPakistani,2025-05-01,OGDC Posts Rs. 129.6 Billion Profit for 9MFY25,positive,,assistant
+5737,news,SYSTEMS,Digital Pakistan,2025-09-20,Systems Limited Considers Acquisition of an IT Services Firm,neutral,,assistant
+5799,news,LUCKY,The King's Trust International,2021-12-18,Agreement with Lucky Cement to launch new entrepreneurship programme in Pakistan,neutral,,assistant
+5460,news,PTCL,Independent News Pakistan,2024-08-21,PTCL’s net profit plunges 92.1% in 1QCY24 Breaking,negative,,assistant
+190,news,OGDCL,The Express Tribune,2026-04-17,"OGDC hits record oil, gas discovery in Kohat",positive,,assistant
+1189,news,PTCL,ProPakistani,2022-07-28,"PTCL & U Microfinance Bank Announce Successful Conversion of U Bank’s Rs. 1,000M Debt into Equity",neutral,,assistant
+5404,news,OGDCL,The Express Tribune,2024-03-25,Govt to offer OGDCL shares to Gulf investors,neutral,,assistant
+171,news,OGDCL,AD HOC NEWS,2026-02-10,Baker Hughes stock gains as oil rally and new OGDC deal support outlook,neutral,,assistant
+5424,news,OGDCL,The Express Tribune,2024-09-01,OGDC finds new gas reserves in Sanghar,positive,,assistant
+30,news,OGDCL,The Express Tribune,2026-09-21,OGDCL conquer Kingsmen Academy in President’s Trophy Grade-1,neutral,,assistant
+1067,news,LUCKY,Profit by Pakistan Today,2021-11-01,"Step aside Lucky Cement, Fauji Cement is now #2 in the North",negative,assistant: market-share loss implied,assistant
+379,news,SYSTEMS,TechJuice,2026-01-09,Systems Limited CEO Dumps 10 Million Shares in Major Insider Sale,negative,,assistant
+266,news,PPL,Splash 24/7,2025-11-25,Pakistan Petroleum targets 2026 spud for nation’s first offshore well,neutral,,assistant
+386,news,SYSTEMS,Business Recorder,2026-05-06,Systems Limited: performance and outlook,neutral,,assistant
+5834,news,OGDCL,Daily Times,2022-05-01,"56,565 patients get treatment at OGDCL’s 19 free eye camps",neutral,,assistant
+332,news,PTCL,ProPakistani,2026-05-01,PTCL Responds to Recent Reports on e& (Etisalat) Exiting Pakistan,neutral,,assistant
+85,news,UBL,Profit by Pakistan Today,2026-04-18,UBL officially becomes Pakistan’s largest bank by deposits,positive,,assistant
+370,news,SYSTEMS,Profit by Pakistan Today,2025-10-30,"Systems Limited posts record nine-month profit, surpassing full-year 2024",positive,,assistant
+570,news,OGDCL,Profit by Pakistan Today,2021-02-02,Govt likely to appoint former Engro president as OGDCL board chairman,neutral,,assistant
+5924,news,PPL,Business Recorder,2025-05-31,Minister visits PPL head office,neutral,,assistant
+176,news,OGDCL,Business Recorder,2026-03-28,OGDCL unlocks new gas potential in Kohat,positive,,assistant
+5808,news,PPL,The Express Tribune,2021-10-27,PPL’s profit rises 18% to Rs16.9 billion,positive,,assistant
+1390,announcement,UBL,PSX,2022-01-26,MATERIAL INFORMATION SBP IN-PRINCIPLE APPROVAL TO COMMENCE DUE DILIGENCE OF SAMBA BANK LIMITED,neutral,"assistant: step in an acquisition, not final",assistant
+477,news,ENGROH,Investify,2026-10-12,ENGROH Company Announcements - Engro Holdings Ltd,neutral,,assistant
+3705,announcement,OGDCL,PSX,2020-01-21,APPOINTMENT OF MANAGING DIRECTOR/CHIEF EXECUTIVE OFFICER,neutral,,assistant
+82,news,HBL,ProPakistani,2026-04-01,HBL to Back Mari Energies’ Project to Turn Polluting Gas into Profitable LNG,neutral,,assistant
+1100,news,SYSTEMS,Profit by Pakistan Today,2021-06-11,Systems Limited ensures employee safety amidst Covid-19,neutral,,assistant
+5588,news,HUBC,Business Recorder,2025-09-04,HUBCO Green expands EV charging network in Pakistan’s major cities,positive,,assistant
+5270,news,PTCL,Mettis Global,2023-12-18,Telenor Microfinance Bank independent of Telenor Pakistan's acquisition by PTCL,neutral,,assistant
+5897,news,PTCL,Business Recorder,2024-04-02,Captain Muhammad Mahmood (retd) appointed PTCL chairman,neutral,,assistant
+64,news,ENGROH,Business Recorder,2026-04-01,Capital structure boost: Engro Holdings plans 45m shares buyback,positive,,assistant
+5402,news,LUCKY,The Nation (Pakistan ),2024-10-29,Lucky Cement completes 28.8MW captive wind power project,positive,,assistant
+1098,news,SYSTEMS,Biz Today,2021-06-19,Systems Limited wins Lahore Chamber IT Award,neutral,,assistant
+5333,news,HBL,Pakistan Observer,2024-06-07,HBL Annual Fee Update for ATM Cards – June 2024,neutral,,assistant
+246,news,OGDCL,ProPakistani,2026-09-02,OGDC Signs Deal With US Energy Giant To Unlock More Oil And Gas,positive,,assistant
+1096,news,PTCL,TechJuice,2021-12-31,PTCL launches the Huawei managed CloudCampus Solution,neutral,,assistant
+5728,news,SYSTEMS,Profit by Pakistan Today,2025-04-15,Systems Ltd and the economics of immobility,neutral,,assistant
+352,news,PTCL,Profit by Pakistan Today,2026-08-04,PTCL is (probably) about to bid for Easypaisa Digital Bank,neutral,,assistant
+243,news,OGDCL,ProPakistani,2026-08-21,Court Orders OGDC to Pay Rs. 789 Million to Akbar Bugti’s Grandson,negative,,assistant
+2422,announcement,PPL,PSX,2024-06-05,Notice to Shareholders - Unclaimed Shares and Dividends,neutral,,assistant
+377,news,SYSTEMS,Business Recorder,2025-12-12,Systems Limited to acquire Confiz Pakistan through merger,positive,,assistant
+5324,news,HBL,IBS Intelligence,2024-02-03,UnionPay International & HBL Pakistan forge card issuance partnership,neutral,,assistant
+5210,news,OGDCL,The Express Tribune,2023-11-13,"PSO keen on OGDCL, Mari Petroleum shares",neutral,,assistant
+1092,news,PTCL,Digital Pakistan,2021-11-26,PTCL achieved Tier III Certification from Uptime Institute for its Commercial Data Center in Lahore,neutral,,assistant
+1139,news,HBL,The Express Tribune,2022-09-18,HBL raises staff service age to 65 years,neutral,,assistant
+4335,announcement,UBL,PSX,2018-04-06,Certified Copies of the Resolutions passed in the 59th Annual General Meeting of the Shareholders of United Bank Limited,neutral,,assistant
+60,news,ENGROH,Dawn,2026-02-28,Engro Holdings reports earnings higher than expectations,positive,,assistant
+5931,news,PPL,Profit by Pakistan Today,2025-12-24,PPL announces hydrocarbon discovery at LAL X-1 well in Sindh,positive,,assistant
+1157,news,HUBC,Business Recorder,2022-12-31,Prime International acquires Eni’s business in Pakistan: Hubco,positive,,assistant
+252,news,OGDCL,Mettis Global,2026-09-10,"OGDC, MARI bring Lundali-1 gas well online",positive,,assistant
+8,news,HBL,The Nation (Pakistan ),2026-10-01,"HBL Microfinance Bank, 1LINK, Euronet sign agreement to launch Pakistan’s first PayPak Credit Card",neutral,,assistant
+164,news,OGDCL,Mettis Global,2026-02-24,"OGDC H1 profit slides 11.5%, declares Rs4.25 interim dividend",neutral,assistant: profit down but dividend declared: mixed,assistant
+45,news,PTCL,TechJuice,2026-10-09,PTCL Flash Fiber Wins Top Ookla Awards for Internet Performance in Pakistan,neutral,,assistant
+393,news,UBL,ProPakistani,2026-01-07,UBL Becomes Pakistan’s Largest Listed Company on PSX,positive,,assistant
+139,news,OGDCL,Profit by Pakistan Today,2025-10-15,OGDC announces commercial gas flow from Razgir-1 well,positive,,assistant
+5420,news,OGDCL,Dawn,2024-09-24,OGDCL signs MoU with Chinese firm for gas development,neutral,,assistant
+5317,news,ENGROH,The Nation (Pakistan ),2024-04-28,Ahsan assumes office of President & CEO of Engro Corporation,neutral,,assistant
+207,news,OGDCL,The Nation (Pakistan ),2026-06-02,"OGDCL has made 19 oil, gas discoveries since 2023",positive,,assistant
+4854,announcement,ENGROH,PSX,2021-11-15,Credit of Third Interim Cash Dividend,neutral,,assistant
+5365,news,HUBC,Mettis Global,2024-10-18,HUBCO's Mega Motor partners with BYD to launch EVs in Pakistan,positive,,assistant
+324,news,PTCL,Arab News PK,2026-05-01,PTCL chief denies reports of Etisalat exit from Pakistan telecom market,neutral,,assistant
+5692,news,PTCL,Profit by Pakistan Today,2025-06-24,"PTCL, Kacific and Telco Integrators team up to bridge Pakistan’s digital divide",neutral,,assistant
+1127,news,HBL,ProPakistani,2022-02-16,HBL Microfinance Bank Partners with Habib Bank Limited for Home Remittance Disbursements,neutral,,assistant
+5512,news,UBL,Mettis Global,2024-09-26,UBL partners with TriFit to offer exclusive discounts for cardholders,neutral,,assistant
+272,news,PPL,Khyber News,2026-02-15,Pakistan petroleum prices February 16 likely to rise by up to Rs6.55,neutral,"assistant: fuel prices, not the company",assistant
+5824,news,ENGROH,Dawn,2022-12-07,Engro Corp eyes acquisition of mobile tower business,neutral,,assistant
+75,news,ENGROH,Mettis Global,2026-08-22,Engro Holdings profit plunges 56% to Rs30m in 1HCY26,negative,,assistant
+5614,news,OGDCL,The News International,2025-01-11,OGDC reappoints Lak as MD & CEO for three-year term,neutral,,assistant
+1064,news,LUCKY,Profit by Pakistan Today,2021-08-16,Lucky Cement’s lucky 2021,positive,,assistant
+2048,announcement,LUCKY,PSX,2023-11-30,Second Buy-Back of Shares of Lucky Cement Limited Cancellation of Shares,neutral,,assistant
+318,news,PTCL,The Express Tribune,2026-02-19,PTCL losses widen to Rs10.46b in FY25,negative,,assistant
+5861,news,PPL,ProPakistani,2023-06-20,PPL Wants Govt to Pay Back Rs. 6.18 Billion Pending Dues in FY2023-24,negative,,assistant
+5840,news,PPL,Pakistan Observer,2022-09-15,Govt appoints Imran Abbasi as MD PPL,neutral,,assistant
+300,news,PTCL,ProPakistani,2025-11-21,"PTCL Shareholders Approve Acquisition of Telenor Pakistan and Orion Towers, Greenlight $400 Million Financing",neutral,assistant: leveraged acquisition; mixed,assistant
+253,news,OGDCL,The Nation (Pakistan ),2026-09-29,OGDC welcomes second batch of female management trainee officers,neutral,,assistant
+5255,news,PTCL,The Nation (Pakistan ),2023-02-02,PTCL launches OTT Platform SHOQ for high quality video streaming,neutral,,assistant
+1186,news,PTCL,TechJuice,2022-03-24,PTCL group concludes month-long campaign on Gender Equality,neutral,,assistant
+5892,news,PPL,Mettis Global,2024-11-05,PPL secures 10-year lease for Sui Gas field,positive,,assistant
+159,news,OGDCL,The Express Tribune,2026-01-21,"OGDC announces fresh oil, gas discovery in K-P’s Kohat district",positive,,assistant
+5269,news,PTCL,Dawn,2023-12-16,PTCL acquires 100pc shares of Telenor Pakistan for Rs108bn,neutral,assistant: leveraged acquisition; mixed,assistant
+5205,news,HUBC,Business Recorder,2023-02-24,HUBCO says CPHGC’s 2x660MW power plant declared ‘project complete’,positive,,assistant
+5457,news,PTCL,Independent News Pakistan,2024-06-28,IFC approves $400m loan for PTCL to acquire Telenor Pakistan تازترین,neutral,assistant: loan for Telenor deal; mixed,assistant
+5711,news,PTCL,Arab News PK,2025-10-02,Pakistan competition watchdog approves PTCL’s $400 million deal to acquire Telenor,neutral,assistant: Telenor deal; mixed,assistant
+1867,announcement,PTCL,PSX,2023-03-30,Rescheduling of AGM and Book Closure dates,neutral,,assistant
+255,news,OGDCL,The News Pakistan,2026-09-28,OGDC inducts second batch of 52 female management trainees,neutral,,assistant
+5465,news,PTCL,ProPakistani,2024-09-24,Hamdard University Selects PTCL to Expedite the Digital Transformation Journey,positive,,assistant
+378,news,SYSTEMS,Profit by Pakistan Today,2025-12-16,Systems Ltd will acquire Confiz,positive,,assistant
+5259,news,PTCL,Dawn,2023-05-04,PTCL building in Balochistan’s Nushki attacked,negative,,assistant
+1196,news,SEARL,ProPakistani,2022-12-16,Searle Pakistan to Raise Rs. 3.2 Billion Through IPO,neutral,,assistant
+5893,news,PPL,Drilling Contractor,2024-11-20,PPL makes hydrocarbon discovery in Shah Bandar Block,positive,,assistant
+402,news,"HBL,UBL",Business Recorder,2026-08-22,"SBP designates HBL, UBL, NBP as systemically important banks for 2026",neutral,,assistant
+5678,news,PTCL,The Nation (Pakistan ),2025-03-12,PTCL appoints Zarrar Hasham Khan as new chairman,neutral,,assistant
+3759,announcement,UBL,PSX,2020-05-07,Appointment of President & CEO of United Bank Limited,neutral,,assistant
+201,news,OGDCL,Mettis Global,2026-06-04,OGDC makes oil discovery at Bobi Deep-1 well,positive,,assistant
+5372,news,HUBC,Profit by Pakistan Today,2024-10-11,Hub Power Company reaches settlement deal for early expiry of power contracts,neutral,assistant: early contract expiry; mixed,assistant
+5474,news,SEARL,Profit by Pakistan Today,2024-05-16,Searle Company to divest entire stake in Searle Pakistan Limited,neutral,,assistant
+5895,news,PPL,Profit by Pakistan Today,2024-11-17,PPL announces hydrocarbon discovery at Shah Bandar Block in Sindh,positive,,assistant
+498,news,PPL,Energy Update,2026-10-12,Pakistan Petroleum Minister Visits Saudi Arabia for Energy Talks Amid Supply Crisis,neutral,,assistant
+5675,news,PTCL,ProPakistani,2025-02-23,Pakistan Takes a Digital Leap: PTCL’s Africa-1 Submarine Cable Lands in Karachi,positive,,assistant
+128,news,LUCKY,CemNet.com,2026-07-03,Lucky Cement completes Karachi plant upgrades,positive,,assistant
+5916,news,OGDCL,The Express Tribune,2025-10-30,OGDCL announces highest first-quarter dividend,positive,,assistant
+41,news,PTCL,TechJuice,2026-10-07,PTCL Group Posts 62% Revenue Growth in H1 2026 on Ufone-Telenor Merger,positive,,assistant
+1031,news,HBL,Profit by Pakistan Today,2021-02-16,HBL joins forces with PSDF to create employment opportunities in Pakistan,neutral,,assistant
+565,news,ENGROH,Mettis Global,2019-04-20,Engro Corporation to acquire 100% control of Engro FZE,neutral,,assistant
+5441,news,PPL,Arab News PK,2024-12-05,Pakistan petroleum minister says no deal with Russia on importing crude oil next year,neutral,,assistant
+42,news,PTCL,ProPakistani,2026-10-01,"How PTCL’s Tech for Inclusion Initiative, Ba-Ikhtiar is Opening New Possibilities for Women",neutral,,assistant
+5917,news,OGDCL,Dawn,2025-12-06,Pakistan’s OGDCL ramps up unconventional gas plans,positive,,assistant
+5531,news,ENGROH,Business Recorder,2025-01-30,Engro Corporation to sell rice processing subsidiary to MAP Rice Mills in Rs2.4bn deal,neutral,,assistant
+33,news,OGDCL,ProPakistani,2026-10-01,OGDCL and NAVTTC Announce Free Technical Training With Monthly Stipend,neutral,,assistant
+5395,news,LUCKY,Business Recorder,2024-10-03,Lucky Cement Limited,neutral,,assistant
+5655,news,PPL,euro petrole,2025-09-10,Pakistan Petroleum Limited Announces Major Oil & Gas Discovery from Dhok Sultan-03 in Potwar Region - A Milestone in Exploration,positive,,assistant
+5521,news,UBL,Profit by Pakistan Today,2024-12-10,"UBL CEO secures 6.39 million shares, strengthens personal stake in the bank",positive,,assistant
+5889,news,PPL,Profit by Pakistan Today,2024-02-07,PPL to fund Balochistan's share in lead-zinc mining project,neutral,,assistant
+5290,news,SYSTEMS,Business Recorder,2023-09-23,"Interview with Asif Akram, Chief Operating Officer - Systems Limited",neutral,,assistant
+5593,news,HUBC,Business Recorder,2025-10-05,Amended agreement: Hubco seeks gazetted notification,neutral,,assistant
+5369,news,HUBC,The News International,2024-10-19,Hubco’s Mega Motor Company to sell BYD vehicles in Pakistan,positive,,assistant
+5707,news,PTCL,Dawn,2025-09-03,PTCL-Telenor merger further delayed,negative,,assistant
+5859,news,PPL,The Nation (Pakistan ),2023-03-10,PPL clinches Corporate Philanthropy Award,neutral,,assistant
+204,news,OGDCL,Mettis Global,2026-05-26,OGDC receives Rs7.7bn circular debt payment,positive,,assistant
+5340,news,HBL,Mettis Global,2024-10-17,HBL earnings fall short of expectations,negative,,assistant
+238,news,OGDCL,The Nation (Pakistan ),2026-09-06,"OGDC posts record Rs242.4b profit, declares highest-ever annual dividend",positive,,assistant
+5559,news,HBL,Digital Pakistan,2025-08-09,HBL Partners With NCCPL To Boost Capital Markets,neutral,,assistant
+5226,news,OGDCL,The Express Tribune,2023-03-30,OGDCL’s receivables swell to Rs1tr,negative,,assistant
+261,news,OGDCL,24 News HD,2026-09-29,OGDC welcomes second batch of female participants in MTOs programme 2026-27,neutral,,assistant
+5671,news,PTCL,The Express Tribune,2025-02-23,PTCL achieves milestone as Africa-1 cable System now live in Pakistan,positive,,assistant
+397,news,UBL,The News Pakistan,2026-02-27,"UBL posts 4Q EPS Rs11.9, full year profit at Rs130bn",positive,assistant: no YoY direction given,assistant
+232,news,OGDCL,The Nation (Pakistan ),2026-09-03,"OGDC, US company sign contract to boost oil, gas production from mature assets",positive,,assistant
+71,news,ENGROH,Mettis Global,2026-07-28,Engro Holdings buys back 1m shares at Rs266 each,positive,,assistant
+95,news,HUBC,Profit by Pakistan Today,2025-10-31,HUBCO declares dividend after stable quarterly profit,positive,,assistant
+5297,news,UBL,Business Recorder,2023-04-04,"Jawaid Iqbal appointed UBL President, CEO",neutral,,assistant
+5574,news,HUBC,Business Recorder,2025-03-06,Hubco’s Narowal Energy executes Hybrid Take and Pay tariff deal,neutral,assistant: tariff change; direction unclear,assistant
+298,news,PTCL,ProPakistani,2025-12-05,These Are the Conditions for PTCL’s Acquisition of Telenor,neutral,,assistant
+339,news,PTCL,Pakistan Observer,2026-05-11,Internet disruption ahead as PTCL plans submarine cable repair,neutral,,assistant
+5499,news,UBL,ProPakistani,2024-04-23,UBL Partners with Euronet Pakistan for Cards Processing & Acquiring,neutral,,assistant
+5653,news,PPL,Dawn,2025-08-10,Pakistan Petroleum Limited thwarts cyberattack on its IT infrastructure,neutral,,assistant
+5455,news,PTCL,Hum News English,2024-05-02,Blocking of non-filers SIM cards: PTCL reviewing FBR’s directives,neutral,,assistant
+404,news,UBL,Profit by Pakistan Today,2026-08-26,UBL shareholders approve up to Rs22 billion investment in Khushhali Microfinance Bank,neutral,,assistant
+5720,news,PTCL,TechJuice,2026-01-01,PTCL Secures Complete Control of Telenor Pakistan and Orion Towers After Deal Closure,neutral,assistant: Telenor deal; mixed,assistant
+227,news,OGDCL,Profit by Pakistan Today,2026-08-06,"OGDCL, Pinstech partner to develop lithium extraction technology after Khairpur discovery",neutral,assistant: follow-up to earlier discovery,assistant
+4469,announcement,SYSTEMS,PSX,2024-08-29,Investor Briefing Session for HY2024,neutral,,assistant
+3001,announcement,PPL,PSX,2025-01-23,"Successful Water Shut-Off Execution at Shahdad X-1, Gambat South Block",neutral,,assistant
+5215,news,LUCKY,Business Recorder,2023-05-03,January-March 2023: Lucky Cement sees massive increase in profit,positive,,assistant
+47,news,PTCL,TechJuice,2026-09-30,"PTCL Ba-Ikhtiar Initiative Connects 2,100 Women to Digital Skills",neutral,,assistant
+5626,news,OGDCL,Profit by Pakistan Today,2025-04-05,OGDCL revives production at Sinjhoro Block in Sindh,positive,,assistant
+3776,announcement,UBL,PSX,2020-03-04,Notice of 61st Annual General Meeting of United Bank Limited,neutral,,assistant
+5530,news,ENGROH,TradingView,2025-01-15,Engro Holdings Limited Financial Statements – PSX:ENGROH,neutral,,assistant
+112,news,HUBC,Pakwheels,2026-09-26,HUBCO (BYD Pakistan) Records Loss in Q2,negative,,assistant
+1048,news,HUBC,The Express Tribune,2021-03-10,HUBCO to acquire Eni’s upstream operations,positive,,assistant
+1517,announcement,OGDCL,PSX,2022-11-24,Corporate Briefing Session Presentation REVOKED,neutral,,assistant
+5513,news,UBL,Mettis Global,2024-10-09,"UBL, System Limited unveil Temenos DFE platform",neutral,assistant: about Systems' product; ticker is UBL,assistant
+4165,announcement,PPL,PSX,2018-12-06,"Discovery of Gas from Exploration Well Benari X-1 (ST-2), drilled in Shah Bandar Exploration License",positive,,assistant
+5572,news,HUBC,Mettis Global,2025-02-15,"Hub Power Holdings expands into green energy with new subsidiary, HUBCO Green",positive,,assistant
+199,news,OGDCL,Pakistan Today,2026-04-17,OGDCL starts output from Baragzai X-01 well,positive,,assistant
+1221,news,UBL,Digital Pakistan,2022-09-23,UBL partners with National Incubation Center to host BuiltByHer 3.0 Hackathon,neutral,,assistant
+5326,news,HBL,IBS Intelligence,2024-03-05,National Bank of Oman & Habib Bank bring international remittances to Pakistan,neutral,,assistant
+390,news,SYSTEMS,Mettis Global,2026-08-28,Systems Limited 1HCY26 profit rises 17%,positive,,assistant
+1108,news,SYSTEMS,ProPakistani,2021-12-25,Systems Limited and Microsoft Team Up at Xcelerate to Perfect the Art of Digital Transformation,neutral,,assistant
+235,news,OGDCL,TradingView,2026-09-05,Baker Hughes Deepens Pakistan Footprint With OGDC's Multi-Year Deal,neutral,assistant: about Baker Hughes,assistant
+5820,news,UBL,ProPakistani,2021-06-16,UBL to Shut Down Its Subsidiary in Switzerland,neutral,,assistant
+273,news,PPL,ProPakistani,2026-02-21,Pakistan Petroleum Invests Additional Rs. 14 Billion in Reko Diq,neutral,,assistant
+5806,news,PPL,Dawn,2021-04-14,PPL receives Rs903m from Byco via NAB,positive,,assistant
+5466,news,PTCL,Dawn,2024-10-24,Zong opposes Telenor’s acquisition by PTCL,neutral,,assistant
+163,news,OGDCL,News of Bahrain,2026-01-22,New OGDCL Discovery Boosts Pakistan’s Domestic Energy Output,positive,,assistant
+5308,news,UBL,Dawn,2023-11-02,United Bank Limited (UBL): Transforming banking with innovative digital solutions in Pakistan,neutral,,assistant
+5672,news,PTCL,Dawn,2025-02-23,PTCL to link new internet cable today,neutral,,assistant
+908,announcement,PTCL,PSX,2025-11-10,NOTICE TO MEMBERS REGARDING VOTING THROUGH POSTAL BALLOT AND ELECTRONIC MEANS,neutral,,assistant
+3875,announcement,PPL,PSX,2019-09-25,Notice of Declaration of Dividend and Bonus Shares for 2018-19,positive,,assistant
+256,news,OGDCL,Aramco,2026-10-05,OGCI and OGDC: from ambition to action,neutral,,assistant
+1086,news,PTCL,ProPakistani,2021-02-19,PTCL Launches 24×7 WhatsApp Service for Customers,neutral,,assistant
+367,news,SYSTEMS,Temenos,2025-11-11,VPBank Modernizes Core Banking with Temenos and Systems Limited on Red Hat OpenShift,positive,,assistant
+283,news,PPL,Profit by Pakistan Today,2026-08-20,Pakistan petroleum import bill drops 33% to $1.28b in July,neutral,"assistant: national import data, not the company",assistant
+5448,news,PTCL,Islamabad Scene,2024-04-20,PTCL Group achieves double-digit revenue growth of 14% in Q1 2024,positive,,assistant
+5729,news,SYSTEMS,Digital Pakistan,2025-05-25,PSX Temporarily Suspends Trading in Systems Limited,neutral,assistant: suspension reason unknown,assistant
+5472,news,SEARL,TradingView,2024-01-29,Searle Company Ltd Financial Statements – PSX:SEARL,neutral,,assistant
+2597,announcement,HUBC,PSX,2024-08-26,"HUBC | The Hub Power Company Limited Financial Results for the year ended June 30, 2024 and Material Information",neutral,,assistant
+5495,news,UBL,Independent News Pakistan,2024-03-19,UBL profit jumps 65% in 2023 Breaking,positive,,assistant
+350,news,PTCL,Business Recorder,2026-08-01,"After Telenor Pakistan acquisition, PTCL reportedly eyes digital wallet",neutral,,assistant
+179,news,OGDCL,The Express Tribune,2026-03-28,OGDCL announces gas discovery in Sindh,positive,,assistant
+4691,announcement,SYSTEMS,PSX,2018-10-05,Sale of Shares by Chief Executive Officer,negative,,assistant
+131,news,LUCKY,Libya Herald,2026-07-07,"Lucky Cement Considers 2.5M Ton Cement Plant in Khoms, Libya",neutral,,assistant
+5620,news,OGDCL,Dawn,2025-03-19,"OGDCL, Mari make new discoveries",positive,,assistant
+105,news,HUBC,Business Recorder,2026-04-23,HUBCO profit declines 3% in 3QFY26,negative,,assistant
+5802,news,"OGDCL,PPL",Profit by Pakistan Today,2021-05-22,"Divestment of govt shares in PPL, OGDCL halted till settlement of circular debt",neutral,assistant: halted divestment; mixed,assistant
+295,news,PTCL,Mettis Global,2025-11-28,PTCL eyes Rs62/share,neutral,,assistant
+5647,news,OGDCL,Digital Pakistan,2025-12-12,OGDCL Gets Rs41.8bn Payment Amid Debt Reforms,positive,,assistant
+5219,news,LUCKY,TradingView,2023-07-07,Lucky Cement Ltd. Cash Flow – PSX:LUCK,neutral,,assistant
+1094,news,PTCL,Islamabad Scene,2021-12-28,PTCL launches cyber security services for corporate customers,neutral,,assistant
+185,news,OGDCL,Mettis Global,2026-04-30,"OGDC profit shrinks 11% in 9MFY26, dividend at Rs3.25",neutral,assistant: profit down but dividend declared: mixed,assistant
+5617,news,OGDCL,Profit by Pakistan Today,2025-01-11,Ahmed Hayat Lak reappointed as OGDCL MD/CEO for three years,neutral,,assistant
+5204,news,HBL,The News International,2023-12-11,HBL sets up subsidiary to boost agriculture and food security in Pakistan,neutral,,assistant
+841,announcement,PPL,PSX,2026-02-03,Appointment of a Director - Mr Usman Ahmed Chaudhry,neutral,,assistant
+5347,news,HUBC,Business Recorder,2024-02-18,Hubco to acquire another 9.5pc stake in SECMC,positive,,assistant
+28,news,OGDCL,Business Recorder,2026-09-30,OGDCL inks deal with PINSTECH for lithium exploration,neutral,,assistant
+5684,news,PTCL,Dawn,2025-05-30,PTCL invites bids for key property,neutral,,assistant
+120,news,LUCKY,Business Recorder,2026-01-02,Lucky Cement Limited: performance and outlook,neutral,,assistant
+5744,news,UBL,Mettis Global,2025-03-12,SBP endorses Silk Bank’s merger into UBL,positive,,assistant
+381,news,SYSTEMS,Temenos,2026-02-06,"Bank ABC’s ila Bank Goes Live with Temenos Core on AWS, Implemented by Systems Limited",positive,,assistant
+1082,news,PPL,ProPakistani,2021-12-14,Pakistan Petroleum Awarded Lease for Exploring Minerals in Balochistan,positive,,assistant
+1266,announcement,HUBC,PSX,2022-02-14,Corporate Briefing Session for the period ended December 2021 - The Hub Power Company Limited,neutral,,assistant
+5829,news,LUCKY,TechJuice,2022-04-28,Lucky Cement Limited Announces 34 MW Solar Power Project and 5.589 MWh Reflex Energy Storage,positive,,assistant
+5680,news,PTCL,The Express Tribune,2025-04-23,PTCL demands swift approval of merger,neutral,,assistant
+5289,news,SYSTEMS,ProPakistani,2023-08-01,Systems Limited Launches IT Mustakbil Training Program Batch 2 with Ali Institute of Education,neutral,,assistant
+1089,news,PTCL,Pakistan Observer,2021-07-31,PTCL signs strategic contract with Whale Cloud Technology,neutral,,assistant
+5635,news,OGDCL,| Associated Press Of Pakistan,2025-07-04,"OGDCL, PMYP, NAVTTC sign MoU to empower 1,000 Pakistani youth",neutral,,assistant
+5698,news,PTCL,Profit by Pakistan Today,2025-07-14,PTCL posts Rs7.2 billion loss despite higher revenue,negative,,assistant
+93,news,HUBC,Mettis Global,2025-11-04,Hubco achieves project completion for Thar power plants,positive,,assistant
+1119,news,ENGROH,Profit by Pakistan Today,2022-03-01,Engro Corporation sets up a trading subsidiary in UAE,neutral,,assistant
+1308,announcement,OGDCL,PSX,2022-02-23,"Financial Results for the half year ended December 31, 2021 REVOKED",neutral,,assistant
+4551,announcement,SYSTEMS,PSX,2022-11-07,Change of Karachi Office Address,neutral,,assistant
+286,news,PPL,Business Recorder,2026-10-02,Pakistan petroleum sales fall 2% YoY in September,neutral,,assistant
+5371,news,HUBC,Business Recorder,2024-10-04,Hub Power Company Limited,neutral,,assistant
+5510,news,UBL,Mettis Global,2024-09-20,"UBL, JazzCash partner to revolutionize digital retail payments",neutral,,assistant
+3509,announcement,LUCKY,PSX,2020-10-26,"Financial Results for the 1st Quarter ended September 30, 2020",neutral,,assistant
+5540,news,ENGROH,Mettis Global,2025-08-29,Engro Holdings Limited results for the half year ended June 2025,neutral,,assistant
+303,news,PTCL,Telecom Review Asia,2026-01-03,Telenor Concludes Sale of Telenor Pakistan to PTCL,neutral,,assistant
+5583,news,HUBC,Dawn,2025-07-18,Hubco seeks extension of coal plant guarantees,neutral,assistant: guarantee extension; direction unclear,assistant
+219,news,OGDCL,Mettis Global,2026-07-10,OGDC's entire BESOS trust shareholding transferred back to GoP,neutral,,assistant
+5836,news,"OGDCL,PPL",The Express Tribune,2022-09-10,"Hiring of OGDCL, PPL MDs on the cards",neutral,,assistant
+5445,news,PTCL,The Express Tribune,2024-02-15,PTCL group reports Rs14.1b loss in FY23,negative,,assistant
+5905,news,HUBC,Business Recorder,2025-04-26,HUBCO Green to develop ‘EV charging infrastructure’ at Attock Petroleum locations,positive,,assistant
+5641,news,OGDCL,| Associated Press Of Pakistan,2025-09-29,Federal Minister for Petroleum Ali Pervaiz Malik held a meeting with the Managing Director and senior executives of the Oil and Gas Development Company (OGDC) at company's head office,neutral,,assistant
+5632,news,OGDCL,UrduPoint,2025-06-13,"OGDCL Announces Significant Oil, Gas Discovery At Faakir-1 Well In Khairpur, Sindh",positive,,assistant
+192,news,OGDCL,Business Recorder,2026-04-17,"Baragzai X-01 (Slant) well KP: OGDCL makes largest-ever oil, gas discovery at single well",positive,,assistant
+5507,news,UBL,Mettis Global,2024-07-06,UBL Currency Exchange acquires Wall Street Exchange assets,positive,,assistant
+115,news,LUCKY,CemNet.com,2025-10-29,Lucky Cement posts strong rise in profitability in 1QFY25-26,positive,,assistant
+5211,news,HUBC,TradingView,2023-12-07,Technical Analysis of Hub Power Co. Ltd. (PSX:HUBC),neutral,,assistant
+3257,announcement,UBL,PSX,2021-08-06,CERTIFIED COPY OF RESOLUTIONS PASSED IN THE EOGM OF UNITED BANK LIMITED,neutral,,assistant
+5283,news,SYSTEMS,Business Recorder,2023-05-04,Systems Limited,neutral,,assistant
+693,announcement,HUBC,PSX,2026-02-27,"Video Recording of the Corporate Briefing Session of The Hub Power Company Limited for the half year ended December 31, 2025",neutral,,assistant
+5735,news,SYSTEMS,Profit by Pakistan Today,2025-07-31,Systems Limited acquires British American Tobacco SAA Services to expand global footprint,positive,,assistant
+5582,news,HUBC,Arab News PK,2025-07-17,Pakistan’s HUBCO seeks extension of $51 million guarantees to safeguard coal plants,neutral,,assistant
+5738,news,SYSTEMS,Profit by Pakistan Today,2025-09-18,Systems Limited considers potential acquisition of IT services business,neutral,,assistant
+5903,news,UBL,TechJuice,2025-09-02,"After HBL, UBL, Meezan Bank Also Announces Saturday Banking Hours",neutral,,assistant
+5188,news,LUCKY,Investify,2026-10-14,LUCK Company Announcements - Lucky Cement Ltd,neutral,,assistant
+496,news,OGDCL,| Associated Press Of Pakistan,2026-10-12,OGDC targets 68% rise in oil output by FY31,positive,,assistant
+290,news,PTCL,The Express Tribune,2025-10-16,Internet services restored across Pakistan after submarine cable repair: PTCL,neutral,,assistant
+195,news,OGDCL,Profit by Pakistan Today,2026-04-16,"Pakistan’s biggest-ever well starts production as OGDC targets 25,000 BPD output",positive,,assistant
+1213,news,UBL,Business Recorder,2022-02-26,Historic results: UBL declares Rs52.1bn PBT for 2021,positive,,assistant
+5261,news,PTCL,ProPakistani,2023-07-20,PTCL Posts Half Yearly Profit of Rs. 6.9 Billion,positive,,assistant
+358,news,PTCL,ProPakistani,2026-08-11,PTCL Clarifies Microfinance Acquisition Talks,neutral,,assistant
+5281,news,SYSTEMS,ProPakistani,2023-04-02,Systems Limited & Ali Institute IT Training Collaboration: The New Goldmine of Pakistan,neutral,,assistant
+5282,news,SYSTEMS,Mettis Global,2023-05-24,Systems Limited renews loans to its subsidiaries and associates,neutral,,assistant
+362,news,SEARL,Business Recorder,2026-05-07,The Searle Company Limited,neutral,,assistant
+4292,announcement,OGDCL,PSX,2018-02-19,financial results for the quarter ended December 31 2017,neutral,,assistant
+281,news,PPL,samaa tv,2026-07-23,Pakistan petroleum dealers announce nationwide strike,neutral,"assistant: fuel dealers, not the company",assistant
+319,news,PTCL,The Express Tribune,2026-02-26,PTCL posts Rs9.7b consolidated loss,negative,,assistant
+5575,news,HUBC,ProPakistani,2025-03-06,Hubco Power Subsidiary Revises Its IPP Contract With Govt,neutral,assistant: IPP contract revision; direction unclear,assistant
+5753,news,UBL,The News International,2025-04-18,UBL announces 2-for-1 stock split,neutral,assistant: stock split; no value change,assistant
+44,news,PTCL,TechJuice,2026-10-09,PTCL Approves Binding Offer to Acquire Majority Stake in Target Company,neutral,,assistant
+400,news,UBL,The News Pakistan,2026-07-24,UBL 2Q profit jumps 31pc on capital gains,positive,,assistant
+3683,announcement,LUCKY,PSX,2020-04-24,"FINANCIAL RESULTS FOR THE 3RD QUARTER ENDED MARCH 31, 2020",neutral,,assistant
+1220,news,UBL,Business Recorder,2022-09-29,UBL and PIA sign agreement,neutral,,assistant
+5425,news,OGDCL,ProPakistani,2024-09-24,OGDC and Chinese Drilling Company Ink MoU for Gas Development in Pakistan,neutral,,assistant
+312,news,PTCL,Profit by Pakistan Today,2026-01-25,Ishaq Dar visits Dubai to seek resolution of $799 million PTCL dispute with Etisalat,neutral,assistant: dispute pending,assistant
+5407,news,OGDCL,The Express Tribune,2024-06-29,Govt clears Rs82b circular debt to OGDCL,positive,,assistant
+1036,news,HBL,Daily Times,2021-04-09,HBL chairman calls on prime minister,neutral,,assistant
+5918,news,PPL,Profit by Pakistan Today,2025-01-24,PPL boosts gas production at Shahdad X-1 after successful water shut-off operation,positive,,assistant
+1149,news,HBL,Dawn,2022-12-11,HBL bags top prize at banking awards,neutral,,assistant
+3851,announcement,OGDCL,PSX,2019-09-17,Discovery of Oil and Gas at Chanda Well # 05,positive,,assistant
+2158,announcement,PPL,PSX,2023-12-29,Notice to Shareholders - Transfer of Share Registrar Services,neutral,,assistant
+1080,news,OGDCL,The News International,2021-09-30,MD OGDCL resigns after 21 months,negative,assistant: management turnover,assistant
+274,news,PPL,The Daily CPEC,2026-04-04,Pakistan petroleum price hike,neutral,"assistant: fuel prices, not the company",assistant
+5776,news,UBL,Digital Pakistan,2025-10-06,UBL Becomes First Pakistani Bank to Hit Trillion,positive,,assistant
+1440,announcement,HUBC,PSX,2022-09-12,"Transmission of Annual Report for the Year Ended June 30, 2022 - The Hub Power Company Limited",neutral,,assistant
+67,news,ENGROH,Business Recorder,2026-05-26,"Engro Holdings reappoints Hussain Dawood as Chairman, Abdul Samad Dawood as CEO",neutral,,assistant
+5865,news,ENGROH,Reuters,2024-05-01,Pakistan's Engro Corp officials acquitted in LNG case,positive,,assistant
+5837,news,OGDCL,Dawn,2022-12-24,OGDCL makes second discovery in Sanghar,positive,,assistant
+264,news,OGDCL,TechJuice,2026-10-08,OGDC Discovers New Gas and Condensate Reserves at Dars West-3 Well,positive,,assistant
+205,news,OGDCL,Dawn,2026-06-06,OGDC’s role in advancing climate sustainability in Pakistan,neutral,,assistant
+5710,news,PTCL,Geo News,2025-09-07,PTCL says submarine cable cuts may disrupt internet services nationwide,neutral,,assistant
+1028,news,ENGROH,International Finance Corporation (IFC),2021-12-07,IFC Partners with Pakistan’s Engro Corporation to Reduce Plastic Waste and Minimize Climate Impacts for a Mega Petrochemical Project,positive,,assistant
+56,news,ENGROH,Business Recorder,2025-11-01,Engro Holdings posts Rs42bn 9-month profit,positive,,assistant
+121,news,LUCKY,CemNet.com,2026-01-29,Lucky Cement posts strong profit growth in 1HFY26,positive,,assistant
+1184,news,PTCL,ProPakistani,2022-02-11,PTCL Posts Highest Revenue Growth Since 2013,positive,,assistant
+5637,news,OGDCL,ProPakistani,2025-07-08,OGDC Boosts Oil Production Fourfold At Exploratory Well in Punjab,positive,,assistant
+1490,announcement,LUCKY,PSX,2022-10-18,"BOARD MEETING - 1ST QUARTERLY - SEPTEMBER 30, 2022",neutral,,assistant
+169,news,OGDCL,Business Recorder,2026-02-25,OGDC continues funding in Reko Diq with $25m quarterly investment,neutral,,assistant
+4791,announcement,ENGROH,PSX,2023-07-25,Completion of Purchase Period for Buy-Back of Shares by Engro Corporation Limited,neutral,,assistant
+293,news,PTCL,ProPakistani,2025-10-22,PTCL Group Continues to Achieve Double-Digit Growth,positive,,assistant
+5292,news,SYSTEMS,The News International,2023-11-29,Systems Limited showcases AI,neutral,,assistant
+5485,news,SYSTEMS,The Nation (Pakistan ),2024-07-12,Systems Limited hosts British deputy high commissioner,neutral,,assistant
+365,news,SYSTEMS,Mettis Global,2025-10-28,Systems Limited reports 46% jump in 9MFY25 earnings,positive,,assistant
+1117,news,UBL,Digital Pakistan,2021-12-02,UBL partners with U Bank to promote financial inclusion in Pakistan,neutral,,assistant
+1058,news,LUCKY,Trade Chronicle,2021-02-02,Lucky Cement announces capacity expansion of 3.15Mt,positive,,assistant
+5549,news,HBL,Digital Pakistan,2025-06-25,HBL and CRPL Launch Digital Supply Chain Financing,neutral,,assistant
+5514,news,UBL,Business Recorder,2024-11-07,Silkbank’s board grants in-principle approval for UBL merger,positive,,assistant
+5426,news,OGDCL,Arab News PK,2024-10-09,OGDCL signs agreement with China to develop Pakistan’s unconventional gas potential,neutral,,assistant
+347,news,PTCL,The News Pakistan,2026-07-12,"PTCL Flash Fiber crosses 900,000 subscribers",positive,,assistant
+686,announcement,HUBC,PSX,2026-04-29,"Clarification Regarding Shariah Disclosure Requirements Under Clauses 5.6.9A and 5A.13(g) of PSX Regulations for the Half Year Ended December 31, 2025",neutral,,assistant
+1072,news,OGDCL,Profit by Pakistan Today,2021-04-02,Zafar Masud elected as chairman OGDCL,neutral,,assistant
+5573,news,HUBC,Business Recorder,2025-02-15,"Hubco Green, PSO collaborate to setup EV charging infrastructure across Pakistan",positive,,assistant
+5586,news,HUBC,Profit by Pakistan Today,2025-08-08,HUBCO and Thal Limited extend sponsor support for Thar-based power projects,neutral,,assistant
+384,news,SYSTEMS,ProPakistani,2026-04-09,Systems Limited to Spend More on Acquisitions As Tech Rivalries Heat Up,neutral,,assistant
+5741,news,SYSTEMS,TechJuice,2025-12-11,Systems Limited to Acquire ‘Confiz’ in Major Tech Merger,positive,,assistant
+226,news,OGDCL,Bloom Pakistan,2026-08-06,OGDC Joins Hands With Pinstech to Advance Pakistan’s Lithium Production,neutral,,assistant
+278,news,PPL,Pakistan Today,2026-06-25,Pakistan petroleum demand falls amid energy curbs,neutral,,assistant
+3442,announcement,UBL,PSX,2021-04-06,Credit of Final Cash Dividend of United Bank Limited,neutral,,assistant
+5777,news,UBL,TechJuice,2025-10-03,UBL Becomes First Pakistani Bank to Hit Rs.1 Trillion Cap,positive,,assistant
+1042,news,HBL,AKDN,2021-09-29,"HBL Plaza, Pakistan’s most iconic building, celebrates 50 years",neutral,,assistant
+1043,news,HBL,ProPakistani,2021-10-15,HBL Digital Banking: Jahan Khawab Wahan ‘Sorry’,negative,,assistant
+325,news,PTCL,Dawn,2026-04-25,Indus Cloud signs strategic partnership agreement with PTCL to deliver cloud excellence,neutral,,assistant
+1143,news,HBL,Dawn,2022-09-30,"HBL faces liability in terror financing case in US, bank says will ‘vigorously’ contest allegations - Business",negative,,assistant
+5739,news,SYSTEMS,ProPakistani,2025-09-18,Systems Limited Considers Acquisition in IT Services Sector,neutral,,assistant
+102,news,LUCKY,Profit by Pakistan Today,2025-12-20,Lucky Cement board clears consortium's bid for PIA privatisation,neutral,,assistant
+5450,news,PTCL,Daily Pakistan,2024-04-03,Captain (retd) Muhammad Mahmood takes charge as PTCL chairman,neutral,,assistant
+5615,news,OGDCL,Profit by Pakistan Today,2025-01-14,OGDCL to launch ambitious plan to develop 10 unconventional wells,positive,,assistant
+5928,news,PPL,The Express Tribune,2025-09-06,"PPL strikes major oil, gas reserves in Attock",positive,,assistant
+1104,news,SYSTEMS,ProPakistani,2021-09-03,Systems Ltd. is The First Pakistani IT Company to Cross Rs. 100 Billion Market Capitalization,positive,,assistant
+3627,announcement,UBL,PSX,2020-08-28,Transmission of Quarterly Report of United Bank Limited for the Period Ended 30 June 2020,neutral,,assistant
+5440,news,PPL,Dawn,2024-11-17,Pakistan Petroleum Ltd makes third discovery in Sujawal,positive,,assistant
+1158,news,LUCKY,Business Recorder,2022-02-01,Lucky Cement in 1HFY22,neutral,,assistant
+320,news,PTCL,Profit by Pakistan Today,2026-03-10,PTCL subsidiary PTML declared eligible for Pakistan’s 5G spectrum auction,neutral,,assistant
+374,news,SYSTEMS,Business Recorder,2025-12-18,Systems Limited: performance and outlook,neutral,,assistant
+88,news,HBL,China.org.cn,2026-07-02,HBL CEO highlights financial connectivity at China-Pakistan seminar,neutral,,assistant
+1163,news,LUCKY,The Express Tribune,2022-09-16,Lucky Cement to install 25.3MW solar plant,positive,,assistant
+5363,news,HUBC,Dawn,2024-10-11,PM says 5 IPPs to revisit contracts as Hub Power’s govt deal ends prematurely,negative,,assistant
+5937,news,UBL,Digital Pakistan,2025-09-25,Jubilee Life and UBL Launch Endowment Products,neutral,,assistant
+5642,news,OGDCL,Voicepk.net,2025-10-07,Supreme Court declares pension a constitutional right in landmark OGDCL verdict,negative,assistant: pension liability verdict,assistant
+5602,news,LUCKY,Mettis Global,2025-05-15,Lucky Cement fires new clinker kiln in Iraq,positive,,assistant
+5923,news,PPL,Biz Today,2025-05-26,MD PPL inaugurates PPL – Funded Center of Excellence at UET Lahore,neutral,,assistant
+5816,news,SEARL,Business Recorder,2021-05-05,The Searle Company Limited,neutral,,assistant
+211,news,OGDCL,The News Pakistan,2026-06-21,OGDC completes Qadirpur gas field buyout,positive,,assistant
+1138,news,UBL,ProPakistani,2022-08-13,Meezan Bank Becomes Pakistan’s Most Profitable Bank After Overtaking HBL and UBL,negative,assistant: profitability rank loss,assistant
+187,news,OGDCL,The Nation (Pakistan ),2026-04-25,OGDC revives gas production from Jand-1 well in Attock,positive,,assistant
+5241,news,PPL,TradingView,2023-05-07,Pakistan Petroleum Limited Financial Statements – PSX:PPL,neutral,,assistant
+5888,news,PPL,Business Recorder,2024-02-07,PPL approves funding for Lead-Zinc processing plant in Balochistan,neutral,,assistant
+11,news,HBL,Business Recorder,2026-10-09,foodpanda and HBL expand strategic partnership,neutral,,assistant
+4285,announcement,LUCKY,PSX,2018-01-08,Details of Transaction of shares,neutral,,assistant
+301,news,PTCL,Arab News PK,2026-01-01,PTCL completes $400 million acquisition of Telenor Pakistan,neutral,,assistant
+5520,news,UBL,Dawn,2024-12-05,UBL board approves Silkbank merger,positive,,assistant
+329,news,PTCL,Geo News,2026-04-14,Internet services may slow down due to submarine cable maintenance: PTCL,neutral,,assistant
+5722,news,SEARL,Business Recorder,2025-05-28,The Searle Company Limited,neutral,,assistant
+5594,news,HUBC,Business Recorder,2025-10-08,"Pakistan’s HUBCO charts diversification path with smelter, SPM, and EV",neutral,,assistant
+5771,news,UBL,ProPakistani,2025-07-05,UBL Becomes Second Most Valuable Company on PSX,positive,,assistant
+5622,news,OGDCL,RADIO PAKISTAN,2025-03-30,"OGDCL, PMDC formulate plan to exploit Antimony deposits discovered in Balochistan",neutral,,assistant
+1208,news,SYSTEMS,Islamabad Scene,2022-08-24,Pakistani tech firm Systems Ltd listed in Forbes ‘Asia’s Best Under A Billion’ for third time,neutral,,assistant
+5847,news,UBL,Profit by Pakistan Today,2022-02-24,"KSE 100 recovers with tea maker buy-back, UBL financials",neutral,,assistant
+73,news,ENGROH,Investify,2026-09-05,ENGROH Share Buyback: Reporting of shares purchased (buy-back) by Engro Holdings Limited,positive,,assistant
+5309,news,UBL,The Nation (Pakistan ),2023-11-06,Grand finale of UBL 10th Shah Rafi Alam Polo Cup today,neutral,,assistant
+5651,news,PPL,Profit by Pakistan Today,2025-01-07,Pakistan Petroleum Limited's subsidiary receives $6 million from Iraqi oil company,positive,,assistant
+401,news,UBL,Profit by Pakistan Today,2026-07-23,UBL launches ‘Building Pakistan’s Future’ – a Rs 40 billion nation-building initiative,neutral,,assistant
+162,news,OGDCL,Dawn,2026-01-22,OGDCL makes another discovery in Kohat,positive,,assistant
+5760,news,UBL,ProPakistani,2025-05-10,UBL Announces Easy Installment Plans for New Changan Alsvin,neutral,,assistant
+236,news,OGDCL,Zawya,2026-09-04,Baker Hughes signs multi-year contract with OGDC to boost Pakistan production,positive,,assistant
+296,news,PTCL,The Express Tribune,2025-12-06,PTA approves PTCL-Telenor merger with strict conditions to prevent monopoly,neutral,,assistant
+5688,news,PTCL,Profit by Pakistan Today,2025-05-15,Telenor expresses concern over declining customer base due to delays in PTCL acquisition of its Pakistan operations,neutral,assistant: about Telenor,assistant
+5667,news,PTCL,The Express Tribune,2025-01-17,PTCL issues update on internet disruption nationwide,neutral,,assistant
+168,news,OGDCL,Mettis Global,2026-02-21,Why OGDC is Pakistan's best energy bet,positive,,assistant
+1102,news,SYSTEMS,ProPakistani,2021-07-09,Systems Limited Introduces New Approach to Design Thinking with the Launch of Studio 77,neutral,,assistant
+5401,news,LUCKY,Arab News PK,2024-11-12,Lucky Cement to set up hybrid wind-solar power plant under Pakistan’s special investment body,positive,,assistant
+5459,news,PTCL,Daily Pakistan,2024-07-25,PTCL jacks up Flash Fiber Internet Package prices; Check updated charges,positive,,assistant
+22,news,LUCKY,ProPakistani,2026-09-26,Lucky Cement Eyes Big Investment in Balochistan,neutral,,assistant
+5352,news,HUBC,Newslaundry,2024-03-17,"‘Pakistan’ firm or Delhi ‘fraud’: The truth behind Hub Power, which purchased bonds in 2019",neutral,assistant: controversy piece,assistant
+2309,announcement,HBL,PSX,2024-05-31,Certified Copy of Special Resolution passed and adopted by the Shareholders of Habib Bank Limited in Extraordinary General Meeting,neutral,,assistant
+5305,news,UBL,The Nation (Pakistan ),2023-08-16,"UBL, Bank Alfalah celebrate independence with overseas Pakistanis",neutral,,assistant
+5461,news,PTCL,Aaj English TV,2024-08-01,PTCL confirms internet disruption across country,neutral,,assistant
+220,news,OGDCL,The News Pakistan,2026-07-26,OGDC finds high-grade geothermal lithium in Sindh brines,positive,,assistant
+5849,news,ENGROH,ProPakistani,2023-02-17,Engro Corp’s Profits Decline by 12.3% to Rs. 46.1 Billion in 2022,negative,,assistant
+3308,announcement,HUBC,PSX,2021-01-29,Submission of Statement regarding payment of principal and profit made to debt securities holders (Sukuk Certificates 3rd & 5th Issue),neutral,,assistant
+3666,announcement,HUBC,PSX,2020-04-20,HUBCO Board Meeting,neutral,,assistant
+250,news,OGDCL,ProPakistani,2026-08-21,New Directors Approved for PPL and OGDC,neutral,,assistant
+140,news,OGDCL,Reuters,2025-12-06,Pakistan's OGDC ramps up unconventional gas plans,positive,,assistant
+483,news,LUCKY,Mettis Global,2026-10-07,"Lucky Cement, Hub Power, Kohat Cement consortium shortlisted for GEPCO privatization",neutral,,assistant
+5839,news,PPL,Business Recorder,2022-05-07,Pakistan Petroleum begins oil & gas production from DS X-1 well,positive,,assistant
+4272,announcement,HUBC,PSX,2018-03-09,Change of Company Secretary,neutral,,assistant
+267,news,PPL,Profit by Pakistan Today,2025-11-23,Pakistan Petroleum Limited to drill first offshore oil well in March 2026,neutral,,assistant
+5467,news,PTCL,ProPakistani,2024-10-18,Hatem Bamatraf Unveils Expansion of PTCL’s Women Empowerment Program at GITEX,neutral,,assistant
+5527,news,ENGROH,Mettis Global,2025-01-07,Engro Holdings appoints Abdul Samad Dawood as CEO,neutral,,assistant
+5397,news,LUCKY,Business Recorder,2024-10-23,Going green: Lucky Cement completes 28.8MW wind power project,positive,,assistant
+15,news,HBL,ProPakistani,2026-09-16,HBL Microfinance Bank & SUPARCO Expand Satellite-Enabled Agri-Financing in Punjab,neutral,,assistant
+240,news,OGDCL,Investing.com India,2026-09-05,Oil and Gas Development Company declares record dividend By Investing.com,positive,,assistant
+251,news,OGDCL,Investify,2026-09-25,OGDC - Company profile for Oil and Gas Development Company Ltd,neutral,,assistant
+5216,news,LUCKY,The Nation (Pakistan ),2023-05-20,Lucky Cement to enhance clinker production capacity in Iraq,positive,,assistant
+92,news,HUBC,Dawn,2025-11-05,Hubco’s Thar projects reach key milestone,positive,,assistant
+161,news,OGDCL,VivoPower,2026-01-23,"VivoPower To Acquire OGDC, Securing 291MW of Powered Sites in Finland with Sub-4¢ per kWh Renewable Power",neutral,assistant: different OGDC (Finland): entity mismatch,assistant
+5843,news,PTCL,TechJuice,2022-08-11,PTCL Collaborates with Nokia to trial 1-Terabit per second Optical Speed,neutral,,assistant
+5307,news,UBL,Independent News Pakistan,2023-09-20,UBL posts staggering profit growth in 1HCY23-INP,positive,,assistant
+4189,announcement,PPL,PSX,2018-08-13,Discovery of Hydrocarbons from Exploratory Well Yasar X-1 in Kotri Exploration Licence,positive,,assistant
+1056,news,LUCKY,The News International,2021-02-03,Lucky Cement to expand its Pezu Plant by 3.15mln tons,positive,,assistant
+5832,news,LUCKY,ProPakistani,2022-10-06,Lucky Cement Selects Zong 4G as its New Telecom Partner,neutral,,assistant
+1133,news,HBL,Business Recorder,2022-05-27,Injection of Rs1.4bn in HBL Asset Management Co approved,neutral,,assistant
+1087,news,PTCL,PhoneWorld,2021-05-25,PTCL Nominates Hatem Mohamad Bamatraf as the New Chief Executive,neutral,,assistant
+276,news,PPL,Profit by Pakistan Today,2026-05-09,Pakistan Petroleum Limited starts production from Faiz X-1 Deep well in Gambat South Block,positive,,assistant
+1027,news,ENGROH,ProPakistani,2021-08-25,Engro Corporation Announces Phenomenal H1 2021 Results,positive,,assistant
+5603,news,LUCKY,Business Recorder,2025-05-15,Operations begin at Lucky Cement’s new clinker line in Iraq,positive,,assistant
+1107,news,SYSTEMS,ProPakistani,2021-11-18,Systems Ltd. Receives Investment From Bill and Melinda Gates Foundation,positive,assistant: investor identity unclear,assistant
+1070,news,OGDCL,ProPakistani,2021-02-03,OGDCL Discovers Gas and Condensate in Hyderabad,positive,,assistant
+5422,news,OGDCL,Mettis Global,2024-09-24,OGDC signs MoU with Chinese firm for gas development,neutral,,assistant
+222,news,OGDCL,The News Pakistan,2026-08-05,OGDC partners with Canadian firm to boost heavy oil production,positive,,assistant
+5716,news,PTCL,Geo News,2025-10-14,Internet may slow down due to submarine cable maintenance: PTCL,neutral,,assistant
+5714,news,PTCL,The Express Tribune,2025-10-02,PTCL accepts terms for $1b Telenor deal,neutral,,assistant
+5486,news,SYSTEMS,Business Recorder,2024-08-27,Systems Limited wins ‘Forbes Asia’s Best Under a Billion 2024’,neutral,,assistant
+5727,news,SYSTEMS,Digital Pakistan,2025-03-27,Systems Limited Shareholders to Vote on Stock Split,neutral,,assistant
+144,news,OGDCL,Business Recorder,2025-11-15,OGDCL awarded eight new exploration blocks,positive,,assistant
+1260,announcement,HUBC,PSX,2022-04-19,Intimation for Board Meeting - The Hub Power Company Limited,neutral,,assistant
+1215,news,UBL,Dawn,2022-03-25,UBL partners with Stripe-backed Safepay to accelerate online payments in Pakistan,neutral,,assistant
+5339,news,HBL,Pakistan Observer,2024-09-28,Update on IBFT Charges of HBL from September 2024,neutral,,assistant
+343,news,PTCL,TechJuice,2026-07-03,PTCL Appoints Mohammad Nadeem Khan as Interim CEO,neutral,,assistant
+5712,news,PTCL,Telecom Review Asia,2025-10-03,PTCL Secures CCP Approval for Telenor Pakistan Acquisition,neutral,,assistant
+5815,news,PTCL,ProPakistani,2021-12-15,PTCL Group Onboards Top 150 Graduates Under Its Summit Program 2021,neutral,,assistant
+1169,news,OGDCL,Geo News,2022-06-17,OGDCL discovers news gas reserves in Sindh,positive,,assistant
+5551,news,HBL,ProPakistani,2025-06-30,HBL Extends Banking Hours,neutral,,assistant
+284,news,PPL,Aaj English TV,2026-08-20,Petrol Price Hike | Diesel Price | Pakistan Petroleum Prices | OGRA Notification,neutral,,assistant
+5394,news,LUCKY,Business Recorder,2024-08-24,"Finance minister holds meeting with Pegasus Airlines chairman, Lucky Cement CEO",neutral,,assistant
+208,news,OGDCL,Dawn,2026-06-04,"OGDCL makes significant oil, gas discovery in Sindh’s Sanghar district",positive,,assistant
+5915,news,OGDCL,ProPakistani,2025-10-29,Makkays Completes OGDCL’s Smart Attendance & Access Control Project,neutral,,assistant
+3870,announcement,PPL,PSX,2019-10-29,Resolutions passed at AGM 2019,neutral,,assistant
+1211,news,UBL,Mettis Global,2022-02-04,UBL submits PAI to acquire up to 84.51% stake in Samba Bank,neutral,assistant: offer stage,assistant
+1035,news,HBL,Dawn,2021-04-10,HBL in talks to acquire Silkbank’s consumer portfolio,neutral,,assistant
+5857,news,OGDCL,Profit by Pakistan Today,2023-09-20,OGDCL discovers significant gas reserve in Rahim Yar Khan,positive,,assistant
+5274,news,SEARL,Mettis Global,2023-01-12,PSX approves listing application of Searle Pakistan,neutral,,assistant
+148,news,OGDCL,Profit by Pakistan Today,2025-11-15,OGDCL starts oil production from Pasakhi-14 well in Hyderabad,positive,,assistant
+91,news,HBL,Bloom Pakistan,2026-10-09,"HBL Faces Customer Service Backlash Over Blocked Cards, Failed Online Payments",negative,,assistant
+2432,announcement,PPL,PSX,2024-03-20,Credit of Interim Dividend 2023-24,neutral,,assistant
+5612,news,LUCKY,Business Recorder,2025-12-02,Rising demand: Pakistan’s Lucky Cement to boost production capacity in DR Congo,positive,,assistant
+1059,news,LUCKY,Profit by Pakistan Today,2021-02-14,Lucky Cement expands production capacity in its northern plant,positive,,assistant
+5779,news,UBL,ProPakistani,2025-11-18,UBL Lends Rs. 25 Billion to Telenor Pakistan,neutral,,assistant
+5759,news,UBL,TechJuice,2025-05-23,Here’s How You Can Get A UBL Credit Card Easily in 2025,neutral,,assistant
+5367,news,HUBC,Business Recorder,2024-10-01,"Pakistan’s HUBCO plans to enter lithium mining, battery manufacturing",neutral,,assistant
+1199,news,SYSTEMS,ProPakistani,2022-01-07,Pakistan’s Systems Limited Expands to Saudi Arabia,neutral,,assistant
+5608,news,LUCKY,Business Recorder,2025-08-12,From cement to copper: Lucky Cement ramps up mining investment in Balochistan,neutral,,assistant
+1091,news,PTCL,INCPak,2021-09-17,PTCL partners with Dell to bring Microsoft Azure Stack Services to Pakistan,neutral,,assistant
+338,news,PTCL,TechJuice,2026-05-12,PTCL Warns of Internet Slowdowns Due to Submarine Cable Maintenance,neutral,,assistant
+1174,news,OGDCL,Profit by Pakistan Today,2022-09-17,OGDCL to award $85m Uch project to firm against audit dept’s advice,negative,assistant: governance concern,assistant
+186,news,OGDCL,The Express Tribune,2026-04-23,OGDC engages Balochistan to utilise Zin gas,neutral,,assistant
+568,news,ENGROH,SAP News Center,2020-04-30,Engro Corporation Limited & Hilal Foods win SAP Quality Awards,neutral,,assistant
+5701,news,PTCL,The Express Tribune,2025-08-07,PTCL fails to address CCP concerns over Telenor merger,negative,assistant: regulatory hurdle,assistant
+5932,news,PTCL,TechJuice,2025-08-07,PTCL Expands Strategic Partnership with Teradata to Strengthen Data & Analytics Capabilities,neutral,,assistant
+2439,announcement,PPL,PSX,2024-02-02,Clarification in respect of Our Notice for Rescheduling of Emergent Meeting of the Board of Directors and Revised Closed Period,neutral,,assistant
+76,news,ENGROH,ProPakistani,2026-08-22,Engro Holdings’ First Half Profit Down by 41%,negative,,assistant
+5715,news,PTCL,The Express Tribune,2025-10-03,PTCL-Telenor merger approved,neutral,,assistant
+1101,news,SYSTEMS,Business Recorder,2021-07-13,Systems Limited launches Studio 77,neutral,,assistant
+154,news,OGDCL,Business Recorder,2025-12-11,OGDCL discovers oil & gas in Khyber Pakhtunkhwa,positive,,assistant
+5880,news,OGDCL,The News International,2024-05-11,OGDCL’s Togh well output begins,positive,,assistant
+258,news,OGDCL,The News Pakistan,2026-09-29,"OGDC, PINSTECH ink contract for lithium extraction",neutral,,assistant
+19,news,LUCKY,Business Recorder,2026-10-07,GEPCO privatisation: Lucky Cement consortium pre-qualified,neutral,,assistant
+5798,news,LUCKY,Business Recorder,2021-10-30,Lucky Cement bags MAP's corporate excellence award,neutral,,assistant
+5541,news,ENGROH,Business Recorder,2025-08-30,"Engro Holdings posts H1 2025 results amid restructuring, acquisitions",neutral,,assistant
+3153,announcement,LUCKY,PSX,2021-07-30,Diclosure of Interest by an Associated Company u/s. 5.6.1 of PSX Regulations,neutral,,assistant
+5666,news,PTCL,Biz Today,2025-01-30,PTCL Introduces Industry-First WhatsApp-Based Bill Payment Solution in Pakistan,neutral,,assistant
+387,news,SYSTEMS,Business Recorder,2026-04-11,U Bank accelerates digital transformation with Temenos & Systems Ltd,positive,,assistant
+5234,news,OGDCL,Biz Today,2023-09-16,OGDCL Donates 540 Wheelchairs to 27 Interior Sindh Hospitals in Collaboration with Dawood Global Foundation,neutral,,assistant
+1161,news,LUCKY,YouTube,2022-07-06,Lucky cement factory Namanzoor | Chakwal | Muhammad shoaib minhas,neutral,,assistant
+5557,news,UBL,Mettis Global,2025-08-30,"SBP designates NBP, HBL, UBL as important banks",neutral,,assistant
+328,news,PTCL,Profit by Pakistan Today,2026-04-23,"PTCL returns to profit after four years, plans 5G launch in May",positive,,assistant
+5718,news,PTCL,Dawn,2025-12-06,PTA clears PTCL-Telenor merger with strict conditions,neutral,,assistant
+1191,news,PTCL,ProPakistani,2022-08-04,PTCL Launches AI-Based Smart Office Solutions Powered by Huawei,neutral,,assistant
+5703,news,PTCL,ProPakistani,2025-08-08,PTCL Expands Strategic Partnership with Teradata to Strengthen Data & Analytics Capabilities,neutral,,assistant
+5463,news,PTCL,Dawn,2024-09-28,PTCL signs loan deal with IFC to acquire Telenor,neutral,,assistant
+1385,announcement,UBL,PSX,2022-03-07,Notice of Annual General Meeting of United Bank Limited,neutral,,assistant
+5686,news,PTCL,The Express Tribune,2025-05-28,NA panel questions PTCL's property sale,neutral,assistant: parliamentary scrutiny,assistant
+3201,announcement,PPL,PSX,2021-08-31,Award of Offshore Block 5 in Abu Dhabi to a PPL led Consortium of Pakistani Companies,positive,,assistant
+1147,news,HBL,Zee News,2022-09-30,"Pakistan's largest bank HBL aided, abetted Al Qaeda: Report",negative,,assistant
+5364,news,HUBC,The News International,2024-10-12,Hubco agrees to end power project early,neutral,assistant: early termination; mixed,assistant
+234,news,OGDCL,The News Pakistan,2026-09-06,OGDC posts record Rs242bn profit,positive,,assistant
+4707,announcement,ENGROH,PSX,2023-06-15,"Transmission of Quarterly Report for the three months ended March 31, 2023 (Revised)",neutral,,assistant
+5713,news,PTCL,| Associated Press Of Pakistan,2025-10-01,Jazz CEO congratulates PTCL on receiving approval from CCP for acquisition of Telenor,neutral,,assistant
+5392,news,LUCKY,Profit by Pakistan Today,2024-07-02,Sher Afzal Marwat has locked horns with Lucky Cement over how they spend their CSR money. Does he have a point?,neutral,assistant: CSR dispute,assistant
+1152,news,HUBC,Profit by Pakistan Today,2022-07-05,Petroleum Division unsatisfied with HUBCO undertaking for ENI sale,negative,,assistant
+5415,news,OGDCL,Dawn,2024-08-14,OGDCL begins tight gas production,positive,,assistant
+292,news,PTCL,Geo News,2025-10-16,Internet speed restored after completion of undersea cable repair: PTCL,neutral,,assistant
+113,news,"HUBC,OGDCL",ProPakistani,2026-09-10,"OGDCL, Mari and HUBCO Start Production From Joint Venture Gas Well In Sindh",positive,,assistant
+5858,news,OGDCL,The Nation (Pakistan ),2023-09-30,OGDCL announces financial results,neutral,,assistant
+5362,news,HUBC,Business Recorder,2024-10-11,HUBCO reaches ‘negotiated settlement’ with govt for early termination of power agreements,neutral,assistant: early termination; mixed,assistant
+5926,news,PPL,Dawn,2025-09-06,"PPL strikes major oil, gas discovery",positive,,assistant
+297,news,PTCL,TechJuice,2025-12-08,PTCL Initiates Fast-Track Takeover of Telenor Pakistan: A Green Light for 5G?,neutral,,assistant
+5595,news,HUBC,ProPakistani,2025-10-08,"Hubco Eyes Diversification, EV Growth, and New Ventures",neutral,,assistant
+225,news,OGDCL,24 News HD,2026-08-04,"OGDC, Canadian firm sign agreement to boost heavy oil production",positive,,assistant
+107,news,HUBC,ProPakistani,2026-05-01,Hub Power Records 99.8% Total Collapse in Profits From BYD Stake in One Year,negative,,assistant
+396,news,UBL,ProPakistani,2026-01-31,"UBL Launches AI Voice Command Banking, Powered by Fortanixor Technologies",neutral,,assistant
+5791,news,HBL,Dawn,2021-04-06,Finance management tool for HBL app users launched,neutral,,assistant
+5349,news,HUBC,Dawn,2024-03-07,Hub Power sees falling power demand on high tariffs,negative,,assistant
+361,news,SEARL,Mettis Global,2025-10-25,Searle company triples Q1 profit to Rs853.5m,positive,,assistant
+371,news,SYSTEMS,Profit by Pakistan Today,2025-10-28,"Systems Limited to establish UK subsidiary, expand global footprint",neutral,,assistant
+5598,news,LUCKY,Independent News Pakistan,2025-03-11,High exports offset Lucky Cement’s domestic sales decline-INP,neutral,assistant: mixed,assistant
+5320,news,ENGROH,Pakistan Observer,2024-05-02,Engro Corporation welcomes much awaited Accountability Court decision,positive,,assistant
+2384,announcement,HUBC,PSX,2024-03-01,Intimation of Book Closure for Final Principal and Profit Payment pertaining to 5th Sukuk,neutral,,assistant
+1176,news,OGDCL,Business Recorder,2022-12-23,"Within a week: OGDCL makes yet another oil & gas discovery in Sanghar, Sindh",positive,,assistant
+224,news,OGDCL,ProPakistani,2026-07-10,Govt Expands OGDC Stake After Court-Backed Transfer,neutral,,assistant
+68,news,ENGROH,Digital Pakistan,2026-05-28,Engro Holdings Reappoints Dawood Duo to Lead Next Chapter,neutral,,assistant
+39,news,PTCL,TechJuice,2026-10-08,CCP Says PTCL-Telenor Merger Oversight Unaffected by KPMG’s Reported Pakistan Exit,neutral,,assistant
+2369,announcement,HBL,PSX,2024-02-06,HBL | Habib Bank Limited - Material Information,neutral,,assistant
+1381,announcement,UBL,PSX,2022-03-25,Newspaper Clippings of Addendum to Notice of 63rd AGM of United Bank Limited,neutral,,assistant
+150,news,OGDCL,The Express Tribune,2026-01-01,"OGDC plans partnerships in Libya, Vietnam",neutral,,assistant
+5687,news,PTCL,Profit by Pakistan Today,2025-05-30,"PTCL to proceed with sale of prime Karachi property, bidding closes May 31",neutral,,assistant
+5862,news,"PTCL,UBL",Dawn,2023-07-21,"UBL, PTCL announce results",neutral,,assistant
+62,news,ENGROH,Business Recorder,2026-03-31,Engro Holdings board proposes buyback of up to 45mn shares,positive,,assistant
+3349,announcement,PPL,PSX,2021-06-24,Change in Time of the Meeting of the Board of Directors,neutral,,assistant
+5220,news,LUCKY,Business Recorder,2023-08-22,Lucky Cement completes installation of 25MW captive solar power plant,positive,,assistant
+5845,news,SYSTEMS,Business Recorder,2022-05-13,Systems Limited acquires NdcTech,positive,,assistant
+382,news,SYSTEMS,Mettis Global,2026-04-08,Systems Limited earnings soar 48% in CY25,positive,,assistant
+31,news,OGDCL,Profit by Pakistan Today,2026-09-30,OGDCL taps PINSTECH for analytical support in lithium extraction initiative,neutral,,assistant
+5825,news,ENGROH,Business Recorder,2022-12-06,Engro Corp to pursue potential investment opportunity in tower infrastructure sector,neutral,,assistant
+5217,news,LUCKY,Business Recorder,2023-05-19,Lucky Cement’s joint venture to enhance production capacity in Iraq,positive,,assistant
+4192,announcement,PPL,PSX,2018-07-11,Appointment of the Chairman of the Board,neutral,,assistant
+5410,news,OGDCL,The News International,2024-06-10,OGDCL in trouble against Eshaal Associates,negative,,assistant
+5848,news,ENGROH,Profit by Pakistan Today,2023-02-22,Engro Corp starts 70 million share buy-back,positive,,assistant
+5631,news,OGDCL,Profit by Pakistan Today,2025-05-15,OGDCL secures rights to seven new petroleum exploration blocks,positive,,assistant
+2914,announcement,HUBC,PSX,2025-03-20,"Newspaper Advertisement of the Amendment in Notice dated February 28, 2025 regarding Withholding of Tax on Dividend.",neutral,,assistant
+125,news,LUCKY,Mettis Global,2026-02-27,Lucky Cement hikes South prices,positive,,assistant
+2220,announcement,SEARL,PSX,2023-11-27,Corporate Briefing 2023,neutral,,assistant
+5900,news,UBL,Mettis Global,2024-08-31,UBL Partners with PwC to integrate Oracle Fusion Cloud HCM,neutral,,assistant
+197,news,OGDCL,Pakistan Today,2026-05-01,OGDCL profit falls 11pc on production curbs,negative,,assistant
+1216,news,UBL,ProPakistani,2022-04-24,UBL Customers Are Reporting Malicious Account Activity Including Fund Withdrawal,negative,,assistant
+5554,news,UBL,TechJuice,2025-07-17,UBL Workday Now Includes Sunday for 7-Day Banking,neutral,,assistant
+244,news,OGDCL,ProPakistani,2026-09-05,OGDC Records 43% Profit Growth in FY26,positive,,assistant
+5584,news,HUBC,Business Recorder,2025-07-17,HUBCO proposes $51mn investment in Thar-based coal projects,neutral,,assistant
+3094,announcement,HBL,PSX,2021-10-15,"Financial Statements for the Third Quarter Ended September 30, 2021",neutral,,assistant
+5387,news,LUCKY,TradingView,2024-02-29,Technical Analysis of Lucky Cement Ltd. (PSX:LUCK),neutral,,assistant
+5500,news,UBL,The News International,2024-05-15,UBL plans regional office at Naya Nazimabad,neutral,,assistant
+5262,news,PTCL,Profit by Pakistan Today,2023-07-20,PTCL Group achieves impressive 26.8% revenue growth amidst challenging economic conditions,positive,,assistant
+89,news,HBL,The News Pakistan,2026-08-06,HBL posts record quarterly profit as EPS rises to Rs12.5,positive,,assistant
+135,news,LUCKY,ProPakistani,2026-08-11,Lucky Cement Posts Rs. 89 Billion FY26 Profit,positive,,assistant
+5706,news,PTCL,The Express Tribune,2025-09-07,PTCL warns of nationwide internet disruptions due to submarine cable fault,neutral,,assistant
+5508,news,UBL,Business Recorder,2024-07-07,UBL to sell 55pc stake in UNBL UK to Bestway Group,neutral,,assistant
+308,news,PTCL,The Express Tribune,2026-01-14,Senate panel scrutinizes hefty fees paid to PTCL board members,neutral,assistant: parliamentary scrutiny,assistant
+21,news,LUCKY,TechJuice,2026-10-09,"Lucky Cement Increases Karachi Plant Capacity by 300,000 Tons Annually",positive,,assistant
+1053,news,HUBC,Business Recorder,2021-08-04,"Khalid Mansoor, ex-Hubco, replaces Asim Bajwa as SAPM on CPEC Affairs",neutral,,assistant
+3960,announcement,HBL,PSX,2019-03-06,"Transmission of Annual Report 2018 for the Year Ended December 31, 2018",neutral,,assistant
+5181,news,PTCL,Investify,2026-10-14,"PTCL Board meeting scheduled for October 22, 2026 to consider quarterly results",neutral,,assistant
+5828,news,HBL,The News International,2022-08-25,"At SCO interbank moot, HBL chairman calls for regional clearing system to facilitate trade",neutral,,assistant
+209,news,OGDCL,Geo News,2026-06-04,"OGDC makes significant oil, gas discovery in Sindh's Sanghar",positive,,assistant
+5379,news,HUBC,The News International,2024-12-07,Hub Power partners with conglomerate for 50pc stake in Mega Motor,neutral,assistant: stake deal; direction unclear,assistant
+20,news,LUCKY,Bol News,2026-10-08,Lucky Cement led consortium submits bid interest for Pakistan's GEPCO privatization,neutral,,assistant
+152,news,OGDCL,Oil & Gas Middle East,2026-01-03,OGDCL Announces Oil and Gas Discovery at Baragzai X-01 Well in Pakistan,positive,,assistant
+5838,news,PPL,Mettis Global,2022-02-16,"PPL takes over operation, working share from China Zenhua Oil in Baska Block",positive,,assistant
+5478,news,SYSTEMS,TradingView,2024-01-02,Systems Ltd. Earnings and Revenue – PSX:SYS,neutral,,assistant
+1182,news,PTCL,TechJuice,2022-01-13,"PTCL, SCO to explore collaborative opportunities for upscaling services nationwide, especially AJK, GB",neutral,,assistant
+5813,news,PTCL,TechJuice,2021-09-16,PTCL partners with Dell Technologies to bring Microsoft Azure Stack Services to Pakistan,neutral,,assistant
+5930,news,PPL,Mettis Global,2025-11-15,PPL JV hits new gas discovery in Sawan Field,positive,,assistant
+1200,news,SYSTEMS,Biz Today,2022-04-09,"Systems Limited signs MoU with FAST – NUCES, Lahore",neutral,,assistant
+315,news,PTCL,ProPakistani,2026-01-25,Pakistan to Finally Resolve $799 Million PTCL Privatization Dispute After 16 Years,neutral,,assistant
+237,news,OGDCL,Mettis Global,2026-09-05,OGDC FY26 profit surges 43%,positive,,assistant
+5480,news,SYSTEMS,Mettis Global,2024-02-24,Systems Limited earns D&B Business Rating Report,neutral,,assistant
+5177,news,ENGROH,Investify,2026-10-07,"ENGROH Share Buyback: Engro Holdings reports purchase of 920,000 own shares under buy-back",positive,,assistant
+5199,news,HBL,TradingView,2023-07-17,Technical Analysis of Habib Bank Limited (PSX:HBL),neutral,,assistant
+2244,announcement,SEARL,PSX,2023-09-20,Last Date for Acceptance and Payment of Shares in CDC and Physical Form,neutral,,assistant
+353,news,PTCL,24 News HD,2026-08-05,PTCL tower collapses amid rainstorm in Kharian,neutral,assistant: minor local incident,assistant
+5545,news,HBL,Profit by Pakistan Today,2025-02-28,HBL approves Rs2 billion equity investment in microfinance subsidiary,neutral,,assistant
+5899,news,UBL,ProPakistani,2024-05-14,UBL to Build Regional Office at Naya Nazimabad,neutral,,assistant
+3793,announcement,HBL,PSX,2019-11-28,Corporate Briefing Session of Habib Bank Limited,neutral,,assistant
+5462,news,PTCL,ProPakistani,2024-08-24,PTCL Appoints Azfar Manzoor as Chairman,neutral,,assistant
+5435,news,PPL,Dawn,2024-05-27,"Pakistan Petroleum Ltd, Degan Exploration Works sign pact",neutral,,assistant
+5250,news,PPL,Dawn,2023-11-22,"Pakistan Petroleum Ltd makes second gas, oil discovery in Sujawal",positive,,assistant
+5756,news,UBL,ProPakistani,2025-05-01,UBL Announces Easy Installment Plans for Suzuki Alto,neutral,,assistant
+5469,news,PTCL,Springer Nature Link,2024-12-18,Telecom Sector: Case Study of Pakistan Telecommunication Company Limited (PTCL),neutral,,assistant
+375,news,SYSTEMS,Digital Pakistan,2025-12-12,Systems Limited Moves to Merge with Confiz Pakistan,positive,,assistant
+389,news,SYSTEMS,ProPakistani,2026-07-31,DIB Pakistan Embarks on a Temenos Core Banking Modernization Program with Systems Limited,positive,,assistant
+127,news,LUCKY,CemNet.com,2026-05-05,Lucky Cement boosts solar power capacity,positive,,assistant
+1179,news,PPL,Business Recorder,2022-12-22,Pakistan Petroleum Limited,neutral,,assistant
+1120,news,ENGROH,Business Recorder,2022-08-19,Engro Corporation announces financial results,neutral,,assistant
+5506,news,UBL,The News International,2024-07-07,UBL completes sale of UNBL UK shareholding,neutral,,assistant
+5256,news,PTCL,ProPakistani,2023-03-30,PTCL Appoints Navid Ahmed Shaikh as New Chairman,neutral,,assistant
+5346,news,HUBC,Mettis Global,2024-01-24,"HUBCO, KE join hands for Hub Power Plant's transition to Thar Coal",neutral,,assistant
+178,news,OGDCL,Dawn,2026-03-25,OGDCL commences oil production from development well in Hyderabad,positive,,assistant
+2160,announcement,PPL,PSX,2023-11-24,Production Commencement from New Development Well Adhi South-6,positive,,assistant
+5447,news,PTCL,Dawn,2024-04-11,International Finance Corporation approves $400m for PTCL to buy Telenor,neutral,,assistant
+5265,news,PTCL,ProPakistani,2023-08-09,PTCL Overhauled Its Copper Network to Fiber in Nathiagali for High-Speed Internet Experience,neutral,,assistant
+5351,news,HUBC,Alt News,2024-03-18,"‘Hub Power Company’ on Electoral Bonds list is not a Pakistani firm by Samajwadi Party, Social media users",neutral,assistant: entity mismatch (different Hub Power),assistant
+5681,news,PTCL,Digital Pakistan,2025-04-24,PTCL Group Breaks Records with Soaring Q1 Revenues,positive,,assistant
+5695,news,PTCL,Digital Pakistan,2025-07-19,PTCL Teams Up with TPL for Tech Growth,neutral,,assistant
+1065,news,LUCKY,Mettis Global,2021-10-18,Lucky Cement to increase cement prices by Rs30 per bag,positive,,assistant
+153,news,UBL,Digital Pakistan,2026-01-09,UBL Becomes Pakistan’s Most Valuable Listed Company,positive,,assistant
+5896,news,PPL,Mettis Global,2024-12-28,"PPL successfully commissioned 2nd exploratory well, Jhim East X-1",positive,,assistant
+4244,announcement,HBL,PSX,2018-06-28,Final Notice to Shareholders of Habib Bank Limited for Unclaimed Dividend,neutral,,assistant
+99,news,HUBC,Profit by Pakistan Today,2025-11-04,"Hubco, FFC, Thal announce completion of Thar Energy, ThalNova power projects under CPEC",positive,,assistant
+214,news,OGDCL,The News Pakistan,2026-07-02,OGDC completes development well in Sanghar,positive,,assistant
+122,news,LUCKY,Mettis Global,2026-01-29,Lucky Cement reports Rs48bn profit for 1HFY26,positive,,assistant
+1330,announcement,PPL,PSX,2022-02-21,"Discovery of Hydrocarbons from Exploratory Well, Mohar-1, in Latif Block",positive,,assistant
+562,news,ENGROH,euro petrole,2018-07-21,Engro Corporation and Royal Vopak sign LNG infrastructure agreement,neutral,,assistant
+5742,news,UBL,Digital Pakistan,2025-02-06,UBL Becomes First Pakistani Bank to Hit Rs 500B,positive,,assistant
+277,news,PPL,Profit by Pakistan Today,2026-07-02,Pakistan petroleum imports top 16.1m tonnes in 11 months,neutral,,assistant
+5196,news,HBL,Dawn,2023-05-04,HBL sponsor to buy additional Rs3.5bn shares,positive,,assistant
+5263,news,PTCL,Vocal,2023-08-03,Pakistan Telecommunication Company Limited (PTCL),neutral,,assistant
+5285,news,SYSTEMS,TradingView,2023-05-14,Systems Ltd. Financial Statements – PSX:SYS,neutral,,assistant
+29,news,OGDCL,(PCB) Official Website,2026-10-08,Khalid Usman's 10-wicket haul helps MIT Solutions beat OGDCL by 75 runs in President's Trophy Grade-I,neutral,,assistant
+1165,news,LUCKY,Business Recorder,2022-12-23,"New line operational, production commences: Lucky Cement",positive,,assistant
+5769,news,"HBL,UBL",Mettis Global,2025-07-02,"HBL, UBL expand service hours for customer convenience",neutral,,assistant
+1206,news,SYSTEMS,Business Recorder,2022-08-02,Pakistan’s fintech OneLoad secures $11mn in funding: Systems Limited,neutral,,assistant
+1111,news,PTCL,Trade Chronicle,2021-03-05,UBL selects PTCL for primary tier-3 data center hosting,neutral,assistant: about PTCL's win; ticker is UBL,assistant
+5523,news,UBL,Profit by Pakistan Today,2024-12-04,UBL is changing what it means to be digital,neutral,,assistant
+103,news,HUBC,Business Recorder,2026-02-27,"HUBCO’s Gharo plant set to come online in second half of 2026, eyes 25,000 vehicles annually",neutral,,assistant
+5524,news,UBL,The News International,2025-01-01,UBL arranges $300m financing for Pakistan,neutral,,assistant
+3317,announcement,LUCKY,PSX,2021-01-29,"Financial Results for the half yearly ended December 31, 2020 - LUCK",neutral,,assistant
+5278,news,SEARL,Business Recorder,2023-09-15,Searle Company gets UAE approval for manufacturing facility,positive,,assistant
+5529,news,ENGROH,TradingView,2025-01-15,Engro Holdings Limited Dividends – PSX:ENGROH,neutral,,assistant
+156,news,OGDCL,Profit by Pakistan Today,2026-01-01,"OGDC eyes oil and gas exploration in Libya, Vietnam with Russian and Turkish partners",neutral,,assistant
+1037,news,HBL,Gulf News,2021-05-28,Pakistan’s Habib Bank invests in country's leading small business lender Finja,neutral,,assistant
+5870,news,ENGROH,ProPakistani,2024-06-27,Engro Corp to Become Wholly-Owned Subsidiary of Dawood Hercules,neutral,,assistant
+5356,news,HUBC,Business Recorder,2024-06-23,Hubco subsidiary ventures into EVs with China’s BYD,positive,,assistant
+321,news,PTCL,Profit by Pakistan Today,2026-02-25,"PTCL reports 12% revenue growth in FY2025; flash fiber, ufone lead",positive,,assistant
+5343,news,HBL,Profit by Pakistan Today,2024-11-16,HBL Chairman Sultan Ali Allana highlights his transformational journey at EO event,neutral,,assistant
+1078,news,OGDCL,ProPakistani,2021-09-16,OGDCL’s Circular Debt Hits Rs. 701 Billion,negative,,assistant
+5233,news,OGDCL,The Express Tribune,2023-09-18,"Output to reach 50,000 bpd: OGDCL",positive,,assistant
+40,news,PTCL,ProPakistani,2026-09-17,PTCL to Install ConnectHear’s AI-Powered Sign Language Accessibility Solution at Its Customer Centers,neutral,,assistant
+5487,news,SYSTEMS,Business Recorder,2024-08-24,"Interview with Faisal Jeddy, Global Chief Strategy Officer — Systems Limited Pakistan",neutral,,assistant
+206,news,OGDCL,The Express Tribune,2026-06-04,OGDC announces major oil and gas discovery in Sindh's Sanghar district,positive,,assistant
+160,news,OGDCL,Business Recorder,2026-01-21,OGDCL discovers oil & gas reserves in Khyber Pakhtunkhwa,positive,,assistant
+5747,news,UBL,Profit by Pakistan Today,2025-03-12,SBP approves Silk Bank’s merger with United Bank Limited,positive,,assistant
+174,news,OGDCL,The Express Tribune,2026-03-26,OGDC uncovers illegal refinery stealing crude oil in Sindh,neutral,assistant: theft detected; direction unclear,assistant
+182,news,OGDCL,Dunya News,2026-03-28,OGDCL announces major gas discoveries in Sindh and KPK,positive,,assistant
+4510,announcement,SYSTEMS,PSX,2023-10-26,Change of Registrar,neutral,,assistant
+3968,announcement,HUBC,PSX,2019-05-29,Last Date of Payment and Subscription of Right Issuance,neutral,assistant: rights issue,assistant
+299,news,PTCL,ProPakistani,2025-12-07,PTA Officially Approves PTCL’s Acquisition of Telenor,neutral,,assistant
+5761,news,UBL,ProPakistani,2025-05-15,"UBL, Shahzad Trade Link to Promote Mechanization of Agriculture Farms in Pakistan",neutral,,assistant
+5790,news,HBL,Dawn,2021-04-22,HBL doubles Q1 profit to Rs14.5bn,positive,,assistant
+181,news,OGDCL,ProPakistani,2026-03-27,OGDC Discovers More Gas in Sindh’s Khairpur District,positive,,assistant
+5482,news,SYSTEMS,Business Recorder,2024-04-04,Systems Limited,neutral,,assistant
+3287,announcement,HBL,PSX,2021-02-03,Credit/Transfer of HBL Shares under Risk Aligned Remuneration Policy of Habib Bank Limited,neutral,,assistant
+356,news,PTCL,ProPakistani,2026-08-12,PTCL Campaign “Pakistan Jitna Jawan” Marks 79 Years of Serving and Evolving with Pakistan,neutral,,assistant
+247,news,OGDCL,ProPakistani,2026-08-14,OGDC Reaffirms Commitment to Pakistan’s Energy Security on Independence Day,neutral,,assistant
+6,news,ENGROH,ProPakistani,2026-09-22,Engro Corporation Names Junaid Iqbal as Next President and CEO,neutral,,assistant
+1122,news,ENGROH,PhoneWorld,2022-12-07,Engro Corporation Intends To Purchase Mobile Tower Business,neutral,,assistant
+5708,news,PTCL,The Express Tribune,2025-09-24,PTCL's lapses stall $1 billion Ufone-Telenor merger,negative,,assistant
+271,news,PPL,Asia News Network,2026-03-10,Three petrol shipments expected tomorrow: Pakistan petroleum minister,neutral,assistant: not the company,assistant
+5212,news,HUBC,Business Recorder,2023-12-08,Hub Power Company Limited,neutral,,assistant
+158,news,OGDCL,Profit by Pakistan Today,2025-12-12,OGDCL receives Rs41.8 billion from Uch Power under circular debt settlement,positive,,assistant
+5501,news,UBL,The Nation (Pakistan ),2024-06-06,UBL announces official launch of UBL Currency Exchange,neutral,,assistant
+5403,news,OGDCL,Dawn,2024-02-22,Oil and Gas Development Company pays Rs12.6bn in gas royalty to Balochistan govt,neutral,,assistant
+83,news,HBL,Mettis Global,2026-04-18,Habib Bank declares Rs6/share dividend in Q1FY26,positive,,assistant
+230,news,OGDCL,Baker Hughes,2026-09-03,"Baker Hughes Collaborates with OGDC to Optimize Existing Well Production, Supporting Energy Continuity in Pakistan",positive,,assistant
+1033,news,HBL,Aga Khan Development Network,2021-03-23,HBL becomes the first Pakistani bank to open a branch in Beijing,neutral,,assistant
+183,news,OGDCL,ProPakistani,2026-03-28,"OGDC-Led Joint Venture Appraises Gas Discovery in TAL Block, KP",positive,,assistant
+388,news,SYSTEMS,Mettis Global,2026-05-30,LHC greenlights Systems Limited’s amalgamation with Confiz,positive,,assistant
+172,news,OGDCL,Mettis Global,2026-02-10,"PSX adds OGDC, Attock Refinery in JS Momentum Index",neutral,,assistant
+5886,news,OGDCL,The Nation (Pakistan ),2024-11-22,OGDCL accelerates tight gas exploration with strategic initiative in Pakistan’s Indus Basin,positive,,assistant
+5271,news,PTCL,Dawn,2023-12-15,PTCL to acquire Telenor’s Pakistan operations,neutral,,assistant
+3755,announcement,SEARL,PSX,2020-02-13,NOTICE OF POSTPONEMENT OF BOARD MEETING,neutral,,assistant
+5525,news,UBL,Dawn,2025-01-01,UBL arranges $300m loan for Pakistan,neutral,,assistant
+394,news,UBL,TechJuice,2026-01-02,UBL Insider-Linked Entities Buy Over 1.2 Million Shares,positive,,assistant
+231,news,OGDCL,Mettis Global,2026-08-21,Govt overhauls PPL and OGDC boards,neutral,,assistant
+5856,news,OGDCL,The Nation (Pakistan ),2023-09-14,"OGDCL announces commencement of oil, gas production from Nashpa-11 well",positive,,assistant
+248,news,OGDCL,TechJuice,2026-09-04,OGDC Discovers New Oil and Gas Reserves in Sindh,positive,,assistant
+1081,news,PPL,مكتب أبوظبي الإعلامي,2021-09-01,Abu Dhabi Offshore Exploration Block Awarded to a Consortium led by Pakistan Petroleum Limited in Historic Concession Agreement,positive,,assistant
+351,news,PTCL,ProPakistani,2026-07-15,PTCL Confirms Nadeem Khan as Chief Executive Officer,neutral,,assistant
+32,news,OGDCL,A Sports,2026-09-24,Babar Azam links up with OGDCL squad for President's Trophy,neutral,,assistant
+497,news,OGDCL,ProPakistani,2026-10-12,BNU and OGDC Unveil Green Experience Center: A Landmark in Regenerative Architecture,neutral,,assistant
+1050,news,HUBC,Profit by Pakistan Today,2021-03-15,Hubco to acquire ENI Pakistan upstream operations,positive,,assistant
+5775,news,UBL,Business Recorder,2025-10-18,UBL: Sovereign comfort pays off,neutral,assistant: opinion piece,assistant
+385,news,SYSTEMS,ProPakistani,2026-04-08,Systems Limited Profit Up by 48% to Rs. 11 Billion in 2025,positive,,assistant
+3708,announcement,PPL,PSX,2020-04-28,Transmission of Quarterly Report for the Nine Month Period Ended 31 March 2020,neutral,,assistant
+369,news,SYSTEMS,TechAfrica News,2025-10-22,Systems Limited and UiPath Partner to Accelerate Agentic Automation in MEA,neutral,,assistant
+5231,news,OGDCL,The Express Tribune,2023-08-02,"With new technology, OGDCL enhances oil, gas output",positive,,assistant
+25,news,OGDCL,The Express Tribune,2026-09-16,MIT Solutions and OGDCL face follow-on in President's Trophy,neutral,,assistant
+1324,announcement,PPL,PSX,2022-03-21,Material Information - Reconstitution of the Reko Diq Project,neutral,,assistant
+307,news,PTCL,Business Recorder,2026-01-26,"Pakistan seeks prompt settlement of issues relating to privatisation, operations of PTCL by UAE",neutral,,assistant
+5423,news,OGDCL,Biz Today,2024-09-15,Strengthening Regulatory Frameworks Essential before Privatization: OGDCL Chairman,neutral,,assistant
+5498,news,UBL,TradingView,2024-04-07,Technical Analysis of United Bank Limited (PSX:UBL),neutral,,assistant
+1095,news,PTCL,TechJuice,2021-12-14,PTCL Group onboards top 150 graduates under its Summit Programme 2021,neutral,,assistant
+5674,news,PTCL,TechJuice,2025-02-03,"PTCL, MTronic Collaborating on IoT Home Automation Solutions",neutral,,assistant
+5860,news,PPL,RADIO PAKISTAN,2023-06-12,Bezinjo thanks PM for payment of Balochistan’s dues to PPL,positive,,assistant
+305,news,PTCL,ProPakistani,2026-01-01,PTCL Completes Acquisition of Telenor Pakistan and Orion Towers,neutral,,assistant
+5927,news,PPL,Business Recorder,2025-09-21,"PPL appoints Sikandar Ali Memon as new CEO, MD",neutral,,assistant
+5318,news,ENGROH,Biz Today,2024-04-27,Ahsan Zafar Syed assumes the office President & CEO of Engro Corporation,neutral,,assistant
+5831,news,LUCKY,TechJuice,2022-09-15,Lucky Cement Plans To Install 25.3 MW Captive Solar Power Project In Karachi,positive,,assistant
+5519,news,UBL,The News International,2024-12-05,UBL board approves merger with Silk Bank through share swap arrangement,positive,,assistant
+5194,news,UBL,ProPakistani,2023-02-23,UBL to Hire Retired Bankers as Senior Consultants,neutral,,assistant
+106,news,HUBC,Pakistan Today,2026-05-04,IHC dismisses Hubco petition against FBR show-cause notice,negative,,assistant
+1207,news,SYSTEMS,TechJuice,2022-08-23,Pakistani Tech Firm ‘Systems Limited’ Gets the Forbes Asia’s Best Under a Billion’ Title,neutral,,assistant
+5214,news,LUCKY,The Express Tribune,2023-05-04,Lucky Cement to buy back 23.8m shares,positive,,assistant
+5291,news,SYSTEMS,The Nation (Pakistan ),2023-09-21,Systems Limited partners with Mashreq for digital transformation,positive,,assistant
+228,news,OGDCL,Profit by Pakistan Today,2026-07-10,Govt’s shareholding in OGDCL rises to 77.53% after BESOS share transfer,neutral,,assistant
+5668,news,PTCL,Aaj English TV,2025-01-04,PTCL says teams working to resolve internet disruptions caused by subsea cable fault,neutral,,assistant
+5208,news,HUBC,TradingView,2023-10-04,Hub Power Co. Ltd. Financial Statements – PSX:HUBC,neutral,,assistant
+7,news,HBL,Biz Today,2026-10-06,PAFLA and HBL to empower freelancers in Pakistan,neutral,,assistant
+63,news,ENGROH,Mettis Global,2026-03-31,Engro Holdings plans buyback of 45m shares,positive,,assistant
+465,news,HBL,Mettis Global,2026-04-02,HBL Manufacturing PMI slows in early signs of US-Iran War,neutral,"assistant: HBL-sponsored PMI index, not the bank",assistant
+1026,news,ENGROH,TechJuice,2021-08-25,Engro Corporation to inject PKR 21.5 billion in its Telecom Infrastructure Vertical,neutral,,assistant
+5471,news,PTCL,TechJuice,2024-12-27,KK Networks Faces Service Suspension from PTCL Over Rs 1.5 Billion Default,neutral,assistant: customer default; mild,assistant
+5413,news,OGDCL,The Nation (Pakistan ),2024-07-04,OGDCL collaborates with NCSW for women’s empowerment and growth,neutral,,assistant
+2421,announcement,OGDCL,PSX,2024-01-11,Provisiional Award of New Exploration Blocks,positive,,assistant
+5421,news,OGDCL,Drilling Contractor,2024-09-24,OGDCL and CCDC sign MOU for exploration in Pakistan,neutral,,assistant
+78,news,ENGROH,www.marketscreener.com,2026-09-30,EnGro Corporation Limited completed the acquisition of remaining 20% stake in EnGro Private Limited from Sieco Asia Pte. Ltd.,neutral,,assistant
+5201,news,HBL,The Express Tribune,2023-08-04,Aga Khan Fund invests Rs3.47b into HBL,neutral,assistant: investor in HBL; purpose unclear,assistant
+5556,news,HBL,| Associated Press Of Pakistan,2025-08-06,"HBL, SEDF sign MoU to provide subsidized loans to SMEs",neutral,,assistant
+2420,announcement,OGDCL,PSX,2024-02-19,DISCOVERY OF GAS AND CONDENSATE AT KHARO WELL - 1,positive,,assistant
+5321,news,UBL,Hum News English,2024-06-07,United Bank Limited extends PKR 20 Billion Finance Facility to Engro Fertilizers Limited,neutral,,assistant
+1159,news,LUCKY,Mettis Global,2022-03-22,Lucky Cement’s subsidiary achieves commissioning of 660MW coal power plant at Bin Qasim,positive,,assistant
+304,news,PTCL,TechJuice,2026-01-02,Telenor Pakistan Sends NOK 0.9 Billion to Telenor Group Following PTCL Sale,neutral,,assistant
+5332,news,HBL,Profit by Pakistan Today,2024-05-01,HBL approves equity investment of Rs6bn in its microfinance subsidiary,neutral,,assistant
+5592,news,HUBC,The Express Tribune,2025-10-09,Pakistan's Hub Power plans major energy expansion with new oil terminal and EV network,neutral,,assistant
+262,news,OGDCL,Bloom Pakistan,2026-09-28,OGDC Inducts 52 Female Management Trainees in 2026-27 Programme,neutral,,assistant
+3132,announcement,HUBC,PSX,2021-08-26,Intimation of Book Closure of The Hub Power Company Limited 5th Sukuk 3rd Profit Payment,neutral,,assistant
+2928,announcement,LUCKY,PSX,2025-04-28,"Credit of Ordinary Shares of Lucky Cement Limited (LCL) pursuant to the Sub-Division of Shares under Section 85(1)(c) of the Companies Act, 2017",neutral,,assistant
+5638,news,OGDCL,Dawn,2025-09-25,Oil and Gas Development Company Ltd earns Rs170bn,positive,,assistant
+2632,announcement,OGDCL,PSX,2024-10-23,Discovery of Hydrocarbons in Sawan South Block at Shahu-1 Exploratory Well,positive,,assistant
+217,news,OGDCL,Profit by Pakistan Today,2026-06-20,OGDCL raises Qadirpur lease stake to 82.99% after buying KUFPEC interest,positive,,assistant
+119,news,LUCKY,Profit by Pakistan Today,2025-12-02,Lucky Cement JV to more than double Congo cement capacity,positive,,assistant
+1060,news,LUCKY,ProPakistani,2021-02-02,Lucky Cement to Enhance Production Capacity At its Pezu Plant,positive,,assistant
+5547,news,UBL,Profit by Pakistan Today,2025-05-02,"Pakistan's listed banks report 14% profit growth in 1Q2025, led by UBL and NBP",positive,,assistant
+5428,news,OGDCL,| Associated Press Of Pakistan,2024-12-10,Shazia Mari urges OGDCL to release Sanghar’s pending production bonus,neutral,,assistant
+5736,news,SYSTEMS,Mettis Global,2025-08-05,Systems Limited to hit Rs180/share by June 2026,positive,,assistant
+146,news,OGDCL,Profit by Pakistan Today,2025-12-06,"OGDC expands tight and shale gas plans, sets 2026 offshore drilling target",positive,,assistant
+1034,news,HBL,Aga Khan Development Network,2021-03-23,HBL becomes first Pakistani bank to operate in China,neutral,,assistant
+310,news,PTCL,Profit by Pakistan Today,2026-01-27,PTCL files merger application for Telenor Pakistan and Ufone with PTA,neutral,,assistant
+1203,news,SYSTEMS,Business Recorder,2022-07-02,Systems Limited and IBM co-host Transcend 2022,neutral,,assistant
+331,news,PTCL,ProPakistani,2026-04-18,PTCL Signs Strategic Partnership Agreement with Indus Cloud to Deliver Huawei Cloud Stack in Pakistan,neutral,,assistant
+2162,announcement,PPL,PSX,2023-11-20,Resignation of a Director - Shahbaz Tahir Nadeem,neutral,,assistant
+5406,news,OGDCL,The Express Tribune,2024-04-10,OGDCL plans to drill 80 wells for tight gas,positive,,assistant
+5408,news,OGDCL,The Nation (Pakistan ),2024-06-05,"OGDCL announces production start from Chanda-7 Well, production revival from Kunnar-8 Well",positive,,assistant
+5249,news,PPL,Business Recorder,2023-11-22,Pakistan Petroleum Limited,neutral,,assistant
+104,news,HBL,Profit by Pakistan Today,2026-02-27,HBL leads PKR 75.9 billion financing mandate for FWO’s white oil pipeline project,neutral,,assistant
+5197,news,HBL,ProPakistani,2023-05-09,HBL’s Nepalese Subsidiary Acquires Civil Bank Limited,positive,,assistant
+5319,news,ENGROH,Mettis Global,2024-05-02,"NAB withdraws LNG Terminal reference, clearing Engro Corporation's Chairman, Shahid Khaqan Abbasi",positive,,assistant
+268,news,PPL,Business Recorder,2026-01-10,Pakistan Petroleum appoints Mohammad Khalid Rehman as CEO,neutral,,assistant
+5881,news,OGDCL,Trade Chronicle,2024-06-27,Oil & Gas Development Company will likely get the payment of a long-standing TFC worth PKR82bn,positive,,assistant
+5043,announcement,ENGROH,PSX,2018-08-16,"FINANCIAL RESULTS FOR THE 2nd QUARTER AND HALF YEAR ENDED JUNE 30, 2018 - CONSOLIDATED AND STANDALONE",neutral,,assistant
+573,news,HBL,Investify,2026-10-13,"HBL board meeting scheduled for third-quarter results on October 22, 2026",neutral,,assistant
+165,news,OGDCL,Business Recorder,2026-02-17,"OGDC enhances oil production at Kal-03 well by massive 1,400%",positive,,assistant
+57,news,ENGROH,Trade Chronicle,2025-10-31,Engro Holdings Limited results for the nine months ended September 2025,neutral,,assistant
+5677,news,PTCL,Submarine Networks,2025-03-04,"PTCL Lands Africa-1 Subsea Cable in Karachi, Pakistan",positive,,assistant
+5852,news,PPL,ProPakistani,2023-09-21,PPL Posts Highest-Ever Profit of Rs. 98 Billion in FY23,positive,,assistant
+66,news,ENGROH,ProPakistani,2026-03-31,Engro Holdings Plans Buyback of Up to 45 Million Shares,positive,,assistant
+1151,news,HUBC,The Express Tribune,2022-07-23,Law Division finds Hubco undertaking inadequate,negative,,assistant
+5409,news,OGDCL,Pakistan Cricket Board (PCB),2024-06-12,Raja Hamza Waheed powers OGDCL to President's Trophy Grade-II title win,neutral,,assistant
+5773,news,UBL,TechCabal,2025-09-23,Central Bank of Pakistan approves LemFi partnership with UBL for remittances to Pakistan,neutral,,assistant
+363,news,SEARL,Investify,2026-10-02,International Brands (Private) Limited reports multiple share purchases in The Searle Company Limited,positive,assistant: buyer may be an associated company,assistant
+145,news,OGDCL,| Associated Press Of Pakistan,2025-11-14,OGDCL secures provisional award for eight offshore exploration blocks,positive,,assistant
+90,news,HBL,| Associated Press Of Pakistan,2026-08-12,An illuminated view of Habib Bank Plaza decorated with lights in connection with upcoming Independence Day celebrations,neutral,,assistant
+3551,announcement,PPL,PSX,2020-10-28,Quarterly Report for the First Quarter ended 30 September 2020,neutral,,assistant
+5623,news,OGDCL,Profit by Pakistan Today,2025-03-26,"Antimony deposits discovered in Balochistan, OGDCL, PMDC to launch joint venture for mineral exploration",neutral,,assistant
+372,news,SYSTEMS,ProPakistani,2025-10-28,"Systems Limited Eyes Europe, US Expansion as Jan-Sep 2025 Profit Surges 46%",positive,,assistant
+5902,news,ENGROH,ProPakistani,2025-01-30,Engro Corp Decides to Sell Subsidiary for Rs. 2.4 Billion,neutral,,assistant
+1170,news,OGDCL,Pakistan Observer,2022-06-15,OGDCL discovers new gas reservoir in Sindh,positive,,assistant
+289,news,PTCL,Dawn,2025-10-15,PTCL directed to unbundle works after Telenor deal,neutral,assistant: regulatory conditions; mixed,assistant
+5745,news,UBL,The Nation (Pakistan ),2025-03-13,"UBL completes acquisition of Silkbank, expands leadership in Pak banking sector",positive,,assistant
+5382,news,HUBC,ProPakistani,2024-12-06,MCPL to Buy 50% Hubco’s Associated Company to Strengthen Business Venture With China’s BYD,neutral,,assistant
+608,announcement,ENGROH,PSX,2026-04-16,"Board Meeting for the Announcement of Financial Results for the Three Months Ended March 31, 2026",neutral,,assistant
+109,news,HUBC,Business Recorder,2026-07-23,Hub Power Company Limited: performance and outlook,neutral,,assistant
+5479,news,SYSTEMS,TradingView,2024-01-16,Technical Analysis of Systems Ltd. (PSX:SYS),neutral,,assistant
+5257,news,PTCL,PhoneWorld,2023-03-30,PTCL Nominates IT Secretary Navid Ahmed Shaikh as the New Chairman,neutral,,assistant
+2742,announcement,UBL,PSX,2024-12-13,Republication of the Notice of Extraordinary General Meeting of UBL,neutral,,assistant
+1512,announcement,OGDCL,PSX,2022-12-22,OIL & GAS DISCOVERY AT KOT NAWAB-1 EXPLORATORY WELL IN SINJHORO,positive,,assistant
+5550,news,HBL,| Associated Press Of Pakistan,2025-06-18,"FOSPAH delivers balanced verdict in HBL harassment case: removal overturned, penalty imposed",neutral,assistant: mixed verdict,assistant
+5613,news,OGDCL,The Express Tribune,2025-01-25,OGDCL boosts oil production at Kunnar,positive,,assistant
+1209,news,SYSTEMS,ProPakistani,2022-08-02,Systems Limited’s OneLoad Secures $11 Million in Funding,neutral,,assistant
+1166,news,LUCKY,Profit by Pakistan Today,2022-12-10,Lucky Cement continues share buyback,positive,,assistant
+1073,news,OGDCL,The Express Tribune,2021-05-29,OGDCL not consulted in new LPG policy,neutral,assistant: policy dispute,assistant
+3956,announcement,HBL,PSX,2019-04-29,"Transmission of Quarterly Report for the First Quarter Ended March 31, 2019",neutral,,assistant
+5230,news,OGDCL,Profit by Pakistan Today,2023-06-12,The OGDCL’s $80 million bid saga in Uch,neutral,assistant: controversy; direction unclear,assistant
+5633,news,OGDCL,Upstream Online,2025-07-08,OGDCL pumps up the volume in Pakistan,positive,,assistant
+5505,news,UBL,Business Recorder,2024-07-06,Transaction complete: UBL sells off stake in its UK subsidiary to Bestway Group,neutral,,assistant
+5273,news,PTCL,ProPakistani,2023-12-15,Confirmed: PTCL Signs a Share Purchase Agreement to Acquire 100% Stake in Telenor Pakistan,neutral,,assistant
+5818,news,SYSTEMS,ProPakistani,2021-08-06,Systems Limited Bags the Prestigious Microsoft Business Applications 2021/2022 Inner Circle Award,neutral,,assistant
+37,news,PTCL,TechJuice,2026-10-08,"PTCL Set to Acquire Pakistan’s Largest Digital Wallet, Easypaisa",neutral,,assistant
+177,news,OGDCL,Gulf News,2026-03-25,OGDC unveils dual-track strategy for growth and renewable transition,neutral,,assistant
+151,news,OGDCL,(PCB) Official Website,2025-12-23,All-round Jahandad propels PTV to final as OGDCL's seven-match unbeaten streak ends,neutral,,assistant
+5855,news,OGDCL,ProPakistani,2023-08-01,OGDCL Enhances its Production of Oil and Gas in July,positive,,assistant
+5481,news,SYSTEMS,ProPakistani,2024-02-27,Systems Limited & Ali Institute IT Training Collaboration: Innovative Minds Take Centerstage,neutral,,assistant
+74,news,ENGROH,| Associated Press Of Pakistan,2026-09-02,Engro Corporation to sell 56.19% stake in EPCL to Lotte Chemical Pakistan,neutral,,assistant
+1106,news,SYSTEMS,Business Recorder,2021-11-12,ERP implementation: Systems Limited signs deal with Bahria Foundation,positive,,assistant
+5396,news,LUCKY,Mettis Global,2024-10-23,Lucky Cement commissions 28.8mw wind power project,positive,,assistant
+5411,news,OGDCL,Islamabad Post,2024-06-27,SLB Collaborates with OGDCL on Geothermal Resource Development in Pakistan,neutral,,assistant
+5388,news,LUCKY,Profit by Pakistan Today,2024-02-16,"Fatima Fertilizers, Lucky Cement acquire direct stake in Balochistan-based mining company",neutral,,assistant
+5801,news,OGDCL,Yahoo Finance UK,2021-02-27,"Oil and Gas Development Company Limited (OGDC.KA) stock price, news, quote and history",neutral,,assistant
+5823,news,HBL,The Friday Times,2022-03-12,Engro Signs PKR 4 Billion Financing Facility With HBL For The Expansion Of Telecom Tower Business,neutral,,assistant
+138,news,OGDCL,Business Recorder,2025-11-11,Uch power firms: CPPA-G to pay Rs89.5bn to OGDCL,positive,,assistant
+2180,announcement,PPL,PSX,2023-09-20,Notice of Declaration of Final Dividend 2022-23 to the Shareholders,positive,,assistant
+5717,news,PTCL,Dawn,2025-12-12,"Meta services will suffer slow performance for 36 hours, says PTCL",neutral,,assistant
+4187,announcement,PPL,PSX,2018-09-07,Discovery of Hydrocarbons from Exploration Well Talagang X-1,positive,,assistant
+239,news,OGDCL,The News Pakistan,2026-09-03,"OGDC, Baker Hughes team up to boost output from ageing oil, gas fields",positive,,assistant
+302,news,PTCL,Dawn,2026-01-01,PTCL completes acquisition of 100pc issued share capital of Telenor Pakistan and Orion Towers,neutral,,assistant
+143,news,OGDCL,TotalEnergies.com,2025-11-15,COP30: TotalEnergies Commits $100 Million to Climate Investment in support of the OGDC Community,neutral,assistant: company not the subject,assistant
+1162,news,LUCKY,Business Recorder,2022-08-07,Once again Lucky Cement posts highest-ever Rs36.42bn PAT,positive,,assistant
+1075,news,OGDCL,The Express Tribune,2021-08-18,Govt awards five exploration blocks to OGDC,positive,,assistant
+35,news,PPL,Simply Wall Street,2026-10-02,Pakistan Petroleum (KASE:PPL) Stock Forecast & Analyst Predictions,neutral,,assistant
+1197,news,SYSTEMS,Business Recorder,2022-01-15,Systems Limited,neutral,,assistant
+5223,news,LUCKY,ProPakistani,2023-08-22,Lucky Cement Commissions 25MW Captive Solar Power Plant in Karachi,positive,,assistant
+5195,news,UBL,The Express Tribune,2023-04-30,UBL keen on merging operation with Silkbank,neutral,,assistant
+137,news,OGDCL,Business Recorder,2025-10-31,OGDC announces highest Q1 dividend in its history,positive,,assistant
+330,news,PTCL,Sambad English,2026-05-02,"Etisalat reviews Pakistan investment, possible exit from PTCL under consideration",neutral,,assistant
+5757,news,UBL,ProPakistani,2025-05-02,UBL Launches Monthly Installment Plan for All Toyota Yaris Variants,neutral,,assistant
+129,news,LUCKY,Mettis Global,2026-07-02,"Lucky Cement boosts Karachi plant capacity by 300,000 tons",positive,,assistant
+392,news,SYSTEMS,Mettis Global,2026-09-05,Systems Limited targets strategic M&A expansion as growth strategy,neutral,,assistant
+5221,news,LUCKY,Business Recorder,2023-08-09,"Lucky Cement’s earnings jump 63.5%, stand at over Rs59.5bn in FY23",positive,,assistant
+117,news,LUCKY,Mettis Global,2025-12-02,Lucky Cement supercharges Congo capacity with major expansion,positive,,assistant
+1155,news,HUBC,Dawn,2022-11-26,Govt seeks Chinese help to resolve Hubco-CPHGC issue,neutral,assistant: dispute; direction unclear,assistant
+245,news,OGDCL,ProPakistani,2026-09-05,OGDC Finds New Fuel Reserves in Sindh,positive,,assistant
+1069,news,OGDCL,Daily Times,2021-02-26,OGDCL spending Rs 10.22m in Lakki Marwat under CSR initiative,neutral,,assistant
+5699,news,PTCL,Profit by Pakistan Today,2025-07-17,PTCL initiates pensioners' data verification after Supreme Court upholds liability,negative,,assistant
+5247,news,PPL,Arab News PK,2023-09-17,"Pakistan petroleum prices shatter records, jump to Rs330 a liter",neutral,,assistant
+5453,news,PTCL,The Express Tribune,2024-05-08,CCP flags concerns over PTCL-Telenor merger,negative,,assistant
+3998,announcement,OGDCL,PSX,2019-06-28,Credit of Third Interim Cash Dividend (D-71),neutral,,assistant
+70,news,ENGROH,Investify,2026-07-28,ENGROH Share Buyback: Reporting of shares purchased (buy-back) by Engro Holdings Limited,positive,,assistant
+5060,announcement,ENGROH,PSX,2018-04-11,BOARD MEETING & CLOSED PERIOD,neutral,,assistant
+1103,news,SYSTEMS,Dawn,2021-09-29,Pakistani company Systems Ltd makes it to Forbes 'under $1bn' list for second year in a row,neutral,,assistant
+5885,news,OGDCL,Profit by Pakistan Today,2024-08-31,"OGDCL discovers gas condensate in district Sanghar, Sindh",positive,,assistant
+51,news,UBL,TechJuice,2026-10-09,UBL Customers Face Shocking Unauthorized Transactions Losing Millions in Hours,negative,,assistant
+5679,news,PTCL,Business Recorder,2025-03-12,Zarrar Hasham appointed PTCL chairman,neutral,,assistant
+698,announcement,HUBC,PSX,2026-02-20,"Corporate Briefing Session of The Hub Power Company Limited for the half year ended December 31, 2025",neutral,,assistant
+5429,news,OGDCL,The Express Tribune,2024-12-15,"OGDC discovers gas, condensate in K-P",positive,,assistant
+1175,news,OGDCL,Business Recorder,2022-11-22,Oil and Gas Development Company Limited,neutral,,assistant
+5933,news,PTCL,Dawn,2025-10-02,CCP clears merger of PTCL with Telenor,neutral,,assistant
+5733,news,SYSTEMS,Business Recorder,2025-07-24,Pakistan’s Systems Limited explores acquisition in IT and ITES sector,neutral,,assistant
+132,news,LUCKY,CemNet.com,2026-07-08,Lucky Cement explores new Libyan cement plant,neutral,,assistant
+571,news,ENGROH,Investify,2026-10-08,"Engro Holdings reports buyback of 196,676 shares",positive,,assistant
+1541,announcement,PPL,PSX,2022-12-15,Resignation of a Director - Capt. Retd. Muhammad Anwar-ul-Haq,neutral,,assistant
+5237,news,OGDCL,The Nation (Pakistan ),2023-12-28,OGDCL installs water filtration plant in Gorsian village of Gujjar Khan,neutral,,assistant
+373,news,SYSTEMS,Arab News PK,2025-12-12,Systems Limited to acquire Confiz in one of Pakistan’s biggest tech mergers,positive,,assistant
+72,news,ENGROH,Profit by Pakistan Today,2026-07-16,Engro Holdings buys back 2 million shares for about Rs538.1 million,positive,,assistant
+5764,news,UBL,Profit by Pakistan Today,2025-06-14,UBL share split to take effect June 21; face value set to Rs 5,neutral,,assistant
+5258,news,PTCL,ProPakistani,2023-04-19,PTCL Posts 188% Profit Growth in Q1 2023,positive,,assistant
+5458,news,PTCL,The Express Tribune,2024-07-14,Govt shuns legal route for PTCL dues,neutral,,assistant
+5280,news,SYSTEMS,ProPakistani,2023-02-24,"Systems Limited, MAJU Sign MoU for Training & Development of Students",neutral,,assistant
+5875,news,ENGROH,VEON,2024-12-06,VEON and Engro Corp Announce Strategic Partnership for Telecommunications Infrastructure,neutral,assistant: partnership; direction unclear,assistant
+1173,news,OGDCL,ProPakistani,2022-09-09,Govt Finally Approves Appointment of MDs for OGDCL and PPL,neutral,,assistant
+309,news,PTCL,Digital Pakistan,2026-01-26,Pakistan Seeks Settlement of $799M PTCL Dispute,neutral,,assistant
+5621,news,OGDCL,The Express Tribune,2025-03-27,OGDC raises funding for Reko Diq project,neutral,,assistant
+3706,announcement,OGDCL,PSX,2020-01-06,Material Information UCH II Well head gas price,neutral,assistant: gas price notification,assistant
+1210,news,SYSTEMS,ProPakistani,2022-12-03,ASA Microfinance Bank Partners with Systems Limited & NdcTech to Offer Inclusive Financial Services,positive,,assistant
+5288,news,SYSTEMS,The Nation (Pakistan ),2023-07-07,"Systems Limited, its subsidiary win awards",neutral,,assistant
+4243,announcement,HBL,PSX,2018-06-29,Notice of Payment of First Interim Dividend D-2018 (1st Interim),neutral,,assistant
+333,news,PTCL,The Express Tribune,2026-05-12,PTCL warns of 7-day internet disruption,neutral,,assistant
+5227,news,OGDCL,Energy Update,2023-04-29,OGDCL Partners with IHHN to Provide Health Facilities Across Pakistan,neutral,,assistant
+5812,news,PTCL,ProPakistani,2021-07-06,PTCL & CISCO Sign Service Provider Partnership Agreement,neutral,,assistant
+306,news,PTCL,TechJuice,2026-01-02,PTCL Announces Key Board Management Change,neutral,,assistant
+354,news,PTCL,ProPakistani,2026-08-03,Celebrate Independence Day with PTCL Flash Fiber’s Azaadi Offer 2026,neutral,,assistant
+5355,news,HUBC,The News International,2024-06-23,Hubco subsidiary joins hands with Chinese giant BYD to introduce EVs,positive,,assistant
+5296,news,UBL,The Nation (Pakistan ),2023-04-13,UBL partners with AKS IQ to implement advanced anti-money laundering solution,neutral,,assistant
+4703,announcement,SYSTEMS,PSX,2018-02-09,Change of Chief Financial Officer and Company Secretary,neutral,,assistant
+212,news,OGDCL,Business Recorder,2026-06-25,Circular debt plan: OGDCL receives final payment,positive,,assistant
+175,news,OGDCL,Investing.com,2026-04-02,OGDC starts production from Spinwam-1 gas discovery in Pakistan,positive,,assistant
+5518,news,UBL,TechJuice,2024-11-07,Silkbank Receives Board Approval for Merger with UBL,positive,,assistant
+1145,news,HBL,ANI News,2022-10-01,Pakistan's largest private bank HBL 'aided al-Qaeda terror',negative,,assistant
+326,news,PTCL,Dunya News,2026-04-23,PTCL Group posts Rs3.1b profit for first four months of current year,positive,,assistant
+480,news,ENGROH,Investify,2026-10-13,"Engro Holdings reports buyback of 742,601 shares",positive,,assistant
+184,news,OGDCL,Business Recorder,2026-04-23,OGDC accelerates Zin Gas field production/development,positive,,assistant
+1272,announcement,HUBC,PSX,2022-01-18,Declaration of Interim Cash Dividend,positive,,assistant
+366,news,SYSTEMS,Mettis Global,2025-10-15,KTrade tips Systems Limited for 43% gain by June 2026,positive,,assistant
+5580,news,HUBC,ProPakistani,2025-05-03,BYD | MMC Partners with HUBCO Green to Launch Pakistan’s Largest NEV Charging Network,positive,,assistant
+5878,news,OGDCL,Mettis Global,2024-04-09,OGDC strikes gas at Nur West in Sindh,positive,,assistant
+2295,announcement,UBL,PSX,2023-07-07,CANCELLATION OF EXTRAORDINARY GENERAL MEETING OF THE SHAREHOLDERS OF UNITED BANK LIMITED,neutral,,assistant
+55,news,HUBC,Mettis Global,2026-09-28,CPEC plants double Hubco's dividend haul to Rs29bn,positive,,assistant
+221,news,OGDCL,Arab News PK,2026-08-05,Pakistan’s OGDCL signs Canada deal to boost heavy oil production,positive,,assistant
+5683,news,PTCL,EclecticIQ Blog,2025-05-29,Pakistan Telecommunication Company (PTCL) Targeted by Bitter APT During Heightened Regional Conflict,neutral,assistant: cyber threat report,assistant
+5475,news,SEARL,Mettis Global,2024-08-01,SEARL to divest 90.61% stake in Searle Pakistan to IJARA-led consortium,neutral,,assistant
+1205,news,SYSTEMS,Business Recorder,2022-08-24,Systems Limited makes history,positive,,assistant
+216,news,OGDCL,Profit by Pakistan Today,2026-07-02,OGDCL eyes 800-900 MMscfd shale gas production,positive,,assistant
+5213,news,LUCKY,Mettis Global,2023-05-03,Lucky Cement to buy back 7.59% of its shares,positive,,assistant
+5636,news,OGDCL,The Nation (Pakistan ),2025-07-09,"OGDCL boosts oil, gas production at Rajian-05 Well in Chakwal through successful ESP installation",positive,,assistant
+1317,announcement,PPL,PSX,2022-04-28,Provisional Award of Four New Blocks,positive,,assistant
+5312,news,UBL,Pakistan Observer,2023-12-28,UBL Debit Card annual charges 2024; details inside,neutral,,assistant
+5454,news,PTCL,Dawn,2024-05-08,‘PTCL’s buyout of Telenor to stifle competition’,neutral,assistant: criticism of deal,assistant
+5301,news,UBL,Business Recorder,2023-05-13,UBL goes live on Temenos to power digital corporate lending,neutral,,assistant
+5814,news,PTCL,DND,2021-11-28,How to Cancel PTCL DSL Connection - Dispatch News Desk,neutral,,assistant
+2175,announcement,PPL,PSX,2023-10-06,Notice of Rescheduled Annual General Meeting,neutral,,assistant
+5359,news,HUBC,The Express Tribune,2024-08-28,Hubco reveals plans for mineral mining,neutral,,assistant
+54,news,LUCKY,Energy Update,2026-10-07,Lucky Cement-Led Consortium Pre-Qualified for GEPCO Privatisation Due Diligence,neutral,,assistant
+65,news,ENGROH,Profit by Pakistan Today,2026-03-31,"Engro Holdings plans buyback of 45 million shares, seeks shareholder approval",positive,,assistant
+5628,news,OGDCL,Profit by Pakistan Today,2025-04-03,OGDC and PPL’s commitments to Reko Diq take a step forward with feasibility study completion,neutral,assistant: project step; direction unclear,assistant
+1128,news,HBL,ProPakistani,2022-03-09,HBL Tops Banking Mohtasib Consumer Complaint Chart,negative,,assistant
+5302,news,UBL,Pakistan Observer,2023-07-23,United Bank Limited reports strong results for H1’23,positive,,assistant
+5203,news,HBL,Independent News Pakistan,2023-12-01,Habib Bank Ltd reports stellar performance in 9MCY23-INP,positive,,assistant
+5228,news,OGDCL,Business Recorder,2023-05-17,Oil and Gas Development Company Limited,neutral,,assistant
+2254,announcement,SEARL,PSX,2023-08-10,TSCL-Right Shares Offering Document REVOKED,neutral,,assistant
+5929,news,PPL,Dawn,2025-11-21,"PPL says not creating artificial island, building setup to support marshy area drilling operations",neutral,,assistant
+699,announcement,HUBC,PSX,2026-02-16,"Board Meeting for the Half Year Ended December 31, 2025 - The Hub Power Company Limited",neutral,,assistant
+79,news,HBL,myRepublica,2025-11-03,Pakistan's Habib Bank officially exits from Himalayan Bank,neutral,,assistant
+5740,news,SYSTEMS,| Associated Press Of Pakistan,2025-10-02,CCP approves Systems Ltd’s acquisition of BAT SAA Services,positive,,assistant
+1039,news,HBL,Profit by Pakistan Today,2021-05-06,HBL enables e-commerce transactions on PayPak cards,neutral,,assistant
+5794,news,HBL,Dawn,2021-10-10,"HBL, BoP offer insured crop production loans",neutral,,assistant
+5337,news,HBL,Mettis Global,2024-09-21,HBL invests in Pakistan's first Shariah-compliant green energy fund,neutral,,assistant
+391,news,SYSTEMS,Business Recorder,2026-09-05,"Systems Ltd sees sustained growth from AI, MENA and Confiz synergies",positive,,assistant
+5238,news,OGDCL,The News International,2023-12-10,"PSDF, OGDCL to impart skills training to youth",neutral,,assistant
+5909,news,OGDCL,Offshore Engineer Magazine,2025-04-11,Pakistan’s OGDC to Start Production at ADNOC’s Offshore Block by 2027,positive,,assistant
+405,news,UBL,Investify,2026-10-07,"UBL schedules board meeting for October 16, 2026",neutral,,assistant
+3619,announcement,UBL,PSX,2020-10-29,"Transmission of Quarterly Report for the Period Ended September 30, 2020 - United Bank Limited",neutral,,assistant
+1204,news,SYSTEMS,Digital Pakistan,2022-07-02,Systems Limited Collaborates With IBM To Host Transcend 2022,neutral,,assistant
+134,news,LUCKY,CemNet.com,2026-08-11,Lucky Cement reports strong earnings despite quarterly decline,positive,"assistant: mixed: strong earnings, quarterly decline",assistant
+114,news,HUBC,TechJuice,2026-10-08,Hub Power FY26 Profit Hits Rs. 48.6 Billion on Stronger BYD Contribution,positive,,assistant
+5488,news,SYSTEMS,Islamabad Scene,2024-08-17,Mobilink Bank partners with Systems Limited to enhance digital banking experience in Pakistan,positive,,assistant
+5286,news,SYSTEMS,ProPakistani,2023-06-13,Systems Limited and IBM Showcase Cutting-Edge Technology at ‘Go Limitless’,neutral,,assistant
+567,news,ENGROH,The Express Tribune,2020-04-25,Engro Corporation profit declines 9.5%,negative,,assistant
+1074,news,OGDCL,Daily Times,2021-05-28,OGDCL injects 12 more wells in production gathering system in nine months,positive,,assistant
+342,news,PTCL,ProPakistani,2026-07-03,Nadeem Khan Appointed as CEO PTCL,neutral,,assistant
+5670,news,PTCL,The Express Tribune,2025-02-14,PTCL incurs Rs14.4b consolidated loss,negative,,assistant
+5489,news,"PTCL,SYSTEMS",Business Recorder,2024-10-26,PTCL partners with Systems Ltd at GITEX 2024,neutral,,assistant
+49,news,UBL,Business Recorder,2026-10-07,Nehal greets UBL-UATC partnership to expand farm mechanisation,neutral,,assistant
+357,news,PTCL,TechJuice,2026-08-29,PTCL Secures Five Awards at ‘Dragons of Pakistan 2026’,neutral,,assistant
+1187,news,PTCL,ProPakistani,2022-05-21,PTCL Appoints Mohsin Mushtaq Chandna as New Chairman,neutral,,assistant
+5691,news,PTCL,ProPakistani,2025-06-25,"PTCL, Telco Integrators, and Kacific Join Forces to Deliver Nationwide Connectivity Through Satellite Services",neutral,,assistant
+376,news,SYSTEMS,Mettis Global,2025-12-12,Systems Limited sets stage for Confiz takeover,positive,,assistant
+142,news,OGDCL,The Express Tribune,2025-12-11,"OGDCL unveils new oil, gas reserves in K-P",positive,,assistant
+5430,news,OGDCL,The Express Tribune,2024-12-18,OGDCL revives heavy oil well in Chakwal,positive,,assistant
+5,news,ENGROH,Digital Pakistan,2026-09-23,Junaid Iqbal Named Engro Corporation CEO-Designate,neutral,,assistant
+282,news,PPL,Dawn,2026-08-18,Pakistan Petroleum Limited announces gas and condensate discovery in Sindh's Sujawal,positive,,assistant
+364,news,SYSTEMS,Business Recorder,2025-10-28,"Pakistan’s Systems Limited sets sights on Europe, US for next phase of growth",neutral,,assistant
+5300,news,UBL,ProPakistani,2023-04-29,UBL Considering Merger with Silkbank,neutral,,assistant
+368,news,SYSTEMS,Retail Banker International,2025-10-17,Finshape partners with Systems Limited to enhance GCC digital banking,positive,,assistant
+5868,news,ENGROH,The News International,2024-05-08,"Engro Corp, Dawood Hercules agree to restructuring deal",neutral,,assistant
+5342,news,HBL,TechJuice,2024-11-18,High-Balance Account Holders to Pay Monthly Fees at HBL and BOP,neutral,,assistant
+5882,news,OGDCL,Mettis Global,2024-08-20,"OGDC, POL discovers hydrocarbon in Kohat",positive,,assistant
+5315,news,ENGROH,Mettis Global,2024-02-01,"Ahsan Zafar Syed appointed as President, CEO Designate of Engro Corporation",neutral,,assistant
+1063,news,LUCKY,Biz Today,2021-08-29,Lucky Cement awarded for Best Corporate Report by ICAP/ICMAP,neutral,,assistant
+5468,news,PTCL,TechJuice,2024-10-25,Zong Raises Concerns over PTCL’s Acquisition of Telenor and Orion Towers amid CCP review,neutral,assistant: competitor opposition,assistant
+157,news,UBL,Profit by Pakistan Today,2026-01-07,UBL becomes Pakistan’s largest listed company with $4 billion market cap,positive,,assistant
+5606,news,LUCKY,Profit by Pakistan Today,2025-06-20,Lucky Cement confirms Iraq plant fully operational after drone attack rumour,neutral,assistant: rumour denial,assistant
+26,news,OGDCL,Simply Wall Street,2026-10-08,Oil and Gas Development (KASE:OGDC) - Stock Analysis,neutral,,assistant
+3525,announcement,OGDCL,PSX,2020-10-29,"Financial Results for the period ended September 30, 2020",neutral,,assistant
+3916,announcement,SEARL,PSX,2019-10-01,Financial Results for the Year Ended 2019-06-30 REVOKED,neutral,,assistant
+5526,news,UBL,Business Recorder,2025-01-01,"Economic revival efforts: UBL arranges $300m loan via UAE, Bahrain branches",neutral,,assistant
+1136,news,HBL,The Express Tribune,2022-08-24,HBL chairman to address SCO event in Tashkent,neutral,,assistant
+1492,announcement,LUCKY,PSX,2022-10-17,Purchase (Buy-Back) by Lucky Cement Limited of its own shares 0n 14.10.2022,positive,,assistant
+5853,news,LUCKY,TradingView,2023-07-27,Lucky Cement Ltd. Financial Statements – PSX:LUCK,neutral,,assistant
+5354,news,HUBC,Business Recorder,2024-06-22,Chinese giant BYD partners with HUBCO subsidiary to introduce EVs in Pakistan,positive,,assistant
+1172,news,OGDCL,The Express Tribune,2022-09-25,OGDC’s profit surges 46% to Rs134 billion,positive,,assistant
+5721,news,SEARL,Mettis Global,2025-01-17,"CCP approves ICPL, NPL's 90.61% stake acquisition in Searle Pakistan",neutral,,assistant
+80,news,HBL,The News Pakistan,2026-02-19,HBL unveils refreshed brand identity,neutral,,assistant
+233,news,OGDCL,Upstream Online,2026-09-03,Baker Hughes scoops Pakistan prize from OGDC,neutral,,assistant
+5822,news,UBL,ProPakistani,2021-12-02,UBL Partners with U Microfinance Bank Limited to Promote Financial Inclusion in Pakistan,neutral,,assistant
+5665,news,PTCL,Independent News Pakistan,2025-01-04,Flash fiber expansion drives growth in PTCL’s broadband segment-INP,positive,,assistant
+5922,news,PPL,The News International,2025-05-31,Petroleum minister makes first official visit to PPL,neutral,,assistant
+5663,news,OGDCL,Drilling Contractor,2025-12-12,OGDCL reports discovery at Baragzai X-01 well in Nashpa Block,positive,,assistant
+10,news,HBL,Mettis Global,2026-10-01,HBL PMI: Weaker New Orders Weigh on Manufacturing Activity,neutral,"assistant: HBL-sponsored PMI index, not the bank",assistant
+155,news,OGDCL,The Express Tribune,2026-01-02,"OGDCL announces major oil, gas discovery in KP’s Kohat district",positive,,assistant
+43,news,PTCL,TechJuice,2026-10-07,PTCL Launches Flash Fiber Azaadi Offer 2026 With Free SHOQ TV Box,neutral,,assistant
+5782,news,UBL,ProPakistani,2025-11-26,Bestway Group and UBL Donate Rs 550 Million to LUMS to Support Education and Leadership Development,neutral,,assistant
+5770,news,UBL,ProPakistani,2025-07-17,UBL Branches Will Now Remain Open Even on Sundays,neutral,,assistant
+173,news,OGDCL,ProPakistani,2026-02-18,OGDC Signs Deal With French Company to Unlock $460 Million From Mature Oil Fields,positive,,assistant
+5385,news,LUCKY,Mettis Global,2024-01-27,Lucky Cement’s profits soar by 2.15x in 1HFY24,positive,,assistant
+288,news,PTCL,The Nation (Pakistan ),2025-10-16,"PTCL restores submarine cable, Karachi still faces slow internet",neutral,,assistant
+1088,news,PTCL,Biz Today,2021-06-04,PTCL signs MoU with NUCES to improve Customer Experience,neutral,,assistant
+5360,news,HUBC,cpecinfo.com,2024-09-23,BYD and Hubco Partner to Launch Pakistan’s First Electric Vehicle Assembly Plant,positive,,assistant
+5384,news,LUCKY,TradingView,2024-01-10,Lucky Cement Ltd. Income Statement – PSX:LUCK,neutral,,assistant
+5821,news,UBL,ProPakistani,2021-08-05,UBL Subscribes to Rs. 2.5 Billion Worth Term Finance Certificate Issued by PMRCL,neutral,,assistant
+1190,news,PTCL,ProPakistani,2022-07-19,PTCL Posts 38.8% Profit Growth in H1 2022,positive,,assistant
+5767,news,UBL,Mettis Global,2025-07-18,UBL branches now open on Sundays,neutral,,assistant
+5260,news,PTCL,ProPakistani,2023-06-04,PTCL Recognized as The Most Facilitating Employer at NUST Placement Recognition Awards 2023,neutral,,assistant
+4297,announcement,PPL,PSX,2018-04-30,Notice of Payment of Interim Dividend,neutral,,assistant
+809,announcement,PPL,PSX,2026-07-30,Discovery of Hydrocarbons from Exploratory Well Rahi X-1 in PPL Operated Shah Bandar Exploration License,positive,,assistant
+5730,news,SYSTEMS,TechJuice,2025-05-24,Systems Limited Suspends Trading on PSX Due to Stock Split,neutral,,assistant
+5750,news,UBL,ProPakistani,2025-03-12,Silkbank is now UBL as SBP Approves Merger,positive,,assistant
+5542,news,ENGROH,Yahoo Finance Singapore,2025-08-15,"EnGro Corporation Limited (S44.SI) stock price, news, quote and history - Yahoo Finance",neutral,,assistant
+848,announcement,PPL,PSX,2026-01-01,"Discovery of Hydrocarbons from Exploratory Well Baragzai X01 Slant from Datta Formation, Nashpa Block",positive,,assistant
+1164,news,LUCKY,Biz Today,2022-10-05,Lucky Cement selects Zong 4G as its new telecommunications partner,neutral,,assistant
+335,news,PTCL,The Express Tribune,2026-05-11,PTCL warns of internet disruption during evenings from May 11-18,neutral,,assistant
+3151,announcement,LUCKY,PSX,2021-09-03,NOTICE OF AGM - 2021 OF LUCKY CEMENT LIMITED,neutral,,assistant
+1188,news,PTCL,ProPakistani,2022-07-08,PTCL to Provide ICT Services to DHA Phase 8 Karachi,positive,,assistant
+4442,announcement,SYSTEMS,PSX,2025-04-10,Investor Briefing Presentation FY 2024,neutral,,assistant
+5920,news,PPL,ProPakistani,2025-02-15,PPL Executes Agreements for Sui Gas Field Operations,positive,,assistant
+108,news,HUBC,Profit by Pakistan Today,2026-04-23,HUBCO profit falls 3% as higher tax outlay offsets strong operating gains,negative,,assistant
+200,news,OGDCL,ProPakistani,2026-04-14,OGDCL Opens Applications for Management Trainee Program 2026,neutral,,assistant
+285,news,OGDCL,Profit by Pakistan Today,2026-08-22,"Govt approves independent director appointments for PPL, OGDCL boards",neutral,,assistant
+1038,news,HBL,Global Village Space,2021-05-13,HBL: Pakistani Bank with a China Vision,neutral,,assistant
+5310,news,UBL,The Nation (Pakistan ),2023-12-15,UBL wins PSX’s ‘Top Companies of the Year’ award,neutral,,assistant
+4705,announcement,SYSTEMS,PSX,2018-01-17,Sale of Shares by Chairman's Spouse,negative,,assistant
+259,news,OGDCL,The Nation (Pakistan ),2026-09-23,OGDCL surge to second as President’s Trophy second round ends,neutral,,assistant
+327,news,PTCL,ProPakistani,2026-05-01,PTCL Refutes News of Potential Change in the Investment Position of e& in Pakistan,neutral,,assistant
+1181,news,PTCL,The Express Tribune,2022-01-26,PTCL Collaboration with Huawei on Learning & Development Initiatives,neutral,,assistant
+5419,news,OGDCL,Profit by Pakistan Today,2024-08-07,OGDCL discovers gas condensate in Kohat district,positive,,assistant
+1041,news,HBL,Dawn,2021-09-25,Finja Debit Card holders get access to HBL’s ATM network,neutral,,assistant
+5544,news,HBL,Reuters,2025-02-15,"HBL, S&P Global launch Pakistan's first manufacturing PMI",neutral,"assistant: HBL-sponsored PMI index, not the bank",assistant
+359,news,PTCL,TechJuice,2026-08-28,PTCL and WWF Join Hands for ‘Plant for Pakistan’ Tree Plantation Drive,neutral,,assistant
+5368,news,HUBC,Business Recorder,2024-10-12,Accelerated expiry: Hubco initiates negotiated settlement pact,neutral,assistant: early settlement; mixed,assistant
+360,news,PTCL,ProPakistani,2026-08-08,"PTCL, PPAF Mark Pakistan’s 79th Independence Day by Providing Safe Drinking Water to 150,000 People",neutral,,assistant
+5743,news,UBL,Profit by Pakistan Today,2025-02-03,UBL crosses Rs500 billion market cap with 125.32% 1-year gain,positive,,assistant
+5056,announcement,ENGROH,PSX,2018-04-25,REOPENING OF REGISTER OF MEMBERS,neutral,,assistant
+5569,news,HUBC,Business Recorder,2025-01-22,"HUBCO Green launches its first EV Charging Station at Ocean Mall, Karachi",positive,,assistant
+3444,announcement,UBL,PSX,2021-03-26,Newspaper Clippings of Addendum to Notice of 62nd AGM of United Bank Limited,neutral,,assistant
+5442,news,PPL,Business Recorder,2024-11-30,Pakistan Petroleum Limited announces new oil & gas discovery in Sujawal,positive,,assistant
+193,news,OGDCL,The Express Tribune,2026-04-16,"OGDC announces major oil, gas discovery in K-P's Kohat",positive,,assistant
+5243,news,PPL,TradingView,2023-05-07,Technical Analysis of Pakistan Petroleum Limited (PSX:PPL),neutral,,assistant
+5890,news,PPL,RADIO PAKISTAN,2024-03-08,"FWO, PPL sign agreement for exploration of minerals",neutral,,assistant
+5473,news,SEARL,Mettis Global,2024-04-18,Searle Company explores funding options for subsidiary,neutral,,assistant
+241,news,OGDCL,Seeking Alpha,2026-09-04,Baker Hughes wins contract from Pakistan's OGDC to maximize existing well production (BKR:NASDAQ),neutral,assistant: about Baker Hughes,assistant
+5685,news,PTCL,Biz Today,2025-05-28,PTCL Group Partners with Mercantile for iPhone 16 Rollout in Pakistan,neutral,,assistant
+3673,announcement,HUBC,PSX,2020-02-27,"Transmission of Half Yearly/ 2nd Quarter Report for the Period Ended Dec 31, 2019",neutral,,assistant
+355,news,PTCL,ProPakistani,2026-08-01,PTCL Board Approves Bid to Buy Majority Stake in Undisclosed Firm,neutral,,assistant
+5914,news,OGDCL,Profit by Pakistan Today,2025-08-27,OGDCL receives second Rs7.725 billion interest installment under circular debt plan,positive,,assistant
+96,news,HUBC,ProPakistani,2025-11-04,"HUBCO’s Thar Coal Plants Reach Project Completion Under CPEC, Set to Reward Shareholders",positive,,assistant
+5827,news,UBL,ProPakistani,2022-04-21,UBL Overtakes HBL as the Most Profitable Bank in Pakistan,positive,,assistant
+1437,announcement,HUBC,PSX,2022-10-03,Declaration of Interim Cash Dividend - The Hub Power Company Limited,positive,,assistant
+1185,news,PTCL,Profit by Pakistan Today,2022-03-15,PTCL requests NEPRA for revision in power tariff,neutral,,assistant
+403,news,UBL,Digital Pakistan,2026-08-28,UBL Shareholders Approve Rs22bn Khushhali Investment,neutral,,assistant
+1084,news,PTCL,Pakistan Today,2021-01-11,"Two and a half years after applying, PTCL's licence has still not been renewed",negative,assistant: regulatory delay,assistant
+101,news,LUCKY,Business Recorder,2025-12-20,PIA privatisation: Lucky Cement gets board nod to bid,neutral,,assistant
+203,news,OGDCL,The Express Tribune,2026-06-05,"OGDC strikes oil, gas in Sanghar well",positive,,assistant
+1090,news,PTCL,TechJuice,2021-09-15,PTCL Group joins hands with NOWPDP for Justuju Internship Program for Persons with Disabilities,neutral,,assistant
+5272,news,PTCL,Aaj English TV,2023-12-15,PTCL acquires Telenor Pakistan,neutral,,assistant
+5502,news,UBL,ProPakistani,2024-06-05,UBL Officially Launches Its Currency Exchange Operations,neutral,,assistant
+5803,news,OGDCL,Dawn,2021-08-18,"OGDC awarded five oil, gas exploration licences",positive,,assistant
+5752,news,UBL,Business Recorder,2025-04-17,UBL profit jumps 124% YoY to Rs36.11bn in Q1 of 2025,positive,,assistant
+5456,news,PTCL,ProPakistani,2024-05-03,Here’s Why PTCL is Shutting Down Charji Services,neutral,,assistant
+5901,news,UBL,The Nation (Pakistan ),2024-12-18,UBL unveils Visa Premium Plus Debit Card,neutral,,assistant
+5357,news,HUBC,ProPakistani,2024-06-22,HUBCO Subsidiary Partners With China’s BYD to Launch Electric Vehicles in Pakistan,positive,,assistant
+5762,news,UBL,TechJuice,2025-05-04,UBL Offers Easy Installment Plans for Suzuki Swift,neutral,,assistant
+5075,announcement,ENGROH,PSX,2024-05-31,Notice of the Extra Ordinary General Meeting (Published copies),neutral,,assistant
+1146,news,HBL,Profit by Pakistan Today,2022-09-30,HBL to contest allegations in terror financing case in US,negative,,assistant
+180,news,OGDCL,Profit by Pakistan Today,2026-03-26,"OGDC foils Sindh oil theft operation, seizes illegal refinery and stolen crude",neutral,,assistant
+5908,news,OGDCL,ProPakistani,2025-01-10,"OGDC Appoints Ahmed Hayat Lak As Managing Director, CEO",neutral,,assistant
+5763,news,UBL,ProPakistani,2025-05-04,UBL Announces Easy Installment Plans for Suzuki Swift,neutral,,assistant
+1057,news,LUCKY,Business Recorder,2021-02-11,Lucky Cement Limited,neutral,,assistant
+5804,news,OGDCL,Business Recorder,2021-12-07,OGDCL deposits funds to carry out social welfare activities in Lakki Marwat,neutral,,assistant
+1153,news,HUBC,Profit by Pakistan Today,2022-07-23,"Eni sale: Law ministry finds HUBCO undertaking ‘inadequate’, questions petroleum division’s intent",negative,,assistant
+399,news,UBL,Digital Pakistan,2026-04-18,UBL Posts Record Quarterly Profit Crossing Rs100 Billion,positive,,assistant
+3278,announcement,HBL,PSX,2021-03-12,"De-listing of Privately Placed Term Finance Certificates of Habib Bank Limited (""HBLTFC"")",neutral,,assistant
+202,news,OGDCL,Dawn,2026-06-09,OGDC’s strategic drive for sustainable growth and responsible value creation,neutral,,assistant
+1222,news,UBL,ProPakistani,2022-10-20,BuiltByHer 3.0 Hackathon Funded by UBL in Collaboration with LMKT & NICK Announces Winning Female Entrepreneurs,neutral,,assistant
+5232,news,OGDCL,The Express Tribune,2023-08-12,Cabinet revives search for OGDCL managing director,neutral,,assistant
+5624,news,OGDCL,Dawn,2025-04-05,"OGDCL, Mari make new discoveries",positive,,assistant
+5398,news,LUCKY,Business Recorder,2024-10-23,Lucky Cement wins top BCR award,neutral,,assistant
+5869,news,ENGROH,Aaj English TV,2024-05-07,Engro Corp gets in-principle board approval for restructuring,neutral,,assistant
+5911,news,OGDCL,Profit by Pakistan Today,2025-06-28,"Pakistan Oilfields, OGDCL announce hydrocarbon production in KP’s Karak district",positive,,assistant
+5872,news,ENGROH,Business Recorder,2024-10-31,Engro Corp reports solid 9-month results,positive,,assistant
+50,news,UBL,ProPakistani,2026-09-22,UBL Selects Euronet as POS Acquiring Processor to Accelerate Digital Payments Growth,neutral,,assistant
+5218,news,LUCKY,ProPakistani,2023-05-19,Lucky Cement to Expand Production in Iraq by 1.82 Million Tons,positive,,assistant
+24,news,OGDCL,Business Recorder,2026-09-30,"PINSTECH, OGDCL sign contract",neutral,,assistant
+118,news,LUCKY,CemNet.com,2025-12-04,UTIS and Lucky Cement partner to deploy advanced UC3® decarbonisation technology,neutral,,assistant
+5535,news,ENGROH,TradingView,2025-03-21,Technical Analysis of Engro Holdings Limited (PSX:ENGROH),neutral,,assistant
+5689,news,PTCL,The Express Tribune,2025-06-04,PTCL partners with DWP Technologies to upgrade its data centres,neutral,,assistant
+249,news,OGDCL,TechJuice,2026-09-02,OGDC-Led Venture Confirms Fresh Gas Discovery in KP’s TAL Block,positive,,assistant
+5470,news,PTCL,PhoneWorld,2024-12-03,"PTCL Partners with Mumtaz City to Empower 2,000 Homes with its Flagship High-Speed Internet ‘Flash Fiber’",neutral,,assistant
+5891,news,PPL,Independent News Pakistan,2024-05-07,"PPL Adhi Field’s operational parameters, safety protocols inspected Breaking",neutral,,assistant
+5746,news,UBL,Digital Pakistan,2025-03-10,"Digital Payments Boost Agriculture With UBL, Digitt+",neutral,,assistant
+5436,news,PPL,Reuters,2024-07-06,Pakistan petroleum dealers strike over new taxes,neutral,"assistant: fuel dealers, not the company",assistant
+5854,news,OGDCL,LUMS,2023-06-14,LUMS and OGDCL sign MoU for an Executive Education Collaboration,neutral,,assistant
+5553,news,HBL,IGN Pakistan,2025-07-16,Konnect by HBL - Aur Khelo Valorant Tournament Grand Final,neutral,,assistant
+5373,news,HUBC,Profit by Pakistan Today,2024-10-18,HUBCO subsidiary partners with Chinese BYD to manufacture EVs in Pakistan,positive,,assistant
+5449,news,PTCL,ProPakistani,2024-04-02,PTCL Appoints Captain (Retd) Muhammad Mahmood As Chairman,neutral,,assistant
+1135,news,HBL,Dawn,2022-08-22,Alvi orders HBL to compensate defrauded depositors,negative,,assistant
+317,news,PTCL,Dawn,2026-02-26,PTCL Group posts loss of Rs9.7bn in 2025,negative,,assistant
+189,news,OGDCL,Business Recorder,2026-04-25,Circular debt plan: OGDC receives 10th interest payment,positive,,assistant
+2408,announcement,OGDCL,PSX,2024-05-17,Production Enhnacement at Nashpa Well-10,positive,,assistant
+5267,news,PTCL,The Nation (Pakistan ),2023-08-31,PTCL approves acquisition of Telenor Pakistan,neutral,,assistant
+4589,announcement,SYSTEMS,PSX,2022-03-28,Invertor Briefing,neutral,,assistant
+5726,news,SYSTEMS,Business Recorder,2025-03-25,Systems Limited announces 5-for-1 stock split,neutral,,assistant
+5768,news,UBL,Digital Pakistan,2025-07-20,UBL Becomes First Pakistani Bank to Launch Sunday Banking,neutral,,assistant
+5765,news,UBL,Mettis Global,2025-07-12,UBL doubles profit to Rs65bn in 1HCY25,positive,,assistant
+5299,news,UBL,Profit by Pakistan Today,2023-04-04,"In surprise move, Shazad Dada is replaced as President and CEO of UBL",negative,assistant: surprise CEO replacement,assistant
+1125,news,HBL,ProPakistani,2022-01-05,HBL’s Online System Goes Down For The Millionth Time,negative,,assistant
+5391,news,"LUCKY,UBL",ProPakistani,2024-06-27,UBL Extends Rs. 8 Billion Standby Letter of Credit Facility to Lucky Cement,neutral,,assistant
+937,announcement,SEARL,PSX,2025-11-21,Corporate Briefing Session for the year 2025,neutral,,assistant
+34,news,OGDCL,24 News HD,2026-10-02,Table-toppers SBP edge OGDCL by four wickets for second win,neutral,,assistant
+5477,news,SEARL,ProPakistani,2024-08-01,SEARL to Sell its Entire Shareholding in Searle Pakistan Limited,neutral,,assistant
+2748,announcement,UBL,PSX,2024-12-09,Notice of Extraordinary General Meeting of United Bank Limited,neutral,,assistant
+5788,news,ENGROH,Global Village Space,2021-04-23,"Engro Corp’s billion-dollar project to generate 50,000 jobs",positive,,assistant
+5187,news,SYSTEMS,Investify,2026-10-14,SYS Technical Analysis - Systems Ltd,neutral,,assistant
+116,news,LUCKY,Mettis Global,2025-10-29,Lucky Cement’s bottom line booms in Q1FY26,positive,,assistant
+5912,news,OGDCL,Drilling Contractor,2025-08-05,"OGDCL makes discovery at Chakar–1 exploratory well, Pakistan",positive,,assistant
+5509,news,UBL,Independent News Pakistan,2024-07-02,UBL records Rs 15.5 bn profit in 1QCY24-INP,positive,,assistant
+1150,news,HUBC,Business Recorder,2022-03-05,"Hubco's Narowal Plant engines develop fault, electricity generation halted",negative,,assistant
+5925,news,PPL,Profit by Pakistan Today,2025-05-31,Petroleum minister reviews PPL’s operations and performance,neutral,,assistant
+5883,news,OGDCL,Geo News,2024-08-13,OGDCL starts gas production from Nur West Well-1 in Sujawal,positive,,assistant
+5476,news,SEARL,Trade Chronicle,2024-08-22,"Topline Securities (Pakistan Pharma Invest 2024) – Searle Company, moving forward",neutral,,assistant
+346,news,PTCL,Profit by Pakistan Today,2026-07-03,"PTCL appoints Mohammad Nadeem Khan as CEO after management, board changes",neutral,,assistant
+5268,news,PTCL,Pakistan Observer,2023-10-14,PTCL decides to monetize 12 Non-core assets,neutral,,assistant
+111,news,HUBC,ProPakistani,2026-08-28,Hub Power FY26 Profit Hits Rs. 50 Billion on Stronger BYD Contribution,positive,,assistant
+5640,news,OGDCL,ProPakistani,2025-08-31,Oil and Gas Development Company Limited Launches New Logo as #OGDCTheEnergy Trends on X,neutral,,assistant
+586,announcement,ENGROH,PSX,2026-08-27,Revised Presentation for Corporate Briefing Session - Engro Holdings Limited,neutral,,assistant
+5734,news,SYSTEMS,Profit by Pakistan Today,2025-07-24,Systems Limited explores potential acquisition of IT and IT-enabled services business,neutral,,assistant
+337,news,PTCL,Geo News,2026-05-11,Internet users may face 'degraded' connectivity: PTCL,neutral,,assistant
+1076,news,PPL,Drilling Contractor,2021-09-01,ADNOC awards Abu Dhabi offshore exploration block to consortium led by Pakistan Petroleum,positive,,assistant
+1001,announcement,UBL,PSX,2026-02-25,Financial Results for the Year Ended 31 December 2025 REVOKED,neutral,,assistant
+1116,news,UBL,The Nation (Pakistan ),2021-12-08,PriceOye.pk partners with United Bank to provide BNPL payment option to credit card users of UBL,neutral,,assistant
+5517,news,UBL,Profit by Pakistan Today,2024-11-07,Silkbank accords in-principle approval for merger with UBL,positive,,assistant
+94,news,HUBC,Mettis Global,2025-10-31,"Hub Power 's 1QFY26 profit declines 35%, yet declares Rs5/share dividend",neutral,assistant: profit down but dividend declared: mixed,assistant
+5246,news,PPL,Business Recorder,2023-09-29,Pakistan Petroleum Limited,neutral,,assistant
+270,news,PPL,Energies Media,2026-01-17,"Pakistan Petroleum plans first-ever offshore oil drilling campaign, targeting spud in 2026",neutral,,assistant
+4,news,ENGROH,Investify,2026-10-02,"Engro Holdings reports purchase of 769,746 shares under its buyback",positive,,assistant
+86,news,UBL,ProPakistani,2026-05-03,UBL Maintained Lead as Most Profitable Bank in 2026 So Far,positive,,assistant
+194,news,OGDCL,Profit by Pakistan Today,2026-04-19,"OGDC oil production crosses 40,000 barrels per day after over six years",positive,,assistant
+1167,news,OGDCL,Mettis Global,2022-04-02,OGDCL makes four discoveries in 1H of FY22,positive,,assistant
+5879,news,OGDCL,The Nation (Pakistan ),2024-04-09,OGDCL finds new gas reserves in Sindh,positive,,assistant
+5639,news,OGDCL,The Nation (Pakistan ),2025-09-02,Oil and Gas Development Company launches new logo,neutral,,assistant
+1113,news,UBL,Profit by Pakistan Today,2021-06-28,UBL discards its little known Swiss subsidiary,neutral,,assistant
+5605,news,LUCKY,ABB,2025-06-24,Powering progress: ABB’s Is-limiters enhance Lucky Cement’s production,neutral,,assistant
+4403,announcement,SYSTEMS,PSX,2026-05-25,"Credit of Final Cash Dividend for the Year Ended December 31, 2025",neutral,,assistant
+745,announcement,OGDCL,PSX,2026-06-24,RECEIPT OF TWELFTH AND FINAL INTEREST PAYMENT UNDER TERM FINANCE CERTIFICATES (TFCs) BY POWER HOLDING LIMITED,positive,,assistant
+563,news,HUBC,Profit by Pakistan Today,2018-10-19,Hubco appoints Ruhail Mohammad as CEO of Hub Power Holdings Ltd,neutral,,assistant
+334,news,PTCL,Dawn,2026-05-11,PTCL users may face internet disruption during evening hours from May 11-18,neutral,,assistant
+502,news,SYSTEMS,Investify,2026-10-07,"SYS Insider Buy: Systems Limited senior management director reports purchase of 2,000 shares",positive,,assistant
+5277,news,SEARL,ProPakistani,2023-07-13,The Searle Company to Manufacture Denosumab Biosimilars Drugs in Pakistan,positive,,assistant
+5264,news,PTCL,ProPakistani,2023-08-08,PTCL Flash Fiber Users Get Exclusive Access to 50 More HD Channels on PTCL Smart TV,neutral,,assistant
+3165,announcement,OGDCL,PSX,2021-10-28,"RESOLUTIONS PASSED BY THE SHAREHOLDERS IN 24th ANNUAL GENERAL MEETING HELD ON OCTOBER 28, 2021",neutral,,assistant
+5833,news,LUCKY,The Express Tribune,2023-01-01,Lucky Cement activates 34MW solar plant,positive,,assistant
+1171,news,OGDCL,Profit by Pakistan Today,2022-07-05,OGDCL headquarter remains closed in protest,neutral,assistant: labour protest,assistant
+806,announcement,PPL,PSX,2026-08-11,Calling off the Extraordinary General Meeting 2026,neutral,,assistant
+1843,announcement,PPL,PSX,2023-05-10,Notice to Shareholders - Unclaimed Dividends,neutral,,assistant
+4436,announcement,SYSTEMS,PSX,2025-05-21,SYS | Systems Limited NOTICE OF BOOKCLOSURE FOR SUB-DIVISION OF SHARES OF SYSTEMS LIMITED,neutral,,assistant
+5439,news,PPL,ProPakistani,2024-10-15,Pakistan Petroleum Commences Oil and Gas Production in Potohar Region,positive,,assistant
+5329,news,HBL,Profit by Pakistan Today,2024-03-07,HBL CEO likely to head PM Sharif's finance team,neutral,,assistant
+3524,announcement,OGDCL,PSX,2020-10-29,"Transmission of Quarterly Report for period ended September 30, 2020",neutral,,assistant
+275,news,PPL,Gulf News,2026-03-24,"Pakistan Petroleum Limited celebrates 75 years of energy leadership, global expansion",neutral,,assistant
+1270,announcement,HUBC,PSX,2022-01-21,Publication of Notice of Dividend and Book Closure - The Hub Power Company Limited,neutral,,assistant
+147,news,OGDCL,TechJuice,2025-11-26,OGDC Assures Investors Barrick Gold’s Restructuring Will Not Affect Reko Diq Project,neutral,,assistant
+5835,news,OGDCL,Mettis Global,2022-06-16,OGDC discovers gas from Umair South East-1 well in Guddu block,positive,,assistant
+5522,news,UBL,ProPakistani,2024-12-04,UBL Gets Board Approval to Merge With Silkbank,positive,,assistant
+269,news,PPL,Business Recorder,2026-01-10,Pakistan Petroleum appoints Mirza Nasiruddin Mashhood as director,neutral,,assistant
+5693,news,PTCL,Dawn,2025-07-14,PTCL’s financial woes deepen,negative,,assistant
+46,news,PTCL,TechJuice,2026-10-09,"Calls Between Ufone, Telenor, PTCL Now Treated as On-Net Minutes",neutral,,assistant
+5381,news,HUBC,Profit by Pakistan Today,2024-12-06,Hub Power Holdings signs deal for 50% stake in Mega Motor,neutral,,assistant
+2293,announcement,UBL,PSX,2023-07-21,Advertisement regarding Book Closure for 2nd Interim Cash Dividend (D-54) of UBL (Prior to Publication),neutral,,assistant
+5294,news,UBL,Mettis Global,2023-04-04,"UBL appoints Muhammad Jawaid Iqbal as President, CEO",neutral,,assistant
+349,news,PTCL,| Associated Press Of Pakistan,2026-07-10,"PTCL Flash Fiber surpasses 900,000 subscribers, reinforcing leadership in Pakistan's fiber broadband market",positive,,assistant
+1124,news,HBL,ProPakistani,2022-01-21,HBL Brings in German CTO to Fix its Downtime Problems,neutral,assistant: downtime problems,assistant
+314,news,PTCL,Profit by Pakistan Today,2026-01-14,Senate panel concerned over hefty fee paid to bureaucrats on PTCL board in US dollars,neutral,,assistant
+229,news,OGDCL,The Express Tribune,2026-09-03,OGDC turns to US firm to boost oil output,positive,,assistant
+5873,news,ENGROH,Arab News PK,2024-12-11,Pakistan’s largest conglomerate Engro Corp. eyes tower sharing expansion with Veon tie-up,neutral,,assistant
+191,news,OGDCL,Dawn,2026-05-01,Production curbs hit OGDCL profit,negative,,assistant
+818,announcement,PPL,PSX,2026-05-26,Credit of 3rd Interim Dividend 2025-26,neutral,,assistant
+5427,news,OGDCL,The Nation (Pakistan ),2024-12-18,"OGDCL revives heavy oil well in Chakwal, enhances production at Rajian Oil Field",positive,,assistant
+1168,news,OGDCL,Business Recorder,2022-06-25,Oil and Gas Development Company Limited,neutral,,assistant
+5634,news,OGDCL,Dawn,2025-07-09,OGDCL triples oil output from Chakwal well,positive,,assistant
+5702,news,PTCL,Profit by Pakistan Today,2025-08-29,PTCL posts Rs. 9.9 billion consolidated loss marking 11% fall in profitability,negative,,assistant
+294,news,PTCL,TelecomTV,2025-12-10,PTCL gets final nod for Telenor unit acquisition,neutral,,assistant
+322,news,PTCL,Profit by Pakistan Today,2026-04-10,"Transparency International urges recovery of $800 million PTCL dues from Etisalat, claims liability has grown to $6 billion",neutral,,assistant
+5690,news,PTCL,Profit by Pakistan Today,2025-06-04,PTCL to modernise data centres in new partnership with DWP(Digital World Pakistan) Technologies,neutral,,assistant
+1212,news,UBL,Business Recorder,2022-02-09,55% shares: UBL gets SBP's approval for due diligence of Telenor Microfinance Bank,neutral,,assistant
+5700,news,PTCL,Digital Pakistan,2025-08-23,Nationwide Internet Outage Hits PTCL and Other ISPs,neutral,,assistant
+1051,news,HUBC,Daily Times,2021-07-01,Kamran Kamal takes charge of Pakistan’s largest IPP - HUBCO -,neutral,,assistant
+170,news,OGDCL,Mettis Global,2026-03-05,"OGDC uncovers multi-zone oil, gas bonanza in KP",positive,,assistant
+383,news,SYSTEMS,Business Recorder,2026-04-09,Pakistan’s Systems Limited eyes aggressive acquisitions despite global volatility,neutral,,assistant
+23,news,LUCKY,Bloom Pakistan,2026-09-26,Lucky Cement Approves Another Rs. 1.2 Billion for Mining Venture,neutral,,assistant
+260,news,OGDCL,ProPakistani,2026-09-30,PINSTECH and OGDC Sign Analytical Services Contract for Lithium Extraction Initiative,neutral,,assistant
+5657,news,OGDCL,Digital Pakistan,2025-09-12,OGDCL Commits 715 Million Dollars to Reko Diq,neutral,,assistant
+254,news,OGDCL,Digital Pakistan,2026-09-30,"PINSTECH, OGDC Sign Contract for Lithium Analysis",neutral,,assistant
+5284,news,SYSTEMS,TradingView,2023-05-15,Systems Ltd. Statistics – PSX:SYS,neutral,,assistant
+4682,announcement,SYSTEMS,PSX,2019-03-29,Meeting in Progress,neutral,,assistant
+5206,news,HUBC,TradingView,2023-05-25,Hub Power Co. Ltd. Dividends – PSX:HUBC,neutral,,assistant
+323,news,SYSTEMS,ProPakistani,2026-04-10,U Microfinance Bank Accelerates Digital Transformation with Temenos & Systems Limited,positive,,assistant
+398,news,UBL,Profit by Pakistan Today,2026-02-16,"UBL executes PKR 20 billion interest rate swap with Engro, reinforcing leadership in Pakistan’s derivatives market",neutral,,assistant
+213,news,OGDCL,Investing.com,2026-06-20,OGDCL completes acquisition of 7.99% stake in Qadirpur field,positive,,assistant
+218,news,OGDCL,The Express Tribune,2026-08-05,OGDC deploys Canadian tech to boost heavy oil output,positive,,assistant
+5682,news,PTCL,Profit by Pakistan Today,2025-04-29,PTCL puts prime Karachi property up for sale,neutral,,assistant
+313,news,PTCL,ProPakistani,2026-02-09,PTCL to Showcase Industry First AI-Driven Use Cases at Indus AI Week 2026,neutral,,assistant
+813,announcement,PPL,PSX,2026-07-01,Approval for Grant of Development and Production Lease Over Adhi Field,positive,,assistant
+81,news,HBL,Profit by Pakistan Today,2026-02-20,HBL reappoints Muhammad Nassir Salim as CEO for two more years,neutral,,assistant
+291,news,PTCL,Profit by Pakistan Today,2025-10-14,Countrywide internet slow downs expected as PTCL schedules maintenance,neutral,,assistant
+341,news,PTCL,| Associated Press Of Pakistan,2026-07-02,"Hatem Bamatraf takes over as PTML CEO, Nadeem Khan appointed PTCL chief",neutral,,assistant
+5193,news,HBL,Profit by Pakistan Today,2023-02-25,Habib bank registers 27% increase in income: Slight decline in profits,neutral,"assistant: income up, profit down slightly: mixed",assistant
+242,news,OGDCL,Minute Mirror,2026-08-26,"OGDC top executives receive monthly salaries ranging from Rs. 600,000 to Rs. 5.5 million",neutral,,assistant
+311,news,PTCL,ProPakistani,2026-01-27,Telenor-Ufone Merger Enters Regulatory Review as PTCL Files With PTA,neutral,,assistant
+5202,news,HBL,ProPakistani,2023-11-09,Chenab Limited Rises With HBL’s Support,neutral,,assistant
+1105,news,SYSTEMS,Pakistan Observer,2021-10-03,Pakistan’s Systems Limited wins second Forbes Asia’s Best Under a Billion Award,neutral,,assistant
+1214,news,UBL,Daily Times,2022-02-02,State Life Insurance Corporation signs MoU with UBL for cash management services,neutral,,assistant
+5659,news,PPL,Profit by Pakistan Today,2025-09-21,Sikandar Ali Memon appointed CEO of Pakistan Petroleum Limited,neutral,,assistant
+4904,announcement,ENGROH,PSX,2020-12-17,ENGRO CORPORATION LIMITED- BOARD MEETINGS (OTHER THAN FINANCIAL RESULTS) IN PROGRESS,neutral,,assistant
+5490,news,SYSTEMS,Profit by Pakistan Today,2024-12-17,Systems Ltd: The growth engine the market continues to believe in,positive,,assistant
+5919,news,PPL,The News International,2025-02-16,PPL secures lease extension for Sui gas field,positive,,assistant
+5222,news,LUCKY,Profit by Pakistan Today,2023-08-09,Lucky Cement pays out dividend after hiatus of three years,positive,,assistant
+38,news,PTCL,ProPakistani,2026-09-26,"PTCL & Mercantile to Offer iPhone 18 Pro Series with Two-Year Warranty, Protection and Connectivity Benefits",neutral,,assistant
+5610,news,LUCKY,CemNet.com,2025-09-27,Lucky Cement Empowers youth with IT skills training at Pezu plant,neutral,,assistant
+5452,news,PTCL,ProPakistani,2024-04-17,PTCL Says News of Telenor Acquisition Has Sparked Investor Frenzy,positive,,assistant
+58,news,UBL,Digital Pakistan,2026-01-30,UBL Leads Pakistan’s Largest Islamic Syndicated Financing,neutral,,assistant
+2247,announcement,SEARL,PSX,2023-08-30,SEARL | The Searle Company Limited - CDC,neutral,,assistant
+5242,news,PPL,TradingView,2023-05-30,Pakistan Petroleum Limited Dividends – PSX:PPL,neutral,,assistant
+149,news,OGDCL,Business Recorder,2025-12-27,Oil and Gas Development Company Limited: performance and outlook,neutral,,assistant
+9,news,HBL,The News Pakistan,2026-10-01,"HBL Microfinance Bank, 1LINK, Euronet sign agreement to launch PayPak credit card",neutral,,assistant
+5224,news,LUCKY,The Nation (Pakistan ),2023-10-07,Lucky Cement wins MAP’s Top Corporate Excellence Award,neutral,,assistant
+1079,news,OGDCL,Daily Times,2021-09-08,OGDCL discovers new oil and gas reserves in KP,positive,,assistant
+133,news,LUCKY,Profit by Pakistan Today,2026-07-02,Lucky Cement boosts Karachi output to 5.35 mln tons,positive,,assistant
+166,news,OGDCL,The Express Tribune,2026-02-21,"OGDC finds oil, gas in Tando Allah Yar",positive,,assistant
+5334,news,HBL,Profit by Pakistan Today,2024-07-13,"HBL Inspire I ""Global Markets Outlook and Local Impact"" I Risha A Mohyeddin, Global Treasurer - HBL",neutral,,assistant
+5863,news,ENGROH,Business Recorder,2024-02-01,Engro Corp appoints Ahsan Zafar Syed as President & CEO designate,neutral,,assistant
+5787,news,ENGROH,Global Village Space,2021-04-24,Engro Corporation shows 148.8pc growth in profit for 1st quarter 2021,positive,,assistant
+606,announcement,ENGROH,PSX,2026-04-21,Notice Under Section 159(4) of Companies Act 2017 - Election of Directors - Engro Holdings Limited,neutral,,assistant
+380,news,SYSTEMS,Profit by Pakistan Today,2025-12-12,Systems Limited approves Confiz Pakistan acquisition via share swap,positive,,assistant
+5732,news,SYSTEMS,Business Recorder,2025-07-16,Systems Limited,neutral,,assistant
+5306,news,UBL,Business Recorder,2023-09-19,"MCB Bank joins UBL and Meezan, says it will establish wholly-owned Exchange Company",neutral,,assistant
+5483,news,SYSTEMS,ProPakistani,2024-05-04,"Systems Limited Hosts U.S. Ambassador to Pakistan, His Excellency Mr. Donald Blome",neutral,,assistant
+59,news,UBL,Profit by Pakistan Today,2026-01-29,UBL and Meezan Bank lead Pakistan’s largest private sector Islamic Financing of Rs133 billion,neutral,,assistant
+5807,news,PPL,Dawn,2021-09-02,PPL-led consortium secures exploration deal in UAE,positive,,assistant
+336,news,PTCL,Pakistan Today,2026-05-11,PTCL says internet services may slow during evenings from May 11 to 18,neutral,,assistant
+1218,news,UBL,ProPakistani,2022-08-04,UBL Is Now Ranked Below HBL In Terms of Profits,negative,,assistant
+287,news,PPL,Arab News PK,2026-10-10,Pakistan petroleum minister in Saudi Arabia for energy conference amid supply crunch,neutral,,assistant
+4459,announcement,SYSTEMS,PSX,2024-10-28,Transmission of Quarterly Report for the Period Ended 30th September 2024,neutral,,assistant
+5484,news,SYSTEMS,Business Recorder,2024-06-05,Temenos & Systems Ltd collaborate with Meethaq Islamic Banking,positive,,assistant
+5350,news,HUBC,FACTLY,2024-03-16,"Electoral Bonds Buyer 'Hub Power Company' is registered in Delhi, not a subsidiary of Pakistani firm",neutral,assistant: entity mismatch (different Hub Power),assistant
+5646,news,OGDCL,Profit by Pakistan Today,2025-11-14,OGDCL secures provisional award for 8 offshore exploration blocks,positive,,assistant
+2157,announcement,OGDCL,PSX,2023-07-06,OGDC | Oil & Gas Development Company Limited -Enquiry on news published in print/electronic media,neutral,,assistant
+5874,news,ENGROH,Business Recorder,2024-12-07,$563mn deal: Engro Corp to acquire mobile phone towers from Jazz,neutral,,assistant
+100,news,HUBC,Business Recorder,2025-11-15,HUBCO’s JV Prime Global Energies secures four onshore exploration blocks,positive,,assistant
+5604,news,LUCKY,Profit by Pakistan Today,2025-05-20,Lucky Cement’s new Iraq plant comes online,positive,,assistant
+1044,news,HUBC,Business Recorder,2021-01-27,HUBCO initiates agreement with CPPA,neutral,,assistant
+5287,news,SYSTEMS,Business Recorder,2023-07-07,Systems Ltd wins Microsoft Partner of Year Award for Pakistan,neutral,,assistant
+5252,news,PPL,Profit by Pakistan Today,2023-11-21,Pakistan Petroleum Limited discovers hydrocarbon reserves in Sindh,positive,,assistant
+2588,announcement,HUBC,PSX,2024-10-09,Board Meeting Other Than Financial Results of The Hub Power Company Limited,neutral,,assistant
+5772,news,UBL,Dawn,2025-09-24,State Bank of Pakistan (SBP) approves LemFi partnership with UBL for remittances,neutral,,assistant
+5327,news,HBL,Profit by Pakistan Today,2024-03-30,"SBP clears Muhammad Nassir Salim as President, CEO of HBL",neutral,,assistant
+5597,news,LUCKY,Dawn,2025-02-23,Lucky Cement announces stock split,neutral,,assistant
+2036,announcement,HUBC,PSX,2023-09-20,Presentation for Corporate Briefing Session - The Hub Power Company Limited,neutral,,assistant
+1201,news,SYSTEMS,Techlist Pakistan,2022-04-17,Systems Limited and UET Lahore inked an MOU for Training & Development of Students,neutral,,assistant
+4081,announcement,UBL,PSX,2019-02-20,"Financial results of United Bank Limited for the year ended December 31, 2018",neutral,,assistant
+136,news,LUCKY,Investify,2026-10-09,Lucky Cement credits final cash dividend of Rs. 5 per share,neutral,,assistant
+263,news,OGDCL,The News Pakistan,2026-10-08,Khalid gets ten wickets as MIT thrash OGDC,neutral,,assistant
+596,announcement,ENGROH,PSX,2026-06-18,Reporting of shares purchased (buy-back) by Engro Holdings Limited,positive,,assistant
+5378,news,HUBC,Business Recorder,2024-12-06,Hub Power Holdings partners with Mega Conglomerate to strengthen BYD alliance,neutral,,assistant
+5266,news,PTCL,| Associated Press Of Pakistan,2023-09-14,"PTCL achieves seamless go-live of SAP S/4HANA for enhanced efficiency, growth",neutral,,assistant
+84,news,HBL,FF News,2026-05-08,Pakistan’s HBL Goes Live on Temenos Core Banking,neutral,,assistant
+5303,news,UBL,ProPakistani,2023-07-15,UBL Announces Multiple Jobs for Inter Pass Students,neutral,,assistant
+69,news,ENGROH,ProPakistani,2026-06-20,Engro Holdings Buys Back Rs. 3 Billion Worth of Shares,positive,,assistant
+5673,news,PTCL,Dawn,2025-02-24,PTCL lands high-speed cable at Karachi,positive,,assistant
+97,news,HUBC,Profit by Pakistan Today,2025-11-11,Two major Hubco-backed Thar coal power projects now online,positive,,assistant
+1121,news,SYSTEMS,ProPakistani,2022-11-27,Systems Limited Becomes the Largest Company on PSX in Free-Float Market,positive,,assistant
+5656,news,PPL,Drilling Contractor,2025-09-09,Pakistan Petroleum makes oil & gas discovery in Potwar region,positive,,assistant
+5705,news,PTCL,Dawn,2025-09-24,PTCL inaction delays Telenor merger: CCP,negative,,assistant

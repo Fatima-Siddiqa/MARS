@@ -10,6 +10,7 @@ from app.agents.sentiment.newsagent import (
     config,
     dedup,
     events,
+    llm_scorer,
     polarity,
     psx_announcements,
     rss_ingest,
@@ -100,7 +101,6 @@ def score_pending(conn, scorer, batch=256):
                     pu,
                     tone,
                     polarity.confidence_from_probs(pp, pn, pu),
-                    polarity.confidence_from_probs(pu),
                     ",".join(tags),
                     adj,
                     polarity.clip(tone + adj),
@@ -111,6 +111,30 @@ def score_pending(conn, scorer, batch=256):
         conn.commit()
         n += len(rows)
     return n
+
+
+LLM_LOOKBACK_DAYS = 60
+
+
+def llm_score_recent(conn, as_of):
+    """Target-aware LLM labels for recently linked news; skipped (not failed) without a key."""
+    if config.DEFAULT_PARAMS.tone_source != "llm":
+        return {"skipped": "LLM scorer not adopted (did not beat FinBERT on the gold set)"}
+    if not llm_scorer.available():
+        return {"skipped": "GROQ_API_KEY not set: FinBERT tone used for company news"}
+    since = (as_of - timedelta(days=LLM_LOOKBACK_DAYS)).isoformat()
+    try:
+        return llm_scorer.score_database(conn, since=since)
+    except Exception as exc:  # the FinBERT path must still produce outputs
+        log.warning("LLM scoring failed: %s", exc)
+        return {"error": f"{type(exc).__name__}: {exc}"}
+
+
+def mark_refresh(conn):
+    """Record when the pipeline last completed (read by the agent as data_as_of)."""
+    conn.execute("INSERT OR REPLACE INTO backfill_progress (key, done_at, n_items) "
+                 "VALUES ('pipeline_run', CURRENT_TIMESTAMP, 0)")
+    conn.commit()
 
 
 def store_outputs(conn, outputs):
@@ -183,7 +207,9 @@ def run(db_path=None, as_of=None, publisher=True, google_days=None, psx_days=30,
             scorer = polarity.get_scorer(allow_fallback)
             report["scored"] = score_pending(conn, scorer)
             report["scorer"] = scorer.name
+            report["llm"] = llm_score_recent(conn, as_of)
             report["outputs"] = len(compute_outputs(conn, as_of, tickers))
+        mark_refresh(conn)
     finally:
         conn.close()
     log.info("Run complete: %s", report)
