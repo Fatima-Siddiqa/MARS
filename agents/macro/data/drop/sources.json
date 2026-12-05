@@ -1,9 +1,9 @@
 {
   "pkr_usd": {
     "status": "ok",
-    "rows": 836,
+    "rows": 837,
     "first": "1957-01-31",
-    "last": "2026-08-31",
+    "last": "2026-09-30",
     "frequency": "monthly",
     "url": "https://stats.bis.org/api/v1/data/WS_XRU/M.PK.PKR.A?format=csv"
   },
@@ -25,17 +25,17 @@
   },
   "kse100": {
     "status": "ok",
-    "rows": 4151,
+    "rows": 4185,
     "first": "2010-01-04",
-    "last": "2026-10-07",
+    "last": "2026-11-25",
     "frequency": "daily",
     "url": "local file KSE_100_index.csv (daily KSE-100 points)"
   },
   "gold": {
     "status": "ok",
-    "rows": 801,
+    "rows": 803,
     "first": "1960-01-31",
-    "last": "2026-09-30",
+    "last": "2026-11-30",
     "frequency": "monthly",
     "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx"
   },
@@ -49,9 +49,9 @@
   },
   "brent": {
     "status": "ok",
-    "rows": 9108,
+    "rows": 9142,
     "first": "1987-05-20",
-    "last": "2026-10-14",
+    "last": "2026-12-01",
     "frequency": "daily",
     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU"
   },
@@ -81,25 +81,25 @@
   },
   "us10y": {
     "status": "ok",
-    "rows": 16200,
+    "rows": 16215,
     "first": "1962-01-02",
-    "last": "2026-11-10",
+    "last": "2026-12-03",
     "frequency": "daily",
     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10"
   },
   "dxy": {
     "status": "ok",
-    "rows": 5227,
+    "rows": 5240,
     "first": "2006-01-02",
-    "last": "2026-11-06",
+    "last": "2026-11-27",
     "frequency": "daily",
     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTWEXBGS"
   },
   "vix": {
     "status": "ok",
-    "rows": 9315,
+    "rows": 9331,
     "first": "1990-01-02",
-    "last": "2026-11-11",
+    "last": "2026-12-03",
     "frequency": "daily",
     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS"
   },
