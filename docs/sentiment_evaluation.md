@@ -139,16 +139,19 @@ no information.
 
 ## 5. Completion work (December 2026)
 
-Plan and rules: `docs/sentiment_completion_plan.md` (fixed before any new result). Status:
+Plan and rules: `docs/sentiment_completion_plan.md` (fixed before any new result). Full results:
+`docs/sentiment_evaluation/completion_results.md`. Production is now FinBERT+LoRA tone with
+raw-tone aggregation. Status:
 
 | Step | Status |
 |---|---|
-| Target-aware LLM scorer (Lopez-Lira & Tang prompt, cached per article/company/model/prompt; `newsagent/llm_scorer.py`) | Built and unit-tested; **waiting for `GROQ_API_KEY`** to run |
-| Gold-set comparison S1 / S2 / S3 (`newsagent/scorer_eval.py`) | Built; needs the key |
+| Target-aware LLM scorer (Lopez-Lira & Tang prompt, cached per article/company/model/prompt; `newsagent/llm_scorer.py`) | Built, unit-tested and run on the gold set; **not adopted** (see below) |
+| Gold-set comparison S1 / S2 / S3 (`newsagent/scorer_eval.py`) | **Done**: macro-F1 S1 0.795, S2 0.735, S3 0.695; 95% interval of S2 − S1 is [−0.141, +0.020], so S1 (FinBERT+LoRA) stays |
 | Aggregation choice, in-sample 2021-2023 (`completion_eval insample`) | **Done**: raw tone IC 0.025 (t 2.04) vs z-score 0.011 (t 0.88); rule selects raw tone |
-| Test A (LLM vs FinBERT, 2024-01 to 2026-10-07) and Hold-out B (2026-10-08 on) | Built; Test A needs LLM labels for 2024+ news |
+| Test A (LLM vs FinBERT, 2024-07 to 2026-10-07) | Not run (report-only; S2 already rejected) |
+| Hold-out B (2026-10-08 to 2026-11-27), run once | **Done**: new production 1-day IC 0.034 (t 0.61), previous 0.031 (t 0.55); 5-day IC negative for both; nothing significant |
 | `data_as_of` in the output, DEGRADED when the last refresh is over 2 days old | Done |
-| Pipeline LLM step (skipped without a key, never blocks FinBERT) | Done |
+| Pipeline LLM step | Skipped in production (LLM not adopted); never blocks FinBERT |
 | Daily scheduled task | Task definition in `backend/scripts/mars_sentiment_refresh_task.xml`; registering it needs the user's approval |
 
 Original next-steps list (for reference):
