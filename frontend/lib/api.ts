@@ -105,6 +105,35 @@ function adaptMacro(raw: BackendAgentOutput): AgentOutput {
   const indicators = (raw.metrics as { indicators?: Indicator[] } | undefined)?.indicators;
   return {
     agent: "macro",
+// Shape the backend actually returns (the team's agent contract).
+type BackendOutput = {
+  agent: AgentId;
+  ticker: string;
+  as_of?: string;
+  status?: "ok" | "degraded" | "unavailable";
+  stance: Signal;
+  score: number;
+  confidence: number;
+  summary?: string;
+  key_findings?: string[];
+  risks?: string[];
+  evidence?: {
+    claim: string;
+    source_name?: string;
+    source_url?: string;
+    retrieved_at?: string;
+  }[];
+  metrics?: { indicators?: { label: string; value: string }[] };
+  warnings?: string[];
+};
+
+function toAgentOutput(raw: BackendOutput): AgentOutput {
+  const rationale = [
+    ...(raw.key_findings ?? []),
+    ...(raw.risks ?? []).map((r) => `Risk: ${r}`),
+  ].join("\n");
+  return {
+    agent: raw.agent,
     ticker: raw.ticker,
     signal: raw.stance,
     score: raw.score,
