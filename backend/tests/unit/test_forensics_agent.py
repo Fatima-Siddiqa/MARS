@@ -107,7 +107,20 @@ def test_structural_break_is_detected():
 def test_every_psx_alias_resolves():
     for t in ["LUCKY", "SYSTEMS", "OGDCL", "SEARL", "HBL", "PTCL"]:
         assert S.resolve(t) is not None
-    assert S.resolve("MEBL") is None
+    assert S.resolve("NOSUCH") is None
+
+
+def test_fatima_23_companies_resolve_to_psx_with_banks_marked():
+    banks = {"ABL", "AKBL", "BAFL", "HBL", "MCB", "MEBL", "UBL"}
+    tickers = ["ABL", "AKBL", "BAFL", "EFERT", "ENGROH", "FFC", "HBL", "HUBC", "INDU", "LUCK",
+               "MARI", "MCB", "MEBL", "NESTLE", "OGDC", "PAKT", "PPL", "PSO", "PTC", "SAZEW",
+               "SEARL", "SYS", "UBL"]
+    for t in tickers:
+        c = S.resolve(t)
+        assert c is not None and c.country == "Pakistan", t
+        assert c.is_bank == (t in banks), t
+    assert len({S.resolve(t).key for t in tickers}) == 23
+    assert S.resolve("NESTLE").key == "NESTLE"   # not Nestlé Malaysia
 
 
 # --- formulas ---------------------------------------------------------------------------------

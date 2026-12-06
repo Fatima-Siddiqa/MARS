@@ -126,5 +126,10 @@ Restart the backend after training. Without trained files the agent runs on rule
 
 ## Known limits
 - No labelled fraud cases; 10 PSX companies, 2 of them banks; statements end 31 Mar 2026.
+  The trained models and the pre-registered evaluation use these 10.
+- Dec 2026: statements for 13 more PSX companies were added (ABL, AKBL, BAFL, MCB, MEBL,
+  EFERT, FFC, INDU, MARI, NESTLE, PAKT, PSO, SAZEW; to 30 Sep 2026). They get the rules and the
+  real-fraud model (whose PSX peer set now has 21 non-banks), but no per-company Isolation Forest
+  or classifier until `scripts.forensics_train` is re-run.
 - History is as restated by the provider, not as first reported.
 - No annual reports are on file, so audit-text checks have not run on real documents.
