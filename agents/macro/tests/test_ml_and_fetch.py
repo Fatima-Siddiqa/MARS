@@ -147,6 +147,7 @@ def test_market_state_uses_only_past_data():
 
 
 def test_methods_train_only_on_outcomes_finished_before_the_block():
+    pytest.importorskip("xgboost")  # optional `ml` extra, not installed in CI
     from macro_agent import stock_eval as se
     kse, prices = _toy_market(n=1500)
     p = se.decision_panel(kse, prices)

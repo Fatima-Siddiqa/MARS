@@ -80,7 +80,7 @@ series:
     source_url: "https://easydata.sbp.org.pk/"
     file: "data/drop/pib_5y.csv"
   cpi_yoy:
-    source: pbs                     # drop file from `macro-agent fetch-open` = World Bank GEM CPTOTSAXNZGY
+    source: sbp_easydata            # drop file from `macro-agent fetch-open` = SBP export (World Bank GEM if absent)
     unit: percent
     frequency: monthly
     release_lag_days: 3             # [TO CONFIRM] PBS releases in the first days of the next month
@@ -88,7 +88,7 @@ series:
     tolerance_days: 10
     plausible: [-5, 50]
     breaks: ["2016-07-01"]          # CPI base year 2007-08 -> 2015-16 (flag only)
-    source_url: "https://data.worldbank.org/ (Global Economic Monitor, CPI % y-o-y); primary: https://www.pbs.gov.pk/"
+    source_url: "https://easydata.sbp.org.pk/ (TS_GP_PT_CPI_M.P00011516, CPI national % y-o-y; compiled by PBS)"
     file: "data/drop/cpi_yoy.csv"
   pkr_usd:
     source: sbp_easydata            # drop file from `macro-agent fetch-open` = BIS WS_XRU monthly average
@@ -101,14 +101,14 @@ series:
     source_url: "https://stats.bis.org/ (WS_XRU, PKR per USD); primary: https://easydata.sbp.org.pk/"
     file: "data/drop/pkr_usd.csv"
   fx_reserves:
-    source: sbp_easydata            # drop file from `macro-agent fetch-open` = World Bank GEM TOTRESV (monthly)
+    source: sbp_easydata            # drop file from `macro-agent fetch-open` = SBP export (World Bank GEM if absent)
     unit: USD million
     frequency: monthly              # weekly once exported from SBP EasyData
     release_lag_days: 10            # [TO CONFIRM]
     expected_interval_days: 31
     tolerance_days: 15
     plausible: [0, 100000]
-    source_url: "https://data.worldbank.org/ (Global Economic Monitor, total reserves); primary: https://easydata.sbp.org.pk/"
+    source_url: "https://easydata.sbp.org.pk/ (TS_GP_EXT_PAKRES_M.Z00020, liquid foreign reserves)"
     file: "data/drop/fx_reserves.csv"
   current_account:
     source: sbp_easydata
