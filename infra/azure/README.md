@@ -53,6 +53,24 @@ The first run builds the images, which takes about 10–15 minutes. Then open `h
 | New data | rerun `pack_data.py`, copy the bundle, rerun `setup_vm.sh` with it |
 | Save credit | Azure portal → VM → **Stop**. Start it again before the demo; the address stays the same. |
 
+## Run on a laptop (demo, Windows with Docker Desktop)
+
+The same stack runs on a laptop, for example for a demonstration without a cloud account.
+
+1. Unpack the data bundle into a folder, for example `C:\MARS\mars-local`. You get `data\` and `macro-data\`.
+2. From `infra/azure` in Git Bash, run:
+
+   ```bash
+   MARS_DOMAIN=:80 MARS_DATA_DIR=C:/MARS/mars-local/data MARS_MACRO_DATA_DIR=C:/MARS/mars-local/macro-data \
+     docker compose -p mars up -d --build
+   ```
+
+3. Open `http://localhost`. Others on the same Wi-Fi can open `http://<laptop IP>`.
+
+With `MARS_DOMAIN=:80`, Caddy serves plain HTTP on every address. This avoids certificate warnings on a projector.
+
+To stop: `docker compose -p mars down`. The data stays in the bundle folder.
+
 ## Notes
 
 - There is no login yet (FYP-2 work). Share the address only with the panel and supervisor.

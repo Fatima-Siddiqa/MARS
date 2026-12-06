@@ -3,6 +3,8 @@
 # Caddy is the only service with open ports: it serves the dashboard on / and the API on /api,
 # and gets an HTTPS certificate for MARS_DOMAIN automatically.
 # Data is not in git or in the images: it is unpacked into /srv/mars (see setup_vm.sh).
+# On a laptop (demo): MARS_DOMAIN=:80 serves plain HTTP on every address, and MARS_DATA_DIR /
+# MARS_MACRO_DATA_DIR point at the unpacked bundle (see README, "Run on a laptop").
 services:
   backend:
     build: ../../backend
@@ -13,7 +15,7 @@ services:
       MARS_SENTIMENT_DB_PATH: /data/sentiment/news.db
       CORS_ORIGINS: https://${MARS_DOMAIN}
     volumes:
-      - /srv/mars/data:/data
+      - ${MARS_DATA_DIR:-/srv/mars/data}:/data
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
 
   macro:
@@ -23,7 +25,7 @@ services:
       MACRO_SCHEDULER: "1"
       DATABASE_URL: sqlite:////app/data/macro.db
     volumes:
-      - /srv/mars/macro-data:/app/data
+      - ${MARS_MACRO_DATA_DIR:-/srv/mars/macro-data}:/app/data
 
   frontend:
     build:
@@ -42,7 +44,7 @@ services:
     environment:
       MARS_DOMAIN: ${MARS_DOMAIN}
     ports:
-      - "80:80"
+      - "${MARS_HTTP_PORT:-80}:80"
       - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
