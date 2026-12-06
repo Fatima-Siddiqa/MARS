@@ -12,12 +12,6 @@ export default function Company() {
     <div className="space-y-6">
       <CompanyTechnicalView key={`tech-${ticker}`} ticker={ticker} />
       <FundamentalsPanel key={`fund-${ticker}`} ticker={ticker} />
-    </div>
-  );
-  // key restarts the view (and its loading state) whenever the selected ticker changes
-  return (
-    <div className="space-y-5">
-      <CompanyTechnicalView key={`technical-${ticker}`} ticker={ticker} />
       <CompanyForensicsView key={`forensics-${ticker}`} ticker={ticker} />
     </div>
   );
