@@ -18,6 +18,12 @@ permissions:
   contents: read
   packages: write   # pull requests from forks get read-only tokens; they never reach the publish step
 
+# Several merges in a row start several runs; pushing the same images at the same time makes the
+# registry refuse some pushes. One run per branch at a time; a newer run replaces a waiting one.
+concurrency:
+  group: cd-${{ github.event.workflow_run.head_branch || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   images:
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
