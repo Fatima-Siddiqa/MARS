@@ -36,3 +36,10 @@ async def test_unreachable_service_is_unavailable(monkeypatch):
     monkeypatch.setattr(m, "MACRO_URL", "http://127.0.0.1:9")
     out = await MacroAgent().run("OGDC")
     assert out.status == AgentStatus.UNAVAILABLE and out.warnings
+
+
+def test_track_record_is_passed_through_in_metrics():
+    tr = {"regime": "calm", "direction": "down", "hit_rate": 0.37, "guess_rate": 0.34,
+          "skill": 0.04, "n_independent": 84}
+    assert map_macro_output({**SAMPLE, "track_record": tr}, "OGDC").metrics["track_record"] == tr
+    assert map_macro_output(SAMPLE, "OGDC").metrics["track_record"] is None

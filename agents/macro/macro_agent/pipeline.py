@@ -221,11 +221,16 @@ class MacroPipeline:
             llm_cfg["enabled"] = use_llm
         summary, _ = rewrite(summary, facts, llm_cfg)
 
+        # ---- track record of calls like today's vs guessing (separate from confidence)
+        from .track_record import track_record  # local import: evaluation imports this module
+        tr = track_record(sf.composite, comp.ff.raw, self.kse100(), t,
+                          cfg.evaluation["regime_thresholds"], cfg.horizon_days)
+
         out = MacroOutput(
             ticker=ticker, score=round(score, 4), state=state, confidence=round(conf, 4), pillars=pillars,
             drivers=[{k: v for k, v in d.items() if k != "display_value"} for d in drivers], evidence=evidence,
             warnings=warnings, plain_summary=summary, as_of=t.strftime("%Y-%m-%d"), horizon_days=cfg.horizon_days,
-            model_version=cfg.model_version).model_dump()
+            model_version=cfg.model_version, track_record=tr).model_dump()
         if persist:
             tbl = pd.DataFrame({"raw": raw_t, "score": sf.adj_score.iloc[-1].reindex(raw_t.index),
                                 "age": comp.ff.age.iloc[-1]})

@@ -17,7 +17,10 @@ def test_contributions_sum_to_composite(pipe):
 def test_output_contract(pipe):
     out = pipe.score("2024-06-30")
     assert set(out) == {"agent", "ticker", "score", "state", "confidence", "pillars", "drivers", "evidence", "warnings",
-                        "plain_summary", "as_of", "horizon_days", "model_version"}
+                        "plain_summary", "as_of", "horizon_days", "model_version", "track_record"}
+    tr = out["track_record"]
+    assert tr is None or ({"regime", "direction", "hit_rate", "guess_rate", "skill", "n_independent"} <= set(tr)
+                          and (tr["skill"] is None or 0 <= tr["skill"] <= 1))
     assert out["agent"] == "macro" and out["horizon_days"] == 20 and -1 <= out["score"] <= 1
     assert out["state"] in ("Bullish", "Neutral", "Bearish") and 0 <= out["confidence"] <= 1
     assert set(out["pillars"]) == {"monetary", "inflation", "external", "commodity", "growth"}
