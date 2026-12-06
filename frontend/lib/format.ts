@@ -38,5 +38,14 @@ export function headline(d: AgentOutput): { label: string; value: number; hint?:
       trackRecord: d.confidence,
     };
   }
+  // Macro's confidence = coverage x freshness x pillar agreement: how solid today's inputs are, not
+  // the chance the call is right (it did not track accuracy in the 2015-2025 walk-forward).
+  if (d.agent === "macro") {
+    return {
+      label: "Data reliability",
+      value: d.confidence,
+      hint: "How complete, recent and consistent the economic data are (coverage x freshness x agreement between the five pillars). Not the chance that the call is right.",
+    };
+  }
   return { label: d.agent === "sentiment" || d.agent === "forensics" ? "Data quality" : "Confidence", value: d.confidence };
 }
