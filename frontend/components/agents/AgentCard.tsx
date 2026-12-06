@@ -146,7 +146,12 @@ export default function AgentCard({ agent, state, onRetry, onOpen }: Props) {
           {hl?.trackRecord != null && (
             <p
               className="mt-1 text-[11px] text-slate-400"
-              title="How much better than guessing this agent's calls have been in back-tests (0% = guessing, 100% = perfect). The synthesis agent uses it to weight agents."
+              title={
+                "How much better than guessing this agent's calls have been in back-tests (0% = guessing, 100% = perfect)." +
+                (data?.agent === "macro"
+                  ? " Measured on past calls in the same market regime and direction."
+                  : " The synthesis agent uses it to weight agents.")
+              }
             >
               Track record vs guessing: {pct(hl.trackRecord)}
             </p>

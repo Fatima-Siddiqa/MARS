@@ -179,6 +179,57 @@ export type AgentOutput = {
   };
   /** Fundamentals agent: BUY / HOLD / AVOID, or NO CALL when no valuation is possible. */
   call?: "BUY" | "HOLD" | "AVOID" | "NO CALL";
+  /** Forensics agent: flags, literature models and trained-model results. */
+  forensics?: ForensicsDetail;
+  /** Macro agent: how often past calls like this one were right, compared with guessing. */
+  trackRecord?: MacroTrackRecord | null;
+};
+
+export type MacroTrackRecord = {
+  regime: string;
+  direction: "up" | "down";
+  horizon_days: number;
+  n_days: number;
+  /** Non-overlapping 20-day windows behind the hit rate. */
+  n_independent: number;
+  hit_rate: number | null;
+  /** Share of all days in this regime on which the market moved this way (always calling it). */
+  guess_rate: number | null;
+  /** (hit - guess) / (1 - guess), floored at 0: 0 = no better than guessing. Null if too few cases. */
+  skill: number | null;
+  hit_rate_90: [number, number] | null;
+};
+
+export type ForensicsDetail = {
+  companyType: "bank" | "non-bank";
+  /** Severity-weighted flag sum F, 0 to 1. */
+  severity: number;
+  ruleSeverity: number;
+  flags: { code: string; label: string; severity: number; detail: string; critical: boolean; kind: "rule" | "model" | "text" }[];
+  gates: { critical_flag: boolean; altman_distress: boolean };
+  /** null for banks. */
+  beneishParts: { key: string; label: string; value: number | null; effect: number | null }[] | null;
+  mScore: number | null;
+  z2: number | null;
+  models: {
+    vintage?: string;
+    n_train?: number;
+    n_companies?: number;
+    anomaly_percentile?: number;
+    anomaly_adopted?: boolean;
+    anomaly_drivers?: { feature: string; z: number; effect: number }[];
+    manipulation_percentile?: number;
+    manipulation_adopted?: boolean;
+    /** Model trained on real US fraud cases (Bao et al. 2020). */
+    real_percentile?: number;
+    real_adopted?: boolean;
+    real_test_auc?: number;
+    real_drivers?: { feature: string; z: number; effect: number }[];
+  } | null;
+  fiscalQuarter: string;
+  period: string;
+  publicFrom: string;
+  history: { period: string; F_rule: number; m_score: number | null; z2: number | null }[];
 };
 
 export type AgentState =
