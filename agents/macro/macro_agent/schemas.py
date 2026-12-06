@@ -39,3 +39,5 @@ class MacroOutput(BaseModel):
     as_of: str
     horizon_days: int = 20
     model_version: str
+    # hit rate of past calls like today's vs guessing; see track_record.py
+    track_record: dict | None = None

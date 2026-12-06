@@ -4,7 +4,24 @@ __pycache__/
 data/*.db
 data/lockbox_run.json
 data/drop/*.csv
+# real data drops are committed (sources in data/drop/SOURCES.md); originals stay in data/manual/ (local)
+!data/drop/brent.csv
+!data/drop/policy_rate.csv
+!data/drop/pkr_usd.csv
+!data/drop/cpi_yoy.csv
+!data/drop/fx_reserves.csv
+!data/drop/kse100.csv
+!data/drop/gold.csv
+!data/drop/tbill_3m.csv
+!data/drop/gdp_growth.csv
+!data/drop/remittances.csv
+!data/drop/us10y.csv
+!data/drop/dxy.csv
+!data/drop/vix.csv
 reports/
 .env
 .venv/
 *.egg-info/
+data/downloads/
+data/drop/_synthetic/
+data/manual/

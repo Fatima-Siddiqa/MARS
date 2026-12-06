@@ -1,8 +1,7 @@
-import numpy as np
 import pandas as pd
 import pytest
+from conftest import make_pipe
 
-from conftest import D, make_pipe
 from macro_agent.llm import rewrite, validate_numbers
 
 SKIP_FOR_FEW = ["tbill_3m", "pkr_usd", "fx_reserves", "current_account", "remittances", "brent", "gold", "gdp_growth"]
@@ -18,7 +17,10 @@ def test_contributions_sum_to_composite(pipe):
 def test_output_contract(pipe):
     out = pipe.score("2024-06-30")
     assert set(out) == {"agent", "ticker", "score", "state", "confidence", "pillars", "drivers", "evidence", "warnings",
-                        "plain_summary", "as_of", "horizon_days", "model_version"}
+                        "plain_summary", "as_of", "horizon_days", "model_version", "track_record"}
+    tr = out["track_record"]
+    assert tr is None or ({"regime", "direction", "hit_rate", "guess_rate", "skill", "n_independent"} <= set(tr)
+                          and (tr["skill"] is None or 0 <= tr["skill"] <= 1))
     assert out["agent"] == "macro" and out["horizon_days"] == 20 and -1 <= out["score"] <= 1
     assert out["state"] in ("Bullish", "Neutral", "Bearish") and 0 <= out["confidence"] <= 1
     assert set(out["pillars"]) == {"monetary", "inflation", "external", "commodity", "growth"}
@@ -43,7 +45,7 @@ def test_gate_fewer_than_three_pillars_forces_neutral(tmp_path, data):
     assert any("pillars have data" in w for w in out["warnings"])
 
 
-@pytest.mark.parametrize("drop,label", [("cpi_yoy", "cpi"), ("pkr_usd", "pkr usd"), ("policy_rate", "policy rate")])
+@pytest.mark.parametrize("drop,label", [("cpi_yoy", "cpi"), ("policy_rate", "policy rate")])
 def test_gate_missing_critical_input_forces_neutral(tmp_path, data, drop, label):
     p = make_pipe(tmp_path, data, skip=[drop])
     out = p.score("2025-12-31")
@@ -76,7 +78,9 @@ def test_unknown_ticker_returns_market_score_with_warning(pipe):
 
 def test_regime_inputs_have_flags_not_labels(pipe):
     r = pipe.regime_inputs("2025-12-31")
-    assert set(r["flags"]) == {"rate_cycle", "inflation_shock", "rupee_stress", "oil_shock"}
+    assert set(r["flags"]) == set(pipe.cfg.regime_flags["flags"])
+    assert {"rupee_stress", "oil_in_pkr", "negative_real_rate"} <= set(r["flags"])
+    assert r["flags"]["rupee_stress"]["z"] is not None      # FX-owned input still reaches the regime layer
     assert "regime" not in r
 
 

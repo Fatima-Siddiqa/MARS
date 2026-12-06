@@ -130,5 +130,19 @@ def build_features(frames: dict[str, pd.DataFrame], cal: pd.DatetimeIndex, cfg: 
     # --- growth
     raw["gdp_growth"], age["gdp_growth"] = v("gdp_growth"), a("gdp_growth")
 
+    # --- context (regime stress index inputs; never scored by the Macro agent)
+    b_pkr = b * v("pkr_usd")
+    raw["brent_pkr_3m"] = (b_pkr / b_pkr.shift(91) - 1) * 100
+    age["brent_pkr_3m"] = pd.concat([a("brent"), a("pkr_usd")], axis=1).max(axis=1, skipna=False)
+    raw["real_policy_rate"] = pr - v("cpi_yoy")
+    age["real_policy_rate"] = pd.concat([a("policy_rate"), a("cpi_yoy")], axis=1).max(axis=1, skipna=False)
+    u = v("us10y")
+    raw["us10y_chg_3m"], age["us10y_chg_3m"] = u - u.shift(91), a("us10y")
+    dx = v("dxy")
+    raw["dxy_chg_3m"], age["dxy_chg_3m"] = (dx / dx.shift(91) - 1) * 100, a("dxy")
+    raw["vix_level"], age["vix_level"] = v("vix"), a("vix")
+    raw["term_spread"] = v("pib_5y") - v("tbill_3m")
+    age["term_spread"] = pd.concat([a("pib_5y"), a("tbill_3m")], axis=1).max(axis=1, skipna=False)
+
     names = list(cfg.features)
     return FeatureFrame(raw=pd.DataFrame(raw)[names], age=pd.DataFrame(age)[names], panel=P)

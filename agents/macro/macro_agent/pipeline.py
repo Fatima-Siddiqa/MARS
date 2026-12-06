@@ -4,6 +4,7 @@ Layers 1-7 in order: acquire -> store raw -> validate -> as-of align -> features
 from __future__ import annotations
 
 import logging
+import threading
 from dataclasses import dataclass
 
 import numpy as np
@@ -18,7 +19,7 @@ from .loaders import LoaderUnavailable, get_loader
 from .quality import QualityFrame, assess, series_limit
 from .schemas import MacroOutput
 from .scoring import ScoreFrame, score_features
-from .standardise import Standardised, standardise_features
+from .standardise import Standardised, standardise_context, standardise_features
 from .storage import Store
 from .validation import validate_series
 
@@ -44,6 +45,9 @@ class MacroPipeline:
         self.store = store or Store(self.cfg.database_url, self.cfg.root)
         self._frames_cache: tuple[str, dict[str, pd.DataFrame]] | None = None
         self._comp_cache: dict[tuple[str, str], Computation] = {}
+        # The nightly scheduler thread and FastAPI's request threads share one pipeline; the lock keeps
+        # the two caches consistent. Re-entrant because compute() calls frames().
+        self._lock = threading.RLock()
 
     # ---------------------------------------------------------------- Layer 1: acquire / store / validate
     def refresh(self, only: list[str] | None = None) -> dict[str, str]:
@@ -63,11 +67,16 @@ class MacroPipeline:
                 self.store.log_dq([dict(series_key=key, obs_date=None, check="source_unavailable", severity="error", detail=str(e))])
                 log.warning("%s: %s", key, e)
         self.store.log_run("refresh", "ok" if any(v.startswith("ok") for v in status.values()) else "failed", str(status))
-        self._frames_cache, self._comp_cache = None, {}
+        with self._lock:
+            self._frames_cache, self._comp_cache = None, {}
         return status
 
     def frames(self) -> dict[str, pd.DataFrame]:
         """Clean observations with release dates (latest version of each observation)."""
+        with self._lock:
+            return self._frames_locked()
+
+    def _frames_locked(self) -> dict[str, pd.DataFrame]:
         fp = self.store.data_fingerprint()
         if self._frames_cache and self._frames_cache[0] == fp:
             return self._frames_cache[1]
@@ -95,6 +104,10 @@ class MacroPipeline:
 
     # ---------------------------------------------------------------- Layers 1.4-3
     def compute(self, end: pd.Timestamp | None = None) -> Computation:
+        with self._lock:
+            return self._compute_locked(end)
+
+    def _compute_locked(self, end: pd.Timestamp | None = None) -> Computation:
         end = pd.Timestamp(end).normalize() if end is not None else self.last_data_date()
         fp = self.store.data_fingerprint()
         ck = (fp, end.strftime("%Y-%m-%d"))
@@ -199,7 +212,8 @@ class MacroPipeline:
             warnings.append("Pillars disagree with the composite direction; treat the signal with caution.")
 
         facts = build_facts(state=state, score=score, confidence=conf, as_of=t.strftime("%Y-%m-%d"), drivers=drivers,
-                            pillars=pillars, warnings=warnings, ticker=ticker, sector=sector)
+                            pillars=pillars, warnings=warnings, ticker=ticker, sector=sector,
+                            sector_adjusted=bool(mult))
         facts["evidence"] = evidence
         summary = plain_summary(facts)
         llm_cfg = dict(cfg.llm)
@@ -207,11 +221,16 @@ class MacroPipeline:
             llm_cfg["enabled"] = use_llm
         summary, _ = rewrite(summary, facts, llm_cfg)
 
+        # ---- track record of calls like today's vs guessing (separate from confidence)
+        from .track_record import track_record  # local import: evaluation imports this module
+        tr = track_record(sf.composite, comp.ff.raw, self.kse100(), t,
+                          cfg.evaluation["regime_thresholds"], cfg.horizon_days)
+
         out = MacroOutput(
             ticker=ticker, score=round(score, 4), state=state, confidence=round(conf, 4), pillars=pillars,
             drivers=[{k: v for k, v in d.items() if k != "display_value"} for d in drivers], evidence=evidence,
             warnings=warnings, plain_summary=summary, as_of=t.strftime("%Y-%m-%d"), horizon_days=cfg.horizon_days,
-            model_version=cfg.model_version).model_dump()
+            model_version=cfg.model_version, track_record=tr).model_dump()
         if persist:
             tbl = pd.DataFrame({"raw": raw_t, "score": sf.adj_score.iloc[-1].reindex(raw_t.index),
                                 "age": comp.ff.age.iloc[-1]})
@@ -224,8 +243,11 @@ class MacroPipeline:
         _, sf, _, comp = self.score_series(None, end=t)
         thr = float(self.cfg.regime_flags["z_threshold"])
         flags = {}
+        ctx_names = [f for f in self.cfg.regime_flags["flags"].values() if f not in comp.std.z]
+        ctx = standardise_context(comp.ff.raw, self.cfg, ctx_names) if ctx_names else pd.DataFrame()
         for name, feat in self.cfg.regime_flags["flags"].items():
-            z = comp.std.z[feat].iloc[-1] if feat in comp.std.z else np.nan
+            zs = comp.std.z if feat in comp.std.z else ctx
+            z = zs[feat].iloc[-1] if feat in zs else np.nan
             flags[name] = dict(feature=feat, z=None if pd.isna(z) else round(float(z), 3),
                                raised=bool(pd.notna(z) and abs(z) >= thr),
                                direction=None if pd.isna(z) or abs(z) < thr else ("up" if z > 0 else "down"))

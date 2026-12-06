@@ -1,0 +1,122 @@
+{
+  "pkr_usd": {
+    "status": "ok",
+    "rows": 837,
+    "first": "1957-01-31",
+    "last": "2026-09-30",
+    "frequency": "monthly",
+    "url": "https://stats.bis.org/api/v1/data/WS_XRU/M.PK.PKR.A?format=csv"
+  },
+  "cpi_yoy": {
+    "status": "ok (manual SBP EasyData export)",
+    "rows": 125,
+    "first": "2016-07-31",
+    "last": "2026-11-30",
+    "frequency": "monthly",
+    "url": "https://easydata.sbp.org.pk/ series TS_GP_PT_CPI_M.P00011516"
+  },
+  "fx_reserves": {
+    "status": "ok (manual SBP EasyData export)",
+    "rows": 688,
+    "first": "1948-06-30",
+    "last": "2026-10-31",
+    "frequency": "monthly",
+    "url": "https://easydata.sbp.org.pk/ series TS_GP_EXT_PAKRES_M.Z00020"
+  },
+  "kse100": {
+    "status": "ok",
+    "rows": 4185,
+    "first": "2010-01-04",
+    "last": "2026-11-25",
+    "frequency": "daily",
+    "url": "local file KSE_100_index.csv (daily KSE-100 points)"
+  },
+  "gold": {
+    "status": "ok",
+    "rows": 803,
+    "first": "1960-01-31",
+    "last": "2026-11-30",
+    "frequency": "monthly",
+    "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx"
+  },
+  "tbill_3m": {
+    "status": "ok (manual SBP EasyData export)",
+    "rows": 547,
+    "first": "2004-07-08",
+    "last": "2026-11-25",
+    "frequency": "auction",
+    "url": "https://easydata.sbp.org.pk/ series TS_GP_BAM_SIRTBIL_AH.TB0010"
+  },
+  "brent": {
+    "status": "ok",
+    "rows": 9142,
+    "first": "1987-05-20",
+    "last": "2026-12-01",
+    "frequency": "daily",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU"
+  },
+  "gdp_growth": {
+    "status": "ok",
+    "rows": 65,
+    "first": "1961-06-30",
+    "last": "2025-06-30",
+    "frequency": "annual",
+    "url": "https://api.worldbank.org/v2/country/PAK/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=500"
+  },
+  "current_account": {
+    "status": "ok (manual SBP EasyData export)",
+    "rows": 160,
+    "first": "2013-07-31",
+    "last": "2026-10-31",
+    "frequency": "monthly",
+    "url": "https://easydata.sbp.org.pk/ series TS_GP_BOP_BPM6SUM_M.P00010"
+  },
+  "remittances": {
+    "status": "ok (manual SBP EasyData export)",
+    "rows": 652,
+    "first": "1972-07-31",
+    "last": "2026-10-31",
+    "frequency": "monthly",
+    "url": "https://easydata.sbp.org.pk/ series TS_GP_BOP_WR_M.WR0340"
+  },
+  "us10y": {
+    "status": "ok",
+    "rows": 16215,
+    "first": "1962-01-02",
+    "last": "2026-12-03",
+    "frequency": "daily",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10"
+  },
+  "dxy": {
+    "status": "ok",
+    "rows": 5240,
+    "first": "2006-01-02",
+    "last": "2026-11-27",
+    "frequency": "daily",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTWEXBGS"
+  },
+  "vix": {
+    "status": "ok",
+    "rows": 9331,
+    "first": "1990-01-02",
+    "last": "2026-12-03",
+    "frequency": "daily",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS"
+  },
+  "policy_rate": {
+    "status": "ok (manual SBP EasyData export)",
+    "rows": 40,
+    "first": "2015-05-25",
+    "last": "2026-10-26",
+    "frequency": "decision",
+    "url": "https://easydata.sbp.org.pk/ series TS_GP_IR_SIRPR_AH.SBPOL0030"
+  },
+  "pib_5y": {
+    "status": "ok (manual SBP EasyData export)",
+    "rows": 193,
+    "first": "2000-12-14",
+    "last": "2026-10-07",
+    "frequency": "auction",
+    "url": "https://easydata.sbp.org.pk/ series TS_GP_BAM_SIRPIBS_AH.PIB0020"
+  }
+}

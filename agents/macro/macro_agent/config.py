@@ -45,6 +45,7 @@ class FeatureCfg(BaseModel):
     method: str = "robust_z"          # robust_z | percentile
     weight: float = 1.0
     fixed_rule: dict[str, float] | None = None
+    hinge: dict[str, float] | None = None   # {level, scale}: above `level` the oriented score is capped at -(x-level)/scale
 
 
 class Config(BaseModel):

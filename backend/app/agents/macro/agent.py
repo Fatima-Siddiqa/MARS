@@ -93,6 +93,9 @@ def map_macro_output(p: dict, ticker: str) -> AgentOutput:
             "indicators": indicators,  # label/value pairs, ready for the UI's indicator tiles
             "horizon_days": p.get("horizon_days"),
             "model_version": p.get("model_version"),
+            # past calls like this one vs guessing (skill 0 = guessing); confidence measures the
+            # inputs only. None when the service has no market index or makes no directional call.
+            "track_record": p.get("track_record"),
         },
         warnings=warnings,
     )

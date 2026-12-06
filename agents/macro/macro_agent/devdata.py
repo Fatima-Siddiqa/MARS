@@ -34,7 +34,8 @@ def generate(seed: int = 7, start: str = "2013-07-01", end: str = "2026-10-10") 
     pol_wk = pol.reindex(pol.index.union(wk)).ffill().reindex(wk)
     out["tbill_3m"] = frame(wk, pol_wk.to_numpy() + rng.normal(-0.2, 0.35, len(wk)))
 
-    cpi = np.zeros(len(me)); cpi[0] = 8.0
+    cpi = np.zeros(len(me))
+    cpi[0] = 8.0
     for i in range(1, len(me)):
         cpi[i] = 0.93 * cpi[i - 1] + 0.07 * 8.5 + rng.normal(0, 0.8) + (rng.random() < .03) * rng.normal(2, 1)
     out["cpi_yoy"] = frame(me, np.clip(cpi, 0.5, 38))
