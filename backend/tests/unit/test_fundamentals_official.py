@@ -92,3 +92,27 @@ def test_validator_balance_identity_and_printed_format():
     ])
     assert vo.check_balance_identity(k) == ["X 2026-09-30: assets - liabilities - equity = 1"]
     assert vo._printed(-1217192) == "(1,217,192)" and vo._printed(2959476) == "2,959,476"
+
+
+def test_portal_outage_falls_back_to_last_saved_filing_list(tmp_path, monkeypatch):
+    """A PSX portal outage must not wipe out a company's filings (and so its year-end)."""
+    import json
+    from datetime import date
+
+    import requests
+
+    from app.agents.fundamentals.data import psx_official as po
+
+    monkeypatch.setattr(po, "PAGES_DIR", tmp_path)
+    monkeypatch.setitem(po._PORTAL, "failures", 0)
+    rows = [{"Reports": '<a href="lib/DownloadPDF.php?id=1">Quarterly</a>',
+             "period_ended": "2025-03-31", "posting_date": "2025-04-30"}]
+    (tmp_path / "AKBL_2026-11-26_portal.json").write_text(json.dumps(rows), encoding="utf-8")
+
+    class Down:
+        def post(self, *a, **k):
+            raise requests.ConnectionError("portal down")
+
+    out = po.fetch_portal_filings("AKBL", Down(), date(2026, 12, 3))
+    assert [(f["kind"], f["period_ended"]) for f in out] == [("quarterly", "2025-03-31")]
+    assert po.fetch_portal_filings("EFERT", Down(), date(2026, 12, 3)) == []  # nothing saved

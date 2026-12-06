@@ -66,6 +66,7 @@ def outlet_from_source(source):
         "profit": "Profit by Pakistan Today", "propakistani": "ProPakistani",
         "mettis": "Mettis Global", "the_news_business": "The News",
         "psx_announcements": "PSX",
+        "politics_dawn_pakistan": "Dawn", "politics_tribune_pakistan": "The Express Tribune",
     }.get(source)
 
 

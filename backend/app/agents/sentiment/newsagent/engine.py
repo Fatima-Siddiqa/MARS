@@ -16,6 +16,7 @@ from app.agents.sentiment.newsagent.config import DEFAULT_PARAMS
 from app.agents.sentiment.newsagent.entities import load_companies, sector_of
 
 NaN = float("nan")
+POLITICAL_KEY = ("political", "PK")
 
 
 def _isnan(x):
@@ -284,6 +285,39 @@ class Engine:
             "parent_score": parent_val,
         }
 
+    # ------------------------------------------------------------- political
+    def _ranked(self, window, cutoff):
+        ln2 = math.log(2)
+        return sorted(window, key=lambda r: -(
+            r["cred"] * r["rel"] * abs(r["tone"])
+            * math.exp(-ln2 * max(0.0, (cutoff - r["ts"]).total_seconds() / 86400.0)
+                       / self.params.half_life_days)))
+
+    def _political(self, prow, cutoff):
+        """Pakistan political-news climate over the same window. Context only: it is
+        never used in finalize(), so it cannot change any stock score."""
+        window = self._window(POLITICAL_KEY, cutoff)
+        if not prow or not window:
+            return {"included_in_score": False, "articles_in_window": 0, "net_tone": None,
+                    "negative_share": None, "state": None, "last_article_at": None,
+                    "top_headlines": []}
+        tone = max(-1.0, min(1.0, float(prow["net_tone"])))
+        t = self.params.state_threshold
+        return {
+            "included_in_score": False,
+            "articles_in_window": prow["n_articles"],
+            "net_tone": round(tone, 4),
+            "negative_share": round(float(prow["neg_share"]), 4),
+            "state": "Positive" if tone > t else "Negative" if tone < -t else "Neutral",
+            "last_article_at": prow["last_article_at"].isoformat(),
+            "top_headlines": [
+                {"article_id": r["id"], "title": r["title"], "outlet": r["outlet"],
+                 "url": r["doc_url"] or r["url"], "published_at": r["published_at"],
+                 "tone": round(float(r["tone"]), 3)}
+                for r in self._ranked(window, cutoff)[:3]
+            ],
+        }
+
     # ----------------------------------------------------------- public APIs
     def _dates(self, key, end):
         first = self._first_date(key)
@@ -421,6 +455,7 @@ class Engine:
         model_conf = sum(w * c for w, c in probs) / wsum if wsum > 0 else None
         scored_with = sorted({r["model_version"] for r in window if r.get("model_version")})
         n_llm = sum(1 for r in window if r.get("llm_label") is not None)
+        political = self._political(one(POLITICAL_KEY), cutoff)
         return {
             "agent": config.AGENT_NAME,
             "ticker": ticker,
@@ -454,6 +489,7 @@ class Engine:
                     else round(fin["parent_score"], 4)
                 ),
             },
+            "political": political,
             "flags": fin["flags"],
             "scorer": sorted(s for s in self.scorers if s),
             "model_version": config.MODEL_VERSION,

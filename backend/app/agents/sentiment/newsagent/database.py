@@ -30,7 +30,7 @@ CREATE INDEX IF NOT EXISTS idx_articles_hash ON articles(content_hash);
 
 CREATE TABLE IF NOT EXISTS article_entities (
     article_id INTEGER NOT NULL REFERENCES articles(id) ON DELETE CASCADE,
-    entity_type TEXT NOT NULL,         -- ticker | sector | market
+    entity_type TEXT NOT NULL,         -- ticker | sector | market | political (context only)
     entity_id TEXT NOT NULL,
     relevance REAL NOT NULL,           -- 1.0 headline, 0.5 body only, 0.3 sector/market
     matched_name TEXT,

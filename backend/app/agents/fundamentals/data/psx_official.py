@@ -178,7 +178,7 @@ def fetch_portal_filings(sym: str, session: requests.Session, today: date) -> li
     path = PAGES_DIR / f"{sym}_{today.isoformat()}_portal.json"
     if not path.exists():
         if _PORTAL["failures"] >= PORTAL_MAX_FAILURES:
-            return []
+            return _latest_saved_portal(sym, today)
         try:
             r = session.post(PORTAL_URL, data={"name": "get_comp_data", "smbCode": sym}, timeout=20)
             r.raise_for_status()
@@ -188,10 +188,24 @@ def fetch_portal_filings(sym: str, session: requests.Session, today: date) -> li
             log.warning("PSX Financials portal unavailable for %s: %s", sym, exc)
             if _PORTAL["failures"] == PORTAL_MAX_FAILURES:
                 log.warning("PSX Financials portal skipped for the rest of this run")
-            return []
+            return _latest_saved_portal(sym, today)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(r.text or "[]", encoding="utf-8")
         time.sleep(REQUEST_DELAY_S)
+    return _parse_portal(path)
+
+
+def _latest_saved_portal(sym: str, today: date) -> list[dict]:
+    """When the portal is down, the newest list saved on an earlier day (filings are never
+    withdrawn, so an older list is incomplete but not wrong); [] if none was ever saved."""
+    saved = sorted(
+        p for p in PAGES_DIR.glob(f"{sym}_????-??-??_portal.json")
+        if p.name < f"{sym}_{today.isoformat()}_portal.json"
+    )
+    return _parse_portal(saved[-1]) if saved else []
+
+
+def _parse_portal(path: Path) -> list[dict]:
     raw = json.loads(path.read_text(encoding="utf-8") or "[]") or []
     out = []
     for row in raw:

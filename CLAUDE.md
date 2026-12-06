@@ -73,14 +73,22 @@ regime-aware synthesis. LangGraph orchestration (`app/orchestration/`) is planne
 - `sentiment/`: built. `sentiment/agent.py` is the `AgentOutput` adapter; `sentiment/newsagent/` is a
   self-contained package (RSS/PSX ingestion, entity linking, dedup, FinBERT scoring, aggregation
   engine). The API request only *reads* pre-scored articles from SQLite `sentiment/data/news.db`
-  (`MARS_SENTIMENT_DB_PATH`); it never loads FinBERT. Scoring happens offline via `newsagent/pipeline.py`.
+  (committed; `MARS_SENTIMENT_DB_PATH` overrides it for experiments); it never loads FinBERT. Scoring
+  happens offline via `newsagent/pipeline.py` (scheduled daily at 19:30). All sentiment data (news.db,
+  company/sector CSVs, training labels, LoRA adapters, evaluation outputs) lives in
+  `sentiment/data/`, with paths in `newsagent/config.py` and a README there. Covers the team's 23
+  companies (`sentiment/data/companies.csv`); the published evaluation covers the original 10.
   Scoring uses FinBERT with the fine-tuned PSX LoRA adapter merged in (`newsagent/polarity.py`; adapter
-  committed at `newsagent/training/runs/ft1/adapter`, test macro-F1 0.79 vs 0.67 base; override with
-  `FINBERT_ADAPTER`); scores are labelled `ProsusAI/finbert+lora@T=1.0` and the agent warns if any
-  article in the window was scored without LoRA. Confidence = relevance-weighted mean FinBERT top-class
-  probability (shown as "Confidence" like other agents); coverage is `metrics["quality"]`. Locally the
-  LoRA-scored, refreshed DB lives at `newsagent/data/news.db` (git-ignored) and `.env` points
-  `MARS_SENTIMENT_DB_PATH` to it; the tracked `sentiment/data/news.db` is the older shared copy.
+  at `sentiment/data/models/ft1/adapter`; override with `FINBERT_ADAPTER`). The stock score is the
+  recency-weighted raw net tone (`aggregation="raw_tone"`); results and caveats are in
+  `docs/sentiment_evaluation/completion_results.md`. Scores are labelled `ProsusAI/finbert+lora@T=1.0`
+  and the agent warns if any article in the window was scored without LoRA. Confidence =
+  relevance-weighted mean FinBERT top-class probability; coverage is `metrics["quality"]`.
+  Political news (feeds `politics_*` in `newsagent/config.py`, keywords in
+  `political_keywords.csv`) is linked only to a separate `political`/`PK` bucket and reported in
+  `metrics["political"]` as context; it never enters `finalize()` or any stock score. Political-feed
+  articles can never reach the market/sector buckets (`entities.link_article`). Back-fill history with
+  `pipeline --political-since YYYY-MM-DD`.
 - `macro/`: built as a thin HTTP adapter. The real logic is the standalone `agents/macro/` package
   (repo root, its own pyproject/tests), served on `MACRO_AGENT_URL` (default `http://localhost:8010`).
   If that service is not running, the macro agent degrades instead of failing.

@@ -23,7 +23,7 @@ from app.agents.sentiment.newsagent.database import (
     record_processing,
 )
 from app.agents.sentiment.newsagent.engine import Engine
-from app.agents.sentiment.newsagent.entities import link_entities, load_companies
+from app.agents.sentiment.newsagent.entities import link_article, load_companies
 
 log = logging.getLogger(__name__)
 
@@ -54,8 +54,8 @@ def store_records(conn, records):
                 }
             ]
         else:
-            ents = link_entities(prepared["headline"], prepared["summary"],
-                                 prepared.get("text", ""), is_pk)
+            ents = link_article(prepared["headline"], prepared["summary"],
+                                prepared.get("text", ""), is_pk, prepared.get("source", ""))
         if not ents:
             record_processing(conn, key, "no_match")
             stats["no_match"] += 1
@@ -170,8 +170,9 @@ def compute_outputs(conn, as_of, tickers=None, params=None):
 
 
 def run(db_path=None, as_of=None, publisher=True, google_days=None, psx_days=30,
-        limit=None, allow_fallback=False, score=True, tickers=None):
-    """tickers limits Google News, PSX announcements and outputs (publisher feeds are shared)."""
+        limit=None, allow_fallback=False, score=True, tickers=None, political_since=None):
+    """tickers limits Google News, PSX announcements and outputs (publisher feeds are shared).
+    political_since back-fills political Google News from that date in weekly windows."""
     conn = create_database(db_path)
     as_of = as_of or date.today()
     report = {"as_of": as_of.isoformat(), "failures": {}}
@@ -189,6 +190,12 @@ def run(db_path=None, as_of=None, publisher=True, google_days=None, psx_days=30,
                 as_of,
                 tickers=tickers,
             )
+            records += r
+            report["failures"].update(f)
+        if political_since or (google_days and not tickers):
+            # Political context bucket (not part of any stock score).
+            r, f = rss_ingest.collect_political_google_news(
+                political_since or as_of - timedelta(days=google_days), as_of)
             records += r
             report["failures"].update(f)
         if psx_days:
@@ -229,6 +236,7 @@ def main():
     ap.add_argument("--limit", type=int)
     ap.add_argument("--tickers", nargs="*")
     ap.add_argument("--no-score", action="store_true", help="ingest only")
+    ap.add_argument("--political-since", help="YYYY-MM-DD: back-fill political news from this date")
     ap.add_argument("--allow-fallback", action="store_true",
                     help="use the lexicon fallback if FinBERT is missing (TEST RUNS ONLY)")
     a = ap.parse_args()
@@ -246,6 +254,7 @@ def main():
         a.allow_fallback,
         not a.no_score,
         a.tickers,
+        date.fromisoformat(a.political_since) if a.political_since else None,
     )
     print(json.dumps(rep, indent=2, default=str))
 

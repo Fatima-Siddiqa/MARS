@@ -31,6 +31,7 @@ if not DB_PATH.is_absolute():
 COMPANIES_CSV = DATA_DIR / "companies.csv"
 SECTORS_CSV = DATA_DIR / "sectors.csv"
 MARKET_CSV = DATA_DIR / "market_keywords.csv"
+POLITICAL_CSV = DATA_DIR / "political_keywords.csv"
 SOURCES_CSV = DATA_DIR / "sources.csv"
 
 # Publisher feeds. Run `python -m app.check_sources` to see which are alive:
@@ -43,7 +44,20 @@ RSS_FEEDS = {
     "propakistani": "https://propakistani.pk/feed/",
     "mettis": "https://news.google.com/rss/search?q=site%3Amettisglobal.news&hl=en-PK&gl=PK&ceid=PK%3Aen",
     "the_news_business": "https://www.thenews.com.pk/rss/1/8",
+    # Political / national news (sources starting "politics_"). Linked only to the political
+    # bucket, which is reported as context and does NOT enter any stock score: FinBERT has not
+    # been evaluated on political headlines (see docs/sentiment_evaluation.md).
+    "politics_dawn_pakistan": "https://www.dawn.com/feeds/pakistan",
+    "politics_tribune_pakistan": "https://tribune.com.pk/feed/pakistan",
 }
+
+POLITICAL_SOURCE_PREFIX = "politics_"
+# Google News search for Pakistani political news (nightly window and history back-fill).
+POLITICAL_GOOGLE_QUERY = (
+    'Pakistan (politics OR government OR parliament OR election OR protest OR '
+    '"Supreme Court" OR PTI OR "PML-N" OR PPP OR militant OR "security forces")'
+)
+POLITICAL_GOOGLE_CHUNK_DAYS = 7
 
 # Google News RSS search, one query per company and date window. This is also
 # the historical back-fill source now that GDELT has been removed.

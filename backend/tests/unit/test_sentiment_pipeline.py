@@ -184,3 +184,58 @@ def test_engine_reads_real_schema(tmp_path):
     assert isinstance(conn, sqlite3.Connection)
     out = Engine(conn).output("UBL", date(2026, 3, 10))
     assert out["context"]["articles_in_window"] == 1
+
+
+# ---------------------------------------------------------------- political bucket
+def _types(ents):
+    return {(e["entity_type"], e["entity_id"]) for e in ents}
+
+
+def test_political_feed_news_goes_only_to_the_political_bucket():
+    # Mentions the IMF and the budget (market keywords): a political feed must still not
+    # reach the market bucket, so it cannot change any stock score.
+    ents = entities.link_article(
+        "Opposition protests in National Assembly over IMF budget terms", "",
+        outlet_is_pk=True, source="politics_dawn_pakistan")
+    assert _types(ents) == {("political", "PK")}
+
+
+def test_political_feed_item_without_political_keyword_is_dropped():
+    ents = entities.link_article("Karachi commuters face traffic diversions for festival", "",
+                                 outlet_is_pk=True, source="politics_dawn_pakistan")
+    assert ents == []
+
+
+def test_business_news_keeps_market_link_and_adds_political_context():
+    ents = entities.link_article("PSX plunges 1,965 points amid political chaos", "",
+                                 outlet_is_pk=True, source="dawn_business")
+    assert _types(ents) == {("market", "PSX"), ("political", "PK")}
+
+
+def test_company_news_is_not_tagged_political():
+    ents = entities.link_article("Senate panel scrutinises fees paid to PTCL board members", "",
+                                 outlet_is_pk=True, source="dawn_business")
+    assert _types(ents) == {("ticker", "PTCL")}
+
+
+def test_foreign_politics_is_not_pakistani_political_news():
+    ents = entities.link_article("India's opposition protests in parliament over election", "",
+                                 source="politics_google_2026-12-01")
+    assert ents == []
+
+
+def test_political_news_is_reported_but_never_changes_the_score(tmp_path):
+    now = datetime(2026, 3, 10, 6, tzinfo=UTC)
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    base = [("ticker", "UBL", now, 0.4, 0.05, 1.0), ("market", "PSX", now, 0.1, 0.1, 0.3)]
+    without = Engine(_db(tmp_path / "a", base)).output("UBL", date(2026, 3, 10))
+    political = [("political", "PK", now - timedelta(hours=h), -0.8, 0.85, 0.3)
+                 for h in range(1, 6)]
+    with_pol = Engine(_db(tmp_path / "b", base + political)).output("UBL", date(2026, 3, 10))
+    assert with_pol["score"] == without["score"]
+    assert with_pol["quality"] == without["quality"]
+    assert without["political"]["articles_in_window"] == 0
+    p = with_pol["political"]
+    assert p["included_in_score"] is False and p["articles_in_window"] == 5
+    assert p["state"] == "Negative" and len(p["top_headlines"]) == 3
