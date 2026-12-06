@@ -1,5 +1,6 @@
 """Entity linking: article -> ticker (relevance 1.0 headline / 0.5 body),
-sector (0.3) or market (0.3) bucket. Replaces the old name-only matcher with
+sector (0.3) or market (0.3) bucket, plus a context-only political (0.3) bucket.
+Replaces the old name-only matcher with
 extra guards for ambiguous names (Systems Limited, United Bank, HBL ...):
 a Pakistan-context test, an India-context rejection and a 'preceded by another
 proper noun' test."""
@@ -52,6 +53,13 @@ def load_sectors():
 @lru_cache(maxsize=1)
 def load_market_keywords():
     with open(config.MARKET_CSV, newline="", encoding="utf-8-sig") as fh:
+        row = next(csv.DictReader(fh))
+    return [k.strip() for k in row["keywords"].split("|") if k.strip()]
+
+
+@lru_cache(maxsize=1)
+def load_political_keywords():
+    with open(config.POLITICAL_CSV, newline="", encoding="utf-8-sig") as fh:
         row = next(csv.DictReader(fh))
     return [k.strip() for k in row["keywords"].split("|") if k.strip()]
 
@@ -222,6 +230,42 @@ def link_entities(headline, summary="", body="", outlet_is_pk=False):
             )
             break
     return out
+
+
+def link_political(headline, summary="", outlet_is_pk=False, from_political_feed=False):
+    """Political bucket ("political", "PK") for Pakistani political / national news.
+
+    Context only: the engine reports this bucket's tone but never uses it in a stock score,
+    because FinBERT has not been evaluated on political headlines."""
+    text = norm(" ".join([headline or "", summary or ""]))
+    if not (from_political_feed or outlet_is_pk or PK_CONTEXT.search(text)):
+        return []
+    head = norm(headline)
+    if FOREIGN_HEADLINE.search(head) and not PAKISTAN_HEADLINE.search(head):
+        return []
+    # Business news is political only if its headline says so; summaries of economic
+    # stories often mention the government or a minister in passing.
+    match_in = text if from_political_feed else head
+    for kw in load_political_keywords():
+        if _find(match_in, kw):
+            return [{"entity_type": "political", "entity_id": "PK", "relevance": 0.3,
+                     "matched_name": kw}]
+    return []
+
+
+def link_article(headline, summary="", body="", outlet_is_pk=False, source=""):
+    """Entities for one stored article (used by the pipeline and by relink).
+
+    - Political feeds (source "politics_*") go only to the political bucket, so they can
+      never change company, sector or market tone.
+    - Other news keeps its company / sector / market links unchanged; when it names no
+      company it is also added to the political bucket if it is political."""
+    if (source or "").startswith(config.POLITICAL_SOURCE_PREFIX):
+        return link_political(headline, summary, outlet_is_pk, from_political_feed=True)
+    ents = link_entities(headline, summary, body, outlet_is_pk)
+    if any(e["entity_type"] == "ticker" for e in ents):
+        return ents
+    return ents + link_political(headline, summary, outlet_is_pk)
 
 
 

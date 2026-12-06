@@ -88,7 +88,8 @@ def collect(feeds):
     records, failures = [], {}
     for source, url in feeds.items():
         try:
-            max_items = config.GOOGLE_NEWS_MAX_ITEMS if source.startswith("google_news_") else None
+            google = source.startswith(("google_news_", "politics_google_"))
+            max_items = config.GOOGLE_NEWS_MAX_ITEMS if google else None
             got = parse_feed(source, url, max_items)
             log.info("RSS %s: %d items", source, len(got))
             records.extend(got)
@@ -110,3 +111,20 @@ def collect_publisher_feeds():
 
 def collect_google_news(start=None, end=None, chunk_days=None, tickers=None):
     return collect(google_news_feeds(start, end, chunk_days, tickers))
+
+
+def political_google_feeds(start, end, chunk_days=None):
+    """{source_key: url} for the political Google News query, one per date window."""
+    if not config.GOOGLE_NEWS_ENABLED:
+        return {}
+    feeds = {}
+    for s, e in date_windows(start, end, chunk_days or config.POLITICAL_GOOGLE_CHUNK_DAYS):
+        query = f"{config.POLITICAL_GOOGLE_QUERY} after:{s.isoformat()} before:{e.isoformat()}"
+        params = {"q": query, "hl": "en-PK", "gl": "PK", "ceid": "PK:en"}
+        feeds[f"{config.POLITICAL_SOURCE_PREFIX}google_{s.isoformat()}"] = (
+            "https://news.google.com/rss/search?" + urlencode(params))
+    return feeds
+
+
+def collect_political_google_news(start, end, chunk_days=None):
+    return collect(political_google_feeds(start, end, chunk_days))

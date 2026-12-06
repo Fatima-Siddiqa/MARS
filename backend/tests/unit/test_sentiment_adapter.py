@@ -114,3 +114,25 @@ def test_llm_label_shown_in_evidence_and_missing_labels_warned():
     assert "LLM: YES for UBL's stock" in out.evidence[0].excerpt
     assert any("1 of 3 articles have no LLM label" in w for w in out.warnings)
     assert not any("Non-FinBERT" in w for w in out.warnings)
+
+
+def test_political_context_is_shown_but_not_scored():
+    raw = {
+        "ticker": "HBL", "as_of": "2026-12-05", "score": 0.10, "state": "Neutral",
+        "quality": 0.5, "evidence": [], "flags": [],
+        "context": {"articles_in_window": 3, "window_days": 14},
+        "data_as_of": FRESH,
+        "political": {
+            "included_in_score": False, "articles_in_window": 12, "net_tone": -0.31,
+            "negative_share": 0.5, "state": "Negative",
+            "top_headlines": [{"title": "Opposition announces nationwide protest",
+                               "outlet": "Dawn", "url": "https://example.com/p", "tone": -0.6}],
+        },
+    }
+    out = _map_output(raw, "HBL")
+    assert out.score == 0.10
+    assert out.metrics["political"]["included_in_score"] is False
+    assert any("Political news climate" in f and "not part of the score" in f
+               for f in out.key_findings)
+    pol = [e for e in out.evidence if e.source_type == "political_news"]
+    assert len(pol) == 1 and pol[0].source_url == "https://example.com/p"

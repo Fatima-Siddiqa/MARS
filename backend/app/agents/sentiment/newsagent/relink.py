@@ -15,7 +15,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from app.agents.sentiment.newsagent import cleaning, config
-from app.agents.sentiment.newsagent.entities import link_entities
+from app.agents.sentiment.newsagent.entities import link_article
 
 
 def _snapshot(conn, db_path: Path) -> Path:
@@ -41,7 +41,7 @@ def relink(conn, dry_run=False):
     before, after = Counter(), Counter()
     examples = {"junk": [], "unlinked": [], "changed": []}
     articles = conn.execute(
-        "SELECT id, kind, outlet, headline, summary, text, psx_symbol FROM articles"
+        "SELECT id, kind, source, outlet, headline, summary, text, psx_symbol FROM articles"
     ).fetchall()
     for a in articles:
         old = [dict(r) for r in conn.execute(
@@ -59,7 +59,8 @@ def relink(conn, dry_run=False):
                 examples["junk"].append(a["headline"])
         else:
             _, is_pk = cleaning.credibility(a["outlet"])
-            new = link_entities(a["headline"], a["summary"], a["text"] or "", is_pk)
+            new = link_article(a["headline"], a["summary"], a["text"] or "", is_pk,
+                               a["source"] or "")
         for e in new:
             if e["entity_type"] == "ticker":
                 after[e["entity_id"]] += 1

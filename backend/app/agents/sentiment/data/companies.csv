@@ -9,3 +9,16 @@ PTCL,PTC,Pakistan Telecommunication Company Limited,Pakistan Telecommunication C
 SEARL,SEARL,The Searle Company Limited,Searle Company|Searle Pakistan|Searle,pharma,1,DRAP|pharma|pharmaceutical|Searle Company|Searle Pakistan
 SYSTEMS,SYS,Systems Limited,Systems Ltd,technology,1,Temenos|UiPath|GCC|MEA|Middle East
 UBL,UBL,United Bank Limited,United Bank Limited|UBL,banks,1,
+ABL,ABL,Allied Bank Limited,Allied Bank|ABL,banks,1,
+AKBL,AKBL,Askari Bank Limited,Askari Bank|AKBL,banks,1,
+BAFL,BAFL,Bank Alfalah Limited,Bank Alfalah|BAFL,banks,1,
+EFERT,EFERT,Engro Fertilizers Limited,Engro Fertilizers|Engro Fertilizer|Engro Fertiliser|EFERT,fertilizer,0,
+FFC,FFC,Fauji Fertilizer Company Limited,Fauji Fertilizer Company|Fauji Fertiliser Company|FFC,fertilizer,1,
+INDU,INDU,Indus Motor Company Limited,Indus Motor Company|Indus Motor|Indus Motors,autos,0,
+MARI,MARI,Mari Energies Limited,Mari Energies|Mari Petroleum Company|Mari Petroleum,oil_gas,0,
+MCB,MCB,MCB Bank Limited,MCB Bank|MCB,banks,1,
+MEBL,MEBL,Meezan Bank Limited,Meezan Bank|MEBL,banks,1,
+NESTLE,NESTLE,Nestle Pakistan Limited,Nestle Pakistan|Nestlé Pakistan,food,0,
+PAKT,PAKT,Pakistan Tobacco Company Limited,Pakistan Tobacco Company|Pakistan Tobacco|PAKT,tobacco,0,
+PSO,PSO,Pakistan State Oil Company Limited,Pakistan State Oil|PSO,oil_marketing,1,
+SAZEW,SAZEW,Sazgar Engineering Works Limited,Sazgar Engineering Works|Sazgar Engineering|Sazgar|SAZEW,autos,0,

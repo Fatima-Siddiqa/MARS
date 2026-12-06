@@ -127,6 +127,13 @@ def _map_output(raw: dict, requested_ticker: str) -> AgentOutput:
             )
     if not findings:
         findings.append(f"Sentiment state is {state_label}; quality score is {quality:.2f}.")
+    political = raw.get("political") or {}
+    if political.get("articles_in_window"):
+        findings.append(
+            f"Political news climate (Pakistan, last {window_days} days): "
+            f"{str(political.get('state') or 'Neutral').lower()}, tone "
+            f"{float(political['net_tone']):+.2f} from {political['articles_in_window']} "
+            "articles. Shown for context; not part of the score.")
 
     evidence = []
     for item in raw.get("evidence") or []:
@@ -148,6 +155,14 @@ def _map_output(raw: dict, requested_ticker: str) -> AgentOutput:
             source_url=url,
             source_type=str(item.get("kind") or "news"),
             excerpt="; ".join(excerpt_parts) or None,
+        ))
+    for item in political.get("top_headlines") or []:
+        evidence.append(Evidence(
+            claim=str(item.get("title") or "Untitled article"),
+            source_name=str(item.get("outlet") or "Unknown source"),
+            source_url=item.get("url"),
+            source_type="political_news",
+            excerpt=f"Political context (not in score); article tone: {item.get('tone')}",
         ))
 
     degraded_flags = {"no_recent_news", "low_coverage", "insufficient_history"}
@@ -176,6 +191,7 @@ def _map_output(raw: dict, requested_ticker: str) -> AgentOutput:
         "scorer": scorers,
         "drivers": raw.get("drivers") or [],
         "flags": flags,
+        "political": political or None,
     }
     as_of_text = str(raw.get("as_of") or _decision_date().isoformat())
     as_of = datetime.combine(date.fromisoformat(as_of_text), time.min, tzinfo=UTC)
