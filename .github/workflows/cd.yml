@@ -1,0 +1,80 @@
+# Continuous delivery (owner: Mariam). After CI passes on a push to dev or main:
+# build the backend, Macro and frontend images, start them and check that they answer (smoke test),
+# then publish them to GitHub Container Registry tagged with the commit and the branch.
+# No raw data is put in the images (data/raw is gitignored); a server mounts it at run time.
+name: CD
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [dev, main]
+  workflow_dispatch:
+  # On a pull request that changes an image: build and smoke-test only, publish nothing.
+  pull_request:
+    paths: ["**/Dockerfile", "**/.dockerignore", ".github/workflows/cd.yml"]
+
+permissions:
+  contents: read
+  packages: write   # pull requests from forks get read-only tokens; they never reach the publish step
+
+jobs:
+  images:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      BRANCH: ${{ github.event.workflow_run.head_branch || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: Image names (registry names must be lower case)
+        run: echo "PREFIX=ghcr.io/$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/mars" >> "$GITHUB_ENV"
+
+      - name: Build images
+        run: |
+          docker build -t mars-backend backend
+          docker build -t mars-macro agents/macro
+          docker build -t mars-frontend frontend
+
+      - name: Smoke test
+        run: |
+          set -e
+          docker network create mars
+          docker run -d --name backend --network mars -p 8000:8000 -v "$PWD/data:/data" \
+            -e TICKER_MAP_PATH=/data/ticker_map.csv -e MACRO_AGENT_URL=http://macro:8010 mars-backend
+          docker run -d --name macro --network mars -p 8010:8010 -e MACRO_SCHEDULER=0 \
+            -e DATABASE_URL=sqlite:////tmp/macro.db mars-macro
+          docker run -d --name frontend --network mars -p 3000:3000 mars-frontend
+          check() {
+            for i in $(seq 1 30); do
+              if curl -fsS "$1" > /tmp/out; then echo "OK $1: $(head -c 200 /tmp/out)"; return 0; fi
+              sleep 2
+            done
+            echo "FAILED $1"; docker logs "$2" | tail -40; return 1
+          }
+          check http://localhost:8000/health backend
+          check http://localhost:8000/tickers backend
+          check http://localhost:8010/health macro
+          check http://localhost:3000/ frontend
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish
+        if: github.event_name != 'pull_request'
+        run: |
+          for svc in backend macro frontend; do
+            for tag in "${SHA::7}" "$BRANCH"; do
+              docker tag "mars-$svc" "$PREFIX-$svc:$tag"
+              docker push "$PREFIX-$svc:$tag"
+            done
+          done
+          echo "Published $PREFIX-{backend,macro,frontend}:${SHA::7} and :$BRANCH" >> "$GITHUB_STEP_SUMMARY"
