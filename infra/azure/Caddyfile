@@ -1,0 +1,13 @@
+{$MARS_DOMAIN} {
+	encode gzip
+
+	# API: /api/agents/... -> backend /agents/...
+	handle_path /api/* {
+		reverse_proxy backend:8000
+	}
+
+	# Dashboard
+	handle {
+		reverse_proxy frontend:3000
+	}
+}

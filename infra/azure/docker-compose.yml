@@ -1,0 +1,55 @@
+# MARS on one Azure VM (owner: Mariam). Run from this folder on the VM:
+#   docker compose up -d --build
+# Caddy is the only service with open ports: it serves the dashboard on / and the API on /api,
+# and gets an HTTPS certificate for MARS_DOMAIN automatically.
+# Data is not in git or in the images: it is unpacked into /srv/mars (see setup_vm.sh).
+services:
+  backend:
+    build: ../../backend
+    restart: unless-stopped
+    environment:
+      TICKER_MAP_PATH: /data/ticker_map.csv
+      MACRO_AGENT_URL: http://macro:8010
+      MARS_SENTIMENT_DB_PATH: /data/sentiment/news.db
+      CORS_ORIGINS: https://${MARS_DOMAIN}
+    volumes:
+      - /srv/mars/data:/data
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
+
+  macro:
+    build: ../../agents/macro
+    restart: unless-stopped
+    environment:
+      MACRO_SCHEDULER: "1"
+      DATABASE_URL: sqlite:////app/data/macro.db
+    volumes:
+      - /srv/mars/macro-data:/app/data
+
+  frontend:
+    build:
+      context: ../../frontend
+      args:
+        # The browser calls the API on the same address, through Caddy.
+        NEXT_PUBLIC_API_URL: /api
+        NEXT_PUBLIC_USE_MOCK: "false"
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      MARS_DOMAIN: ${MARS_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - frontend
+      - backend
+
+volumes:
+  caddy_data:
