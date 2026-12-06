@@ -160,7 +160,7 @@ export default function CompanyTechnicalView({ ticker }: { ticker: string }) {
                 </div>
               )}
               {headline(data).trackRecord != null && (
-                <div className="text-[11px] text-slate-400">Track record vs guessing: {pct(data.confidence)}</div>
+                <div className="text-[11px] text-slate-400">Track record vs guessing: {pct(headline(data).trackRecord!)}</div>
               )}
             </div>
           </div>

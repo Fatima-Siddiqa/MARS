@@ -181,6 +181,23 @@ export type AgentOutput = {
   call?: "BUY" | "HOLD" | "AVOID" | "NO CALL";
   /** Forensics agent: flags, literature models and trained-model results. */
   forensics?: ForensicsDetail;
+  /** Macro agent: how often past calls like this one were right, compared with guessing. */
+  trackRecord?: MacroTrackRecord | null;
+};
+
+export type MacroTrackRecord = {
+  regime: string;
+  direction: "up" | "down";
+  horizon_days: number;
+  n_days: number;
+  /** Non-overlapping 20-day windows behind the hit rate. */
+  n_independent: number;
+  hit_rate: number | null;
+  /** Share of all days in this regime on which the market moved this way (always calling it). */
+  guess_rate: number | null;
+  /** (hit - guess) / (1 - guess), floored at 0: 0 = no better than guessing. Null if too few cases. */
+  skill: number | null;
+  hit_rate_90: [number, number] | null;
 };
 
 export type ForensicsDetail = {

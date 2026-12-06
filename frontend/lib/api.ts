@@ -1,7 +1,7 @@
 import { mockOutput } from "@/data/mock";
 import { adaptForensics, type BackendForensics } from "./forensics-adapter";
 import { adaptTechnical, type BackendTechnical } from "./technical-adapter";
-import type { AgentId, AgentOutput, Indicator, Signal } from "./types";
+import type { AgentId, AgentOutput, Indicator, MacroTrackRecord, Signal } from "./types";
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "true";
 const LIVE_SENTIMENT = process.env.NEXT_PUBLIC_LIVE_SENTIMENT !== "false";
@@ -199,7 +199,7 @@ type BackendOutput = {
     source_url?: string | null;
     retrieved_at?: string;
   }[];
-  metrics?: { indicators?: { label: string; value: string }[] };
+  metrics?: { indicators?: { label: string; value: string }[]; track_record?: MacroTrackRecord | null };
   warnings?: string[];
 };
 
@@ -217,6 +217,7 @@ function toAgentOutput(raw: BackendOutput): AgentOutput {
     summary: raw.summary,
     rationale: rationale || undefined,
     indicators: raw.metrics?.indicators,
+    trackRecord: raw.metrics?.track_record ?? null,
     evidence: (raw.evidence ?? []).map((e) => ({
       title: e.claim,
       ...(e.source_url ? { url: e.source_url } : {}),

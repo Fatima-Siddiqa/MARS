@@ -40,11 +40,19 @@ export function headline(d: AgentOutput): { label: string; value: number; hint?:
   }
   // Macro's confidence = coverage x freshness x pillar agreement: how solid today's inputs are, not
   // the chance the call is right (it did not track accuracy in the 2015-2025 walk-forward).
+  // Its track record is measured separately: past calls in the same market regime and direction,
+  // against always calling that direction (skill 0 = no better than guessing).
   if (d.agent === "macro") {
+    const tr = d.trackRecord;
+    const past =
+      tr?.hit_rate != null && tr.guess_rate != null
+        ? ` Past ${tr.direction} calls in a ${tr.regime.replace("_", " ")} market were right ${pct(tr.hit_rate)} of the time over ${tr.horizon_days} trading days, vs ${pct(tr.guess_rate)} for always calling ${tr.direction} (${tr.n_independent} independent periods).`
+        : "";
     return {
       label: "Data reliability",
       value: d.confidence,
-      hint: "How complete, recent and consistent the economic data are (coverage x freshness x agreement between the five pillars). Not the chance that the call is right.",
+      hint: "How complete, recent and consistent the economic data are (coverage x freshness x agreement between the five pillars). Not the chance that the call is right." + past,
+      trackRecord: tr?.skill ?? undefined,
     };
   }
   return { label: d.agent === "sentiment" || d.agent === "forensics" ? "Data quality" : "Confidence", value: d.confidence };

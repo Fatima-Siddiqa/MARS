@@ -72,7 +72,7 @@ export default function AgentDetailModal({ agent, data, onClose }: Props) {
               </div>
               <div className="text-xl font-bold">{pct(headline(data).value)}</div>
               {headline(data).trackRecord != null && (
-                <div className="text-[11px] text-slate-400">Track record vs guessing: {pct(data.confidence)}</div>
+                <div className="text-[11px] text-slate-400">Track record vs guessing: {pct(headline(data).trackRecord!)}</div>
               )}
             </div>
           </div>
