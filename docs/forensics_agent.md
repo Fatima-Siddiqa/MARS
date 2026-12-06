@@ -55,6 +55,37 @@ than 20% in a quarter). Gates for synthesis: `metrics.gates.critical_flag`, `alt
   0.626) or inventory inflation (0.634 vs 0.667).
 - The locked Phase B returns (2025 onward) were not read.
 
+## Retrained on 23 PSX companies, 6 Dec 2026
+Same code, same pre-registered adoption rules, re-run after statements for 13 more PSX companies were
+added (statements to 30 Sep 2026; PSX non-banks held out: 16 instead of 8). The table above is the
+pre-registered run and stays as it was; this is a second run on more data, not a replacement.
+
+| PSX non-banks, company held out | Classifier | Isolation Forest | Beneish M | Rules F |
+|---|---|---|---|---|
+| AUC | 0.827 | 0.667 | 0.651 | 0.635 |
+| AUC, trained on foreign companies only | 0.817 | 0.650 | | |
+| AUC, scheme never seen in training (mean) | 0.717 | | | |
+| Detection at 10% false alarms | 53% | 24% | 24% | 19% |
+| Real PSX rows flagged (nominal 5%) | 7.8% | 9.7% | | |
+| PSX companies beating both comparators | 15 of 16 | 12 of 16 | | |
+| Bootstrap P(better than best comparator) | 1.00 | 0.71 | | |
+| **Adopted** | **yes** | **no** (needs P >= 0.9) | | |
+
+- The classifier holds up on twice as many held-out companies (AUC difference vs the best comparator
+  +0.14 to +0.20, 90% interval). For unseen schemes it still does not beat the best rule on channel
+  stuffing (0.670 vs 0.738), inventory inflation (0.667 vs 0.676) or under-depreciation (0.587 vs 0.598).
+- The Isolation Forest no longer passes: its edge over Beneish M is not consistent across the 16
+  companies (difference -0.03 to +0.06).
+- Effect on the agent: none on scores. Since amendment 4 both simulation-trained models only inform
+  (their percentiles are shown; they raise no flags), and only the real-fraud model adds severity.
+  The retrain gives the 13 new companies their own held-out percentiles.
+- Validation rank IC (Jun 2023 to Dec 2024, 12 dates, 131 company-dates): rules +0.012
+  [-0.102, +0.126], with models the same. With 23 companies the rules' small return signal seen on
+  10 companies (+0.099) is not confirmed; the agent remains a risk screen, not a return signal.
+- Real deterioration: 8 events in 4 companies (3 in 2 PSX companies), still too few to conclude.
+- Models: `data/processed/forensics/models.joblib` (6 Dec 2026). The 10-company models and report are
+  kept in `data/processed/forensics_backup_2026-12-06_pre23/`.
+
 ## Test on real fraud (Bao et al., 2020), 3 Dec 2026
 Pre-registered (amendment 3). 27,467 US company-years in 2003-2008, 231 confirmed frauds; models
 trained only on earlier years. Full table: `docs/forensics_real_fraud.md`.
@@ -74,6 +105,23 @@ Beneish M carries a weak real signal (0.56). A model trained on real labels does
 The raw-item model uses dollar amounts, so it cannot be applied to PKR statements; the 16-ratio model
 can, but has not been tested on PSX. Recommendation: the simulation-trained models should not add
 severity to the score; this needs the supervisor's decision.
+
+### Why rule severity F is below chance on real fraud (checked 6 Dec 2026)
+Per-rule fire rates on the 2003-2008 test years (30,602 company-years, 237 frauds):
+
+| Rule | Fires on frauds | Fires on others | Ratio |
+|---|---|---|---|
+| altman_distress | 20.3% | 38.6% | 0.52 |
+| altman_grey | 13.1% | 16.2% | 0.81 |
+| accruals / accruals_high | 5.5% / 8.0% | 5.0% / 7.0% | 1.09 / 1.15 |
+| beneish / beneish_watch | 17.3% / 16.0% | 15.0% / 12.1% | 1.16 / 1.33 |
+| receivables / inventory | 22.4% / 13.5% | 19.3% / 11.4% | 1.16 / 1.19 |
+| cash_conversion / cash_negative | 3.8% / 8.9% | 3.0% / 4.7% | 1.25 / 1.88 |
+
+Every manipulation rule points the right way; Altman does not. Z'' measures bankruptcy risk, and
+the frauds here are mostly large, healthy-looking firms (median total assets 673 vs 155). F without
+altman_distress: AUC 0.523 (with it 0.451). Planned for FYP-2: keep Altman distress as the separate
+synthesis gate (`metrics.gates.altman_distress`) and remove it from the manipulation severity F.
 
 ## Model trained on real fraud labels (amendment 4), 3 Dec 2026
 Chosen on 2003-2008 (logistic regression 0.689, gradient boosting 0.646, random forest 0.626), then
@@ -128,8 +176,7 @@ Restart the backend after training. Without trained files the agent runs on rule
 - No labelled fraud cases; 10 PSX companies, 2 of them banks; statements end 31 Mar 2026.
   The trained models and the pre-registered evaluation use these 10.
 - Dec 2026: statements for 13 more PSX companies were added (ABL, AKBL, BAFL, MCB, MEBL,
-  EFERT, FFC, INDU, MARI, NESTLE, PAKT, PSO, SAZEW; to 30 Sep 2026). They get the rules and the
-  real-fraud model (whose PSX peer set now has 21 non-banks), but no per-company Isolation Forest
-  or classifier until `scripts.forensics_train` is re-run.
+  EFERT, FFC, INDU, MARI, NESTLE, PAKT, PSO, SAZEW; to 30 Sep 2026). The models were retrained on
+  all 23 on 6 Dec 2026 (see "Retrained on 23 PSX companies").
 - History is as restated by the provider, not as first reported.
 - No annual reports are on file, so audit-text checks have not run on real documents.
