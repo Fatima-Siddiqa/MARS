@@ -1,6 +1,10 @@
 import { Bot, FileText, Loader2, RefreshCw } from "lucide-react";
 import type { AgentOutput } from "@/lib/types";
 
+// LLM-written reports are FYP-2 work. A deployment without an LLM sets NEXT_PUBLIC_LLM_REPORTS=false
+// to hide the LLM badge, button and notes; the template report is shown on its own.
+const LLM_REPORTS = process.env.NEXT_PUBLIC_LLM_REPORTS !== "false";
+
 const card = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm";
 
 export type ReportPhase = "idle" | "generating";
@@ -44,6 +48,7 @@ export default function ReportCard({
     <div className={card}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xs font-bold uppercase tracking-wide text-slate-800">Analyst report</h2>
+        {LLM_REPORTS && (
         <div className="flex items-center gap-2">
           {byLLM ? (
             <span className="flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
@@ -63,6 +68,7 @@ export default function ReportCard({
             <RefreshCw className={`h-3 w-3 ${phase === "generating" ? "animate-spin" : ""}`} /> {byLLM ? "Regenerate" : "Write with LLM"}
           </button>
         </div>
+        )}
       </div>
 
       {phase === "generating" && (
@@ -107,7 +113,7 @@ export default function ReportCard({
         </p>
       )}
 
-      {(note || (!byLLM && !r.pending && r.notes.length > 0)) && (
+      {LLM_REPORTS && (note || (!byLLM && !r.pending && r.notes.length > 0)) && (
         <p className="mt-3 text-xs text-amber-700">{note ?? r.notes[r.notes.length - 1]}</p>
       )}
 
@@ -121,7 +127,8 @@ export default function ReportCard({
           ))}
         </ul>
         <p className="mt-2 text-slate-400">
-          Hover the grey tags above to read the exact fact each statement is based on. The LLM only phrases these facts; it never sees raw prices.
+          Hover the grey tags above to read the exact fact each statement is based on.
+          {LLM_REPORTS && " The LLM only phrases these facts; it never sees raw prices."}
         </p>
       </details>
     </div>
