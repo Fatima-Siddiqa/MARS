@@ -1,6 +1,8 @@
-# Continuous delivery (owner: Mariam). After CI passes on a push to dev or main:
+# Continuous delivery and deployment (owner: Mariam). After CI passes on a push to dev or main:
 # build the backend, Macro and frontend images, start them and check that they answer (smoke test),
 # then publish them to GitHub Container Registry tagged with the commit and the branch.
+# For dev, the deploy job then puts that same commit live on the Azure VM (infra/azure/deploy.sh)
+# and checks the public site.
 # No raw data is put in the images (data/raw is gitignored); a server mounts it at run time.
 name: CD
 
@@ -84,3 +86,49 @@ jobs:
             done
           done
           echo "Published $PREFIX-{backend,macro,frontend}:${SHA::7} and :$BRANCH" >> "$GITHUB_STEP_SUMMARY"
+
+  # Continuous deployment: every tested commit on dev goes live on the Azure VM.
+  # The secret AZURE_DEPLOY_KEY holds a key that the VM accepts only for infra/azure/deploy.sh.
+  deploy:
+    needs: images
+    if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'dev')
+      || (github.event_name == 'workflow_dispatch' && github.ref_name == 'dev')
+    runs-on: ubuntu-latest
+    environment:
+      name: azure
+      url: https://mars-fyp.southindia.cloudapp.azure.com
+    concurrency:
+      group: deploy-azure
+      cancel-in-progress: false
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      HOST: mars-fyp.southindia.cloudapp.azure.com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+          sparse-checkout: infra/azure/known_hosts
+          sparse-checkout-cone-mode: false
+
+      - name: Deploy to Azure
+        env:
+          DEPLOY_KEY: ${{ secrets.AZURE_DEPLOY_KEY }}
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::error::Repository secret AZURE_DEPLOY_KEY is not set (see infra/azure/README.md)"
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          cp infra/azure/known_hosts ~/.ssh/known_hosts
+          # The VM runs deploy.sh whatever is sent; the commit id is its only input.
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
+            -o ServerAliveInterval=30 "mars@$HOST" "$SHA"
+
+      - name: Check the live site
+        run: |
+          curl -fsS --max-time 20 "https://$HOST/api/health"
+          curl -fsS --max-time 20 -o /dev/null "https://$HOST/"
+          echo "Deployed ${SHA::7} to https://$HOST" >> "$GITHUB_STEP_SUMMARY"

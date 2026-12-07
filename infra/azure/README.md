@@ -44,11 +44,32 @@ bash setup_vm.sh <dns-name> dev ~/mars_data.tar.gz
 
 The first run builds the images, which takes about 10–15 minutes. Then open `https://<dns-name>`.
 
+## Automatic deployment (continuous deployment)
+
+Every merge to `dev` goes live by itself:
+
+1. **CI** runs lint and all tests.
+2. **CD** builds the three images, smoke-tests them and publishes them.
+3. The `deploy` job connects to the VM over SSH and runs [`deploy.sh`](deploy.sh) with the tested commit. The script checks the commit is on `dev`, checks it out, rebuilds the stack and checks the live site.
+
+The run shows in GitHub under **Actions → CD** and **Deployments → azure**, linked to the commit and its author.
+
+Setup (once):
+
+| Where | What |
+|---|---|
+| VM `~/.ssh/authorized_keys` | `command="bash /srv/mars/code/infra/azure/deploy.sh",restrict ssh-ed25519 AAAA... mars-deploy`. The key can run the deploy script and nothing else. |
+| GitHub → Settings → Secrets and variables → Actions | Repository secret `AZURE_DEPLOY_KEY` with the matching private key. It needs admin access to the repository. |
+| Azure → VM → Networking | Inbound SSH (22) open to GitHub's runners (source: Any). Password login is off, so only keys work. |
+| [`known_hosts`](known_hosts) | The VM's host key, so the workflow refuses to talk to any other machine. Update it if the VM is recreated. |
+
+To deploy by hand on the VM: `bash /srv/mars/code/infra/azure/deploy.sh` (latest `dev`).
+
 ## Day to day
 
 | Task | Command or action |
 |---|---|
-| Update to the latest `dev` | `bash setup_vm.sh <dns-name> dev` |
+| Update to the latest `dev` | Automatic on every merge (see above); by hand: `bash infra/azure/deploy.sh` on the VM |
 | Logs | `cd /srv/mars/code/infra/azure && sudo docker compose logs -f backend` |
 | New data | rerun `pack_data.py`, copy the bundle, rerun `setup_vm.sh` with it |
 | Save credit | Azure portal → VM → **Stop**. Start it again before the demo; the address stays the same. |
